@@ -4,6 +4,7 @@ import { CustomCursor } from "@/components/CustomCursor";
 import { Motion } from "@/components/Motion";
 import { PenguinBuddy } from "@/components/PenguinBuddy";
 import { PenguinGaze } from "@/components/PenguinGaze";
+import { DinkyDirector } from "@/components/dinky/DinkyDirector";
 import { FestiveParticles } from "@/components/FestiveParticles";
 import { siteContent } from "@/lib/site-content";
 import { mascotName } from "@/lib/content";
@@ -35,6 +36,7 @@ export default function HomePage() {
       )}
       <PenguinBuddy book={book} name={mascotName(siteContent)} theme={theme} />
       <PenguinGaze />
+      <DinkyDirector />
       <Motion />
     </div>
   );

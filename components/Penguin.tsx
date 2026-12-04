@@ -10,15 +10,22 @@ import type { ThemeSpec } from "@/lib/themes";
  *   idle   blinks now and then
  *   wave   blinks and waves its right flipper
  *   cheer  both flippers up, hopping
+ *
+ * `rich` adds what the animated Dinky needs (see components/dinky): the Sync
+ * paddle and a ball, eyebrows, eyelids, happy eyes, an open-beak smile like
+ * the statue's, and a wrapper so he can look around. Off by default, so every
+ * other Dinky on the site is drawn exactly as before.
  */
 export function Penguin({
   pose = "idle",
   outfit = "none",
   className = "",
+  rich = false,
 }: {
   pose?: "idle" | "wave" | "cheer";
   outfit?: ThemeSpec["outfit"];
   className?: string;
+  rich?: boolean;
 }) {
   const hat = outfit === "santa" || outfit === "party";
 
@@ -36,7 +43,25 @@ export function Penguin({
 
         {/* flippers (behind the body) */}
         <ellipse className="penguin-wing-l" cx="22" cy="88" rx="9" ry="25" fill="#3f3b4d" transform="rotate(18 22 88)" />
-        <ellipse className="penguin-wing-r" cx="98" cy="88" rx="9" ry="25" fill="#3f3b4d" transform="rotate(-18 98 88)" />
+        {rich ? (
+          // The right flipper holds the Sync paddle, so they move together.
+          <g className="penguin-wing-r">
+            <ellipse cx="98" cy="88" rx="9" ry="25" fill="#3f3b4d" transform="rotate(-18 98 88)" />
+            <g className="dinky-paddle">
+              <g transform="translate(103 108) rotate(24) scale(0.3) translate(-50 -140)">
+                <rect x="40" y="96" width="20" height="70" rx="8" fill="#17102e" />
+                <path d="M42 110h16M42 122h16M42 134h16M42 146h16" stroke="#3a2b66" strokeWidth="3" />
+                <rect x="6" y="4" width="88" height="100" rx="40" fill="#6a4fc0" stroke="#d8f65a" strokeWidth="5" />
+                <ellipse cx="38" cy="34" rx="22" ry="16" fill="#8f74e6" opacity="0.7" />
+                <text x="50" y="62" textAnchor="middle" fontSize="24" fontWeight="800" fill="#f7f4ff" style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.04em" }}>
+                  sync
+                </text>
+              </g>
+            </g>
+          </g>
+        ) : (
+          <ellipse className="penguin-wing-r" cx="98" cy="88" rx="9" ry="25" fill="#3f3b4d" transform="rotate(-18 98 88)" />
+        )}
 
         {/* body and belly */}
         <ellipse cx="60" cy="86" rx="40" ry="46" fill="#4a4659" />
@@ -71,18 +96,74 @@ export function Penguin({
         {/* eyes */}
         <g className="penguin-eyes">
           {/* Pupils move as one; PenguinGaze points them at the cursor. */}
-          <g className="penguin-pupils">
-            <circle cx="48" cy="49" r="8.5" fill="#1b1530" />
-            <circle cx="72" cy="49" r="8.5" fill="#1b1530" />
-            <circle cx="51" cy="45.5" r="3" fill="#fff" />
-            <circle cx="75" cy="45.5" r="3" fill="#fff" />
+          <g className={rich ? "dinky-look" : undefined}>
+            <g className="penguin-pupils">
+              <circle cx="48" cy="49" r="8.5" fill="#1b1530" />
+              <circle cx="72" cy="49" r="8.5" fill="#1b1530" />
+              <circle cx="51" cy="45.5" r="3" fill="#fff" />
+              <circle cx="75" cy="45.5" r="3" fill="#fff" />
+              {rich && (
+                // Extra shine for big, watery sad eyes.
+                <g className="dinky-shine">
+                  <circle cx="45" cy="52.5" r="1.7" fill="#fff" />
+                  <circle cx="69" cy="52.5" r="1.7" fill="#fff" />
+                </g>
+              )}
+              {rich && (
+                // Tears welling up along the bottom of each eye.
+                <g className="dinky-well">
+                  <path d="M40.6 52 Q48 60.5 55.4 52 Q48 55.8 40.6 52Z" fill="#8fd3ff" opacity="0.9" />
+                  <path d="M64.6 52 Q72 60.5 79.4 52 Q72 55.8 64.6 52Z" fill="#8fd3ff" opacity="0.9" />
+                </g>
+              )}
+            </g>
           </g>
         </g>
 
         {/* cheeks and beak */}
-        <ellipse cx="38" cy="62" rx="5" ry="3" fill="#ff9fb5" opacity="0.75" />
-        <ellipse cx="82" cy="62" rx="5" ry="3" fill="#ff9fb5" opacity="0.75" />
-        <path d="M52 59 Q60 54 68 59 Q60 70 52 59Z" fill="#ff8a3d" />
+        <g className={rich ? "dinky-cheeks" : undefined}>
+          <ellipse cx="38" cy="62" rx="5" ry="3" fill="#ff9fb5" opacity="0.75" />
+          <ellipse cx="82" cy="62" rx="5" ry="3" fill="#ff9fb5" opacity="0.75" />
+        </g>
+        <path className={rich ? "dinky-beak" : undefined} d="M52 59 Q60 54 68 59 Q60 70 52 59Z" fill="#ff8a3d" />
+
+        {rich && (
+          <>
+            {/* Eyelids: drawn in the face's white, with a lash line, closing from the top. */}
+            <g className="dinky-lids">
+              <g className="dinky-lid-l">
+                <circle cx="48" cy="49" r="10.5" fill="#fbf9ff" />
+                <path d="M37.5 49 A10.5 10.5 0 0 0 58.5 49" fill="none" stroke="#1b1530" strokeWidth="2" strokeLinecap="round" />
+              </g>
+              <g className="dinky-lid-r">
+                <circle cx="72" cy="49" r="10.5" fill="#fbf9ff" />
+                <path d="M61.5 49 A10.5 10.5 0 0 0 82.5 49" fill="none" stroke="#1b1530" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            </g>
+            {/* Happy eyes, ^ ^, for celebrating and saying hello. */}
+            <g className="dinky-happy" fill="none" stroke="#1b1530" strokeWidth="3.4" strokeLinecap="round">
+              <path d="M40.5 52 Q48 41 55.5 52" />
+              <path d="M64.5 52 Q72 41 79.5 52" />
+            </g>
+            {/* Eyebrows: raised when excited, worried when sad. */}
+            <path className="dinky-brow dinky-brow-l" d="M40 35.5 Q47 32 54.5 35" fill="none" stroke="#1b1530" strokeWidth="2.6" strokeLinecap="round" />
+            <path className="dinky-brow dinky-brow-r" d="M65.5 35 Q73 32 80 35.5" fill="none" stroke="#1b1530" strokeWidth="2.6" strokeLinecap="round" />
+            {/* Sad: brows that lift in the middle, and tears rolling down. */}
+            <g className="dinky-sad">
+              <path d="M40.5 38 Q47.5 36.5 54 31.5" fill="none" stroke="#1b1530" strokeWidth="2.6" strokeLinecap="round" />
+              <path d="M66 31.5 Q72.5 36.5 79.5 38" fill="none" stroke="#1b1530" strokeWidth="2.6" strokeLinecap="round" />
+              <path className="dinky-tear dinky-tear-l" d="M41 57 C38.2 61 38.2 64 41 64 C43.8 64 43.8 61 41 57Z" fill="#8fd3ff" />
+              <path className="dinky-tear dinky-tear-r" d="M79 57 C76.2 61 76.2 64 79 64 C81.8 64 81.8 61 79 57Z" fill="#8fd3ff" />
+            </g>
+            {/* The statue's open-beak smile. */}
+            <g className="dinky-smile">
+              <path d="M53 59.5 Q60 71.5 67 59.5 Q60 62 53 59.5Z" fill="#ff8a3d" />
+              <path d="M55 60.3 Q60 68.5 65 60.3 Q60 62.4 55 60.3Z" fill="#b8342a" />
+              <ellipse cx="60" cy="64.6" rx="3.2" ry="1.7" fill="#ff7f93" />
+              <path d="M51 58.5 Q60 52.5 69 58.5 Q60 61.5 51 58.5Z" fill="#ff8a3d" />
+            </g>
+          </>
+        )}
 
         {outfit === "santa" && (
           <g>
@@ -119,6 +200,17 @@ export function Penguin({
           </g>
         )}
       </g>
+
+      {rich && (
+        // The ball he bounces on his paddle. Outside the body group, so it can fly free.
+        <g className="dinky-ball">
+          <circle cx="118" cy="63" r="5.2" fill="#d8f65a" />
+          <circle cx="116.2" cy="61.4" r="1.1" fill="#9fbf1e" />
+          <circle cx="120" cy="62" r="1.1" fill="#9fbf1e" />
+          <circle cx="117.6" cy="65.4" r="1.1" fill="#9fbf1e" />
+          <circle cx="116.4" cy="61" r="2" fill="#f1ffb0" opacity="0.6" />
+        </g>
+      )}
     </svg>
   );
 }

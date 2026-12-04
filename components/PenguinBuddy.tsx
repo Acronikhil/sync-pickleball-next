@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import type { Button } from "@/lib/content";
 import { Icon } from "./Icon";
-import { Penguin } from "./Penguin";
+import { DinkyMascot } from "./dinky/DinkyMascot";
+import { dinky } from "@/lib/dinky/controller";
 import { SnowCap } from "./SnowCap";
 import { THEMES, type ThemeSpec } from "@/lib/themes";
 
@@ -134,7 +135,11 @@ export function PenguinBuddy({
 
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          // Opening the bubble gets an excited hello.
+          if (!open) dinky.request("EXCITED");
+          setOpen((value) => !value);
+        }}
         aria-expanded={bubbleOpen}
         aria-label={bubbleOpen ? `Close ${name}'s message` : `Say hi to ${name} the penguin`}
         className={`group pointer-events-auto relative -mb-3 w-16 shrink-0 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-500 md:w-24 ${
@@ -144,8 +149,8 @@ export function PenguinBuddy({
         }`}
       >
         {theme.mounds && <SnowCap seed={9} shape="mound" className="absolute -inset-x-4 bottom-0 z-10 h-7" />}
-        <Penguin
-          pose={bubbleOpen ? "cheer" : "wave"}
+        {/* Animated Dinky: idles, reacts to Book Now, bookings, coming back and dozing off. */}
+        <DinkyMascot
           outfit={theme.outfit}
           className="w-full drop-shadow-[0_10px_20px_rgb(13_8_32/0.6)] transition-transform duration-300 group-hover:-translate-y-1"
         />
