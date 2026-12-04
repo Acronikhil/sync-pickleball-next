@@ -35,7 +35,7 @@ export interface ThemeSpec {
   /** Snow mounds under the penguins' feet. */
   mounds: boolean;
   /** What the penguin wears. */
-  outfit: "none" | "santa" | "party" | "garland" | "holi";
+  outfit: "none" | "santa" | "party" | "newyear" | "anniversary" | "garland" | "holi";
   /** Banner text used when the admin leaves the message empty. */
   defaultMessage: string;
   /** Extra word(s) slipped into the lime ticker. */
@@ -81,7 +81,7 @@ export const THEMES: Record<ThemeName, ThemeSpec> = {
     toggleIcon: "🎉",
     edge: "bunting",
     mounds: false,
-    outfit: "party",
+    outfit: "newyear",
     defaultMessage: "Happy New Year! Start the year with a rally 🎉",
     marquee: ["Happy New Year"],
     banner: "linear-gradient(90deg, #6a4fc0, #c04fb3 50%, #d8a23a)",
@@ -124,7 +124,7 @@ export const THEMES: Record<ThemeName, ThemeSpec> = {
     toggleIcon: "🎉",
     edge: "lights",
     mounds: false,
-    outfit: "party",
+    outfit: "anniversary",
     defaultMessage: "It's our anniversary! Thank you for playing with us 💜",
     marquee: ["Happy Anniversary"],
     banner: "linear-gradient(90deg, #6a4fc0, #8a5cff 50%, #b8d64a)",
