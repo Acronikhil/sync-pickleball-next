@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { ApiError, api, post, type Booking } from '@/lib/club/api'
 import { PageHeader } from '@/components/club/ui'
+import { Select } from '@/components/club/Select'
 import { StatusBadge } from '@/components/club/StatusBadge'
 import { addDays, dayOf, rupees, timeOf, todayIso } from '@/lib/club/time'
 
@@ -196,12 +197,10 @@ function ClaimForm({ onDone }: { onDone: () => void }) {
           <span className="text-mist/70">Start</span>
           <input type="time" step={1800} className={field} value={start} onChange={(e) => setStart(e.target.value)} required />
         </label>
-        <label className="block">
+        <div>
           <span className="text-mist/70">Hours</span>
-          <select className={field} value={hours} onChange={(e) => setHours(Number(e.target.value))}>
-            {[1, 2, 3].map((h) => <option key={h} value={h}>{h}</option>)}
-          </select>
-        </label>
+          <Select className="mt-1.5" label="Hours" value={hours} options={[1, 2, 3].map((h) => ({ value: h, label: `${h} hr` }))} onChange={setHours} />
+        </div>
       </div>
       <label className="block">
         <span className="text-mist/70">Amount you paid (₹)</span>

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { ApiError, api, patch, post, put, type CourtRow, type PriceRow } from '@/lib/club/api'
+import { ApiError, api, patch, post, put, type CourtRow, type PartnerLinks, type PriceRow } from '@/lib/club/api'
 import { rupees } from '@/lib/club/time'
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -14,6 +14,7 @@ export function AdminVenue() {
       <h1 className="font-display text-2xl font-extrabold">Courts and prices</h1>
       <Courts />
       <Prices />
+      <Partners />
     </main>
   )
 }
@@ -156,6 +157,51 @@ function Prices() {
         )}
         {!rows && saved.data && <span className="text-sm text-mist/50">From {rupees(Math.min(...saved.data.map((r) => r.pricePerHour)))} an hour</span>}
       </div>
+    </section>
+  )
+}
+
+/** Sync's pages on District and Hudle, shown on the Book screen for people who prefer those apps. */
+function Partners() {
+  const queries = useQueryClient()
+  const saved = useQuery({ queryKey: ['partners'], queryFn: () => api<PartnerLinks>('/public/partners') })
+  const [draft, setDraft] = useState<PartnerLinks | null>(null)
+  const v = draft ?? saved.data
+  const save = useMutation({
+    mutationFn: () => put<PartnerLinks>('/admin/partners', v),
+    onSuccess: (data) => {
+      setDraft(null)
+      queries.setQueryData(['partners'], data)
+    },
+  })
+  if (!v) return null
+  const field = 'mt-1.5 w-full rounded-xl border border-white/10 bg-night/50 px-3 py-2 text-sm outline-none focus:border-lime'
+
+  return (
+    <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+      <h2 className="font-display text-lg font-bold">Booking on other apps</h2>
+      <p className="mt-1 text-sm text-mist/60">
+        Paste the links to Sync&apos;s own pages on District and Hudle. Players see them on the Book screen, next to why booking here is better.
+      </p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm">
+          <span className="text-mist/70">District page</span>
+          <input className={field} value={v.districtUrl} onChange={(e) => setDraft({ ...v, districtUrl: e.target.value })} placeholder="https://www.district.in/..." />
+        </label>
+        <label className="block text-sm">
+          <span className="text-mist/70">Hudle page</span>
+          <input className={field} value={v.hudleUrl} onChange={(e) => setDraft({ ...v, hudleUrl: e.target.value })} placeholder="https://hudle.in/..." />
+        </label>
+      </div>
+      {save.error && <p role="alert" className="mt-3 text-sm text-coral">{save.error instanceof ApiError ? save.error.message : 'Could not save.'}</p>}
+      {draft && (
+        <div className="mt-4 flex items-center gap-3">
+          <button onClick={() => save.mutate()} disabled={save.isPending} className="club-press rounded-xl bg-lime px-5 py-2.5 font-semibold text-night disabled:opacity-40">
+            {save.isPending ? 'Saving…' : 'Save links'}
+          </button>
+          <button onClick={() => setDraft(null)} className="text-sm text-mist/60">Undo</button>
+        </div>
+      )}
     </section>
   )
 }

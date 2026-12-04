@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api, type Chips, type Me } from '@/lib/club/api'
 import { useAuth } from '@/lib/club/auth'
 import { ICONS, NAV, groupsFor, isCurrent, type NavItem } from '@/components/club/nav'
+import { CountUp } from '@/components/club/motion'
 
 function Glyph({ name, className = 'size-5' }: { name: keyof typeof ICONS; className?: string }) {
   return (
@@ -37,7 +38,7 @@ function ChipsPill() {
   return (
     <Link href="/club" className="flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-sm font-semibold text-lime">
       <span aria-hidden>🪙</span>
-      <span className="tabular-nums">{chips.data?.balance ?? '…'}</span>
+      <span className="tabular-nums">{chips.data ? <CountUp value={chips.data.balance} /> : '…'}</span>
       <span className="sr-only">chips</span>
     </Link>
   )
@@ -120,7 +121,8 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
             ))}
           </nav>
         )}
-        <div className="pb-28 lg:pb-12">{children}</div>
+        {/* Each page rises in as you move around */}
+        <div key={pathname} className="club-page pb-28 lg:pb-12">{children}</div>
       </div>
 
       {/* Phone bottom tabs */}

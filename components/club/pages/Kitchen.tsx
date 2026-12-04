@@ -129,7 +129,7 @@ function Ticket({ o, busy, act }: { o: CafeOrder; busy: boolean; act: (action: s
   const next = NEXT[o.status]
   const age = Math.round((Date.now() - new Date(o.createdAt).getTime()) / 60000)
   return (
-    <li className={`rounded-2xl border p-3 ${o.status === 'PLACED' ? 'border-lime/50 bg-lime/[0.06]' : 'border-white/10 bg-ink'}`}>
+    <li className={`club-slide-up rounded-2xl border p-3 ${o.status === 'PLACED' ? 'border-lime/50 bg-lime/[0.06]' : 'border-white/10 bg-ink'}`}>
       <div className="flex items-baseline justify-between">
         <span className="font-display text-2xl font-extrabold">#{o.number}</span>
         <span className="text-right text-sm font-semibold text-lilac">{o.destination === 'PICKUP' ? 'Pickup' : o.spot}</span>

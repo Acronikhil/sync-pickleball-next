@@ -24,7 +24,7 @@ export function OrderTracker({ order: o }: { order: CafeOrder }) {
   const ready = o.status === 'READY'
 
   return (
-    <article className={`rounded-2xl border p-4 ${ready ? 'border-lime bg-lime/10' : 'border-white/10 bg-white/[0.03]'}`}>
+    <article className={`club-rise rounded-2xl border p-4 transition-colors ${ready ? 'border-lime bg-lime/10' : 'border-white/10 bg-white/[0.03]'}`}>
       <div className="flex items-baseline justify-between gap-2">
         <p className="font-display font-bold">
           Order #{o.number}

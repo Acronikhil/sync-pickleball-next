@@ -3,6 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useDeferredValue, useState, type FormEvent } from 'react'
 import { ApiError, api, post, put, type PlayerDetail, type PlayerRow } from '@/lib/club/api'
+import { Select } from '@/components/club/Select'
+import { Sheet } from '@/components/club/Sheet'
+import { BallLoader } from '@/components/club/motion'
 import { money } from '@/lib/club/chartTheme'
 import { dayOf } from '@/lib/club/time'
 
@@ -56,13 +59,14 @@ export function AdminPlayers() {
 
       <div className="mt-4 flex flex-wrap gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, phone or email" className={`${field} min-w-56 flex-1`} aria-label="Search players" />
-        <select value={sort} onChange={(e) => setSort(e.target.value)} className={field} aria-label="Sort by">
-          {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-        <select value={month} onChange={(e) => setMonth(e.target.value)} className={field} aria-label="Birthday month">
-          <option value="">Any birthday</option>
-          {MONTHS.map((m, i) => <option key={m} value={i + 1}>Birthday in {m}</option>)}
-        </select>
+        <Select label="Sort by" value={sort} options={SORTS.map(([v, l]) => ({ value: v, label: l }))} onChange={setSort} className="w-44" />
+        <Select
+          label="Birthday month"
+          value={month}
+          options={[{ value: '', label: 'Any birthday' }, ...MONTHS.map((m, i) => ({ value: String(i + 1), label: `Birthday in ${m}` }))]}
+          onChange={setMonth}
+          className="w-44"
+        />
         <label className={`${field} flex items-center gap-2`}>
           <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} className="accent-[#d8f65a]" />
           Played 2+ times
@@ -158,17 +162,9 @@ function PlayerDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex justify-end bg-night/60 backdrop-blur-sm" onClick={onClose}>
-      <aside onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={p?.name ?? 'Player'}
-        className="h-full w-full max-w-md overflow-y-auto border-l border-white/10 bg-ink p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="font-display text-xl font-extrabold">{p?.name ?? 'Player'}</h2>
-            {p && <p className="text-sm text-mist/60">{[p.phone, p.email].filter(Boolean).join(' · ')}</p>}
-          </div>
-          <button onClick={onClose} className="text-sm text-mist/60">Close</button>
-        </div>
-        {!d && <p className="mt-6 text-mist/50">Loading…</p>}
+    <Sheet side="right" title={p?.name ?? 'Player'} backLabel="Players" onClose={onClose}>
+        {p && <p className="text-sm text-mist/60">{[p.phone, p.email].filter(Boolean).join(' · ')}</p>}
+        {!d && <BallLoader label="Loading the player" />}
         {d && p && (
           <>
             <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
@@ -238,7 +234,6 @@ function PlayerDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             </ol>
           </>
         )}
-      </aside>
-    </div>
+    </Sheet>
   )
 }

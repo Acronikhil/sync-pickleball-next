@@ -461,3 +461,65 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+/*
+ * Sync Club motion. Short and springy, like a pickleball off a paddle.
+ * Everything here is switched off by the reduced-motion rule above for
+ * people who've asked their device for less movement.
+ */
+@keyframes club-fade { from { opacity: 0 } }
+@keyframes club-slide-up { from { opacity: 0; transform: translateY(28px) } }
+@keyframes club-slide-in-right { from { opacity: 0; transform: translateX(32px) } }
+@keyframes club-pop { from { opacity: 0; transform: translateY(-4px) scale(0.97) } }
+@keyframes club-rise { from { opacity: 0; transform: translateY(10px) } }
+@keyframes club-bump { 30% { transform: scale(1.05) } 60% { transform: scale(0.98) } }
+@keyframes club-chosen { 0% { transform: scale(0.92) } 60% { transform: scale(1.04) } 100% { transform: scale(1) } }
+/* A ball dropping onto the court: falls, squashes, bounces, settles. */
+@keyframes club-ball-drop {
+  0% { transform: translateY(-120px) scale(1, 1) }
+  45% { transform: translateY(0) scale(1.15, 0.82) }
+  60% { transform: translateY(-38px) scale(0.95, 1.05) }
+  75% { transform: translateY(0) scale(1.06, 0.92) }
+  85% { transform: translateY(-10px) scale(1, 1) }
+  100% { transform: translateY(0) scale(1, 1) }
+}
+@keyframes club-ball-hop {
+  0%, 100% { transform: translateY(0) scale(1.12, 0.86) }
+  50% { transform: translateY(-22px) scale(0.94, 1.06) }
+}
+@keyframes club-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.45 } 50% { transform: scaleX(0.55); opacity: 0.2 } }
+@keyframes club-confetti {
+  from { transform: translate(0, 0) rotate(0); opacity: 1 }
+  to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0 }
+}
+
+.club-fade { animation: club-fade 180ms ease-out both }
+.club-slide-up { animation: club-slide-up 280ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both }
+.club-slide-in-right { animation: club-slide-in-right 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both }
+.club-pop { animation: club-pop 140ms ease-out both; transform-origin: top }
+.club-rise { animation: club-rise 360ms cubic-bezier(0.2, 0.8, 0.3, 1) both }
+/* Cards on a page arrive one after another. */
+.club-stagger > * { animation: club-rise 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both }
+.club-stagger > *:nth-child(2) { animation-delay: 60ms }
+.club-stagger > *:nth-child(3) { animation-delay: 120ms }
+.club-stagger > *:nth-child(4) { animation-delay: 180ms }
+.club-stagger > *:nth-child(n + 5) { animation-delay: 240ms }
+.club-bump { animation: club-bump 360ms ease-out }
+.club-chosen { animation: club-chosen 260ms ease-out }
+.club-ball-drop { animation: club-ball-drop 1100ms cubic-bezier(0.3, 0, 0.4, 1) both }
+.club-ball-hop { animation: club-ball-hop 620ms ease-in-out infinite }
+.club-ball-shadow { animation: club-shadow 620ms ease-in-out infinite }
+.club-confetti { animation: club-confetti 1100ms ease-out 420ms both }
+/* Buttons give a little when pressed. */
+.club-press { transition: transform 120ms ease }
+.club-press:active { transform: scale(0.97) }
+/* Page changes only fade, and without fill, so the page drops its layer when done and sheets inside it sit above the tab bar. */
+.club-page { animation: club-fade 260ms ease-out }
+/* Numbered lists inside the site are styled by hand, like bullet lists. */
+@layer base {
+  .site-root :where(ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}

@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ApiError, api, post, type Availability, type Booking, type Chips, type Slot } from '@/lib/club/api'
+import { BookingOptions } from '@/components/club/BookingOptions'
+import { BallLoader, Celebrate } from '@/components/club/motion'
 import { PageHeader } from '@/components/club/ui'
 import { addDays, clock, dayOf, rupees, timeOf, todayIso } from '@/lib/club/time'
 
@@ -81,9 +83,9 @@ export function Book() {
 
   if (done) {
     return (
-      <main className="mx-auto max-w-md px-5 pt-16 text-center">
-        <p className="text-5xl" aria-hidden>🎉</p>
-        <h1 className="mt-4 font-display text-2xl font-extrabold">You're booked!</h1>
+      <main className="club-rise mx-auto max-w-md px-5 pt-10 text-center">
+        <Celebrate />
+        <h1 className="mt-2 font-display text-2xl font-extrabold">You're booked!</h1>
         <p className="mt-3 text-mist/75">
           {done.courtName}, {dayOf(done.startsAt)} at {timeOf(done.startsAt)}.
         </p>
@@ -94,7 +96,8 @@ export function Book() {
         </div>
         <p className="mt-5 text-sm text-lime">You'll earn {done.chipsToEarn} chips once you've played.</p>
         <div className="mt-8 flex flex-col gap-3">
-          <Link href="/club/games" className="rounded-xl bg-lime py-3.5 font-semibold text-night">See my games</Link>
+          <Link href="/club/games" className="club-press rounded-xl bg-lime py-3.5 font-semibold text-night">See my games</Link>
+          <Link href="/club/cafe" className="club-press rounded-xl border border-white/15 py-3 font-semibold">Pre-order from the café ☕</Link>
           <button onClick={() => { setDone(null); setStartIndex(null) }} className="py-2 text-sm text-mist/60">
             Book another
           </button>
@@ -107,7 +110,9 @@ export function Book() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pt-6 lg:px-10 lg:pt-10">
-      <PageHeader title="Book a court" note="Pick a day and a time. Pay at the club, and chips can cover up to half." />
+      <div className="club-rise">
+        <PageHeader title="Book a court" note="Pick a day and a time. Pay at the club, and chips can cover up to half." />
+      </div>
 
       <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8">
       <div>
@@ -123,7 +128,7 @@ export function Book() {
               role="option"
               aria-selected={active}
               onClick={() => pickDate(d)}
-              className={`flex w-16 shrink-0 snap-start flex-col items-center rounded-2xl border py-2.5 transition ${
+              className={`club-press flex w-16 shrink-0 snap-start flex-col items-center rounded-2xl border py-2.5 transition ${
                 active ? 'border-lime bg-lime text-night' : 'border-white/10 bg-white/[0.03] text-mist/80 hover:border-white/30'
               }`}
             >
@@ -136,9 +141,9 @@ export function Book() {
 
       {/* Times */}
       <h2 className="mt-6 text-sm font-semibold text-mist/70">Start time</h2>
-      {day.isLoading && <p className="mt-3 text-mist/50">Finding free courts…</p>}
+      {day.isLoading && <BallLoader label="Finding free courts" />}
       {day.data && slots.length === 0 && <p className="mt-3 text-mist/60">The club is closed on this day.</p>}
-      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
+      <div key={date} className="club-stagger mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
         {slots.map((s, i) => {
           const full = s.freeCourts.length === 0
           const active = i === startIndex
@@ -148,12 +153,12 @@ export function Book() {
               disabled={full}
               onClick={() => pickSlot(i)}
               aria-pressed={active}
-              className={`rounded-xl border px-2 py-2.5 text-center transition ${
+              className={`club-press rounded-xl border px-2 py-2.5 text-center transition ${
                 active
-                  ? 'border-lime bg-lime/15 text-lime'
+                  ? 'club-chosen border-lime bg-lime/15 text-lime'
                   : full
                     ? 'cursor-not-allowed border-white/5 text-mist/25 line-through'
-                    : 'border-white/10 bg-white/[0.03] hover:border-white/30'
+                    : 'border-white/10 bg-white/[0.03] hover:-translate-y-0.5 hover:border-white/30'
               }`}
             >
               <span className="block font-semibold">{clock(s.start)}</span>
@@ -163,17 +168,22 @@ export function Book() {
         })}
       </div>
 
+      {/* Phones: the perks and partner apps sit under the times until a time is picked */}
+      {startIndex === null && (
+        <div className="mt-8 lg:hidden">
+          <BookingOptions compact />
+        </div>
+      )}
       </div>
 
       <aside className="lg:sticky lg:top-8">
       {startIndex === null && (
-        <div className="hidden rounded-3xl border border-dashed border-white/15 p-8 text-center text-mist/55 lg:block">
-          <p className="text-4xl" aria-hidden>🎾</p>
-          <p className="mt-3">Pick a start time and your booking shows up here.</p>
+        <div className="club-rise hidden lg:block">
+          <BookingOptions />
         </div>
       )}
       {startIndex !== null && (
-        <section className="mt-8 space-y-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5 lg:mt-0 lg:p-6">
+        <section className="club-slide-up mt-8 space-y-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5 lg:mt-0 lg:p-6">
           <div>
             <h2 className="text-sm font-semibold text-mist/70">How long</h2>
             <div className="mt-2 flex gap-2">

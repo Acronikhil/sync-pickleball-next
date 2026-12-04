@@ -198,6 +198,20 @@ export interface MenuItem {
   inStock: boolean
   active: boolean
   sortOrder: number
+  /** Per serving. Any value can be missing. */
+  nutrition: Nutrition | null
+}
+
+export interface Nutrition {
+  calories: number | null
+  protein: number | null
+  carbs: number | null
+  fat: number | null
+}
+
+export interface PartnerLinks {
+  districtUrl: string
+  hudleUrl: string
 }
 
 export interface MenuCategory {

@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, api, assetUrl, patch, post, put, type CafeSettings, type Diet, type Menu, type MenuItem } from '@/lib/club/api'
 import { DietMark } from '@/components/club/DietMark'
+import { Select } from '@/components/club/Select'
+import { Sheet } from '@/components/club/Sheet'
 import { toWebp } from '@/lib/club/photo'
 import { rupees } from '@/lib/club/time'
 
@@ -189,6 +191,13 @@ function ItemEditor({ item, menu, onClose, onSaved }: { item: MenuItem | null; m
   const [photo, setPhoto] = useState<{ id: string | null; url: string | null; removed: boolean }>({ id: null, url: item?.photoUrl ?? null, removed: false })
   const [active, setActive] = useState(item?.active ?? true)
   const [uploading, setUploading] = useState<string | null>(null)
+  const n = item?.nutrition
+  const [macros, setMacros] = useState({
+    calories: n?.calories?.toString() ?? '',
+    protein: n?.protein?.toString() ?? '',
+    carbs: n?.carbs?.toString() ?? '',
+    fat: n?.fat?.toString() ?? '',
+  })
 
   async function pick(file: File | undefined) {
     if (!file) return
@@ -205,6 +214,7 @@ function ItemEditor({ item, menu, onClose, onSaved }: { item: MenuItem | null; m
     }
   }
 
+  const num = (v: string) => (v.trim() === '' ? null : Number(v))
   const save = useMutation({
     mutationFn: () => {
       const body = {
@@ -217,6 +227,7 @@ function ItemEditor({ item, menu, onClose, onSaved }: { item: MenuItem | null; m
         photoId: photo.id ?? undefined,
         removePhoto: photo.removed,
         active,
+        nutrition: { calories: num(macros.calories), protein: num(macros.protein), carbs: num(macros.carbs), fat: num(macros.fat) },
       }
       return item ? patch(`/admin/cafe/items/${item.id}`, body) : post('/admin/cafe/items', body)
     },
@@ -228,17 +239,22 @@ function ItemEditor({ item, menu, onClose, onSaved }: { item: MenuItem | null; m
     save.mutate()
   }
 
-  const field = 'mt-1.5 w-full rounded-xl border border-white/15 bg-night px-3 py-2.5 outline-none focus:border-lime'
-  return (
-    <div className="fixed inset-0 z-30 flex items-end bg-night/70 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label={item ? `Edit ${item.name}` : 'New item'}>
-      <form onSubmit={submit} className="mx-auto max-h-[92svh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-3xl border border-white/10 bg-ink p-5 sm:rounded-3xl">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-extrabold">{item ? 'Edit item' : 'New item'}</h2>
-          <button type="button" onClick={onClose} className="text-sm text-mist/60">Close</button>
-        </div>
+  const field = 'mt-1.5 w-full rounded-xl border border-white/15 bg-night px-3 py-2.5 outline-none transition-colors focus:border-lime'
+  const footer = (
+    <>
+      {save.error && <p role="alert" className="mb-2 text-sm text-coral">{errorText(save.error, 'Could not save.')}</p>}
+      <button form="item-form" disabled={save.isPending || uploading === 'Uploading…'} className="club-press w-full rounded-xl bg-lime py-3 font-semibold text-night disabled:opacity-50">
+        {save.isPending ? 'Saving…' : item ? 'Save changes' : 'Add to the menu'}
+      </button>
+    </>
+  )
 
+  return (
+    <Sheet title={item ? 'Edit item' : 'New item'} backLabel="Back to menu" onClose={onClose} footer={footer}>
+      <form id="item-form" onSubmit={submit} className="space-y-4">
         <div className="flex items-center gap-4">
           {photo.url && !photo.removed ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={assetUrl(photo.url)} alt="" className="size-24 rounded-2xl object-cover" />
           ) : (
             <div className="grid size-24 place-items-center rounded-2xl bg-plum text-xs text-mist/40">No photo</div>
@@ -270,24 +286,42 @@ function ItemEditor({ item, menu, onClose, onSaved }: { item: MenuItem | null; m
             <span className="text-mist/70">Price (₹)</span>
             <input className={field} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} required />
           </label>
-          <label className="block text-sm">
+          <div className="text-sm">
             <span className="text-mist/70">Category</span>
-            <select className={field} value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
-              {menu.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
+            <Select className="mt-1.5" label="Category" value={categoryId} options={menu.categories.map((c) => ({ value: c.id, label: c.name }))} onChange={setCategoryId} />
+          </div>
         </div>
         <div>
           <span className="text-sm text-mist/70">Food type</span>
           <div className="mt-1.5 flex gap-2">
             {(['VEG', 'EGG', 'NONVEG'] as const).map((d) => (
-              <button type="button" key={d} onClick={() => setDiet(d)} aria-pressed={diet === d} className={`flex flex-1 items-center justify-center gap-2 rounded-xl border py-2 text-sm font-semibold ${diet === d ? 'border-lime' : 'border-white/15 text-mist/60'}`}>
+              <button type="button" key={d} onClick={() => setDiet(d)} aria-pressed={diet === d} className={`club-press flex flex-1 items-center justify-center gap-2 rounded-xl border py-2 text-sm font-semibold ${diet === d ? 'border-lime' : 'border-white/15 text-mist/60'}`}>
                 <DietMark diet={d} />
                 {d === 'VEG' ? 'Veg' : d === 'EGG' ? 'Egg' : 'Non-veg'}
               </button>
             ))}
           </div>
         </div>
+
+        <fieldset className="rounded-2xl border border-white/10 p-3">
+          <legend className="px-1 text-sm text-mist/70">Nutrition per serving <span className="text-mist/40">(optional, players love it)</span></legend>
+          <div className="grid grid-cols-4 gap-2">
+            {([['protein', 'Protein (g)'], ['carbs', 'Carbs (g)'], ['fat', 'Fat (g)'], ['calories', 'Calories']] as const).map(([key, label]) => (
+              <label key={key} className="block text-xs">
+                <span className={key === 'protein' ? 'font-semibold text-lime' : 'text-mist/60'}>{label}</span>
+                <input
+                  inputMode="numeric"
+                  value={macros[key]}
+                  onChange={(e) => setMacros((m) => ({ ...m, [key]: e.target.value.replace(/\D/g, '').slice(0, 4) }))}
+                  className={`${field} px-2 text-center tabular-nums`}
+                  placeholder="0"
+                />
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-mist/45">Items with 15 g of protein or more are marked High protein on the menu.</p>
+        </fieldset>
+
         <label className="block text-sm">
           <span className="text-mist/70">Tags, separated by commas (up to 5)</span>
           <input className={field} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="bestseller, new, spicy" />
@@ -296,12 +330,7 @@ function ItemEditor({ item, menu, onClose, onSaved }: { item: MenuItem | null; m
           <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-[#d8f65a]" />
           Show this item on the menu
         </label>
-
-        {save.error && <p role="alert" className="text-sm text-coral">{errorText(save.error, 'Could not save.')}</p>}
-        <button disabled={save.isPending || uploading === 'Uploading…'} className="w-full rounded-xl bg-lime py-3 font-semibold text-night disabled:opacity-50">
-          {save.isPending ? 'Saving…' : item ? 'Save changes' : 'Add to the menu'}
-        </button>
       </form>
-    </div>
+    </Sheet>
   )
 }

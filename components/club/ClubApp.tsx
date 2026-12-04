@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { AuthProvider, useAuth } from '@/lib/club/auth'
 import { captureInviteLink } from '@/lib/club/referral'
 import { ClubShell } from '@/components/club/ClubShell'
+import { BallLoader } from '@/components/club/motion'
 import { Login } from '@/components/club/pages/Login'
 import { Welcome } from '@/components/club/pages/Welcome'
 import type { Role } from '@/components/club/nav'
@@ -25,7 +26,7 @@ function Gate({ children }: { children: ReactNode }) {
     return (
       <div className="site-root grid min-h-svh place-items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/logo.png" alt="Loading Sync Club" className="size-14 animate-pulse rounded-full" />
+        <BallLoader label="Loading Sync Club" />
       </div>
     )
   }

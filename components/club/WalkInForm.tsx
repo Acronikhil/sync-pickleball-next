@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, api, post, type Availability, type Booking } from '@/lib/club/api'
+import { Select } from '@/components/club/Select'
 import { clock, dayOf, rupees } from '@/lib/club/time'
 
 /** Book a court for someone at the desk or on the phone. The slot under way can still be booked. */
@@ -43,29 +44,33 @@ export function WalkInForm({ date, onDone }: { date: string; onDone: (b: Booking
     <form onSubmit={submit} className="mt-4 space-y-3 rounded-2xl border border-lime/30 bg-lime/[0.04] p-4 text-sm">
       <p className="font-display font-bold">Walk-in for {dayOf(date)}</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <label className="block">
+        <div>
           <span className="text-mist/70">Start</span>
-          <select className={field} value={start} onChange={(e) => setStart(e.target.value)} required>
-            <option value="">Pick a time</option>
-            {slots.map((s) => (
-              <option key={s.start} value={s.start}>
-                {clock(s.start)} ({s.freeCourts.length} free)
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
+          <Select
+            className="mt-1.5"
+            label="Start time"
+            placeholder="Pick a time"
+            value={start}
+            options={slots.map((s) => ({ value: s.start, label: clock(s.start), hint: `${s.freeCourts.length} free` }))}
+            onChange={setStart}
+          />
+        </div>
+        <div>
           <span className="text-mist/70">Hours</span>
-          <select className={field} value={length} onChange={(e) => setLength(Number(e.target.value))}>
-            {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </label>
-        <label className="col-span-2 block">
+          <Select className="mt-1.5" label="Hours" value={length} options={[1, 2, 3].map((n) => ({ value: n, label: `${n} hr` }))} onChange={setLength} />
+        </div>
+        <div className="col-span-2">
           <span className="text-mist/70">Court</span>
-          <select className={field} value={courtId} onChange={(e) => setCourt(e.target.value)} required disabled={!chosen}>
-            {courts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
+          <Select
+            className="mt-1.5"
+            label="Court"
+            placeholder="Pick a time first"
+            value={courtId}
+            options={courts.map((c) => ({ value: c.id, label: c.name }))}
+            onChange={setCourt}
+            disabled={!chosen}
+          />
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <label className="block">

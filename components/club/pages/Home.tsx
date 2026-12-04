@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/club/auth'
 import { ReferralCard } from '@/components/club/ReferralCard'
 import { PageHeader } from '@/components/club/ui'
 import { Penguin } from '@/components/Penguin'
+import { CountUp } from '@/components/club/motion'
 import { dayOf, timeOf } from '@/lib/club/time'
 
 const REASONS: Record<string, string> = {
@@ -74,13 +75,13 @@ export function Home({ me }: { me: Me }) {
         </Link>
       )}
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-3">
+      <div className="club-stagger mt-6 grid gap-5 lg:grid-cols-3">
         {/* Balance */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-court via-[#5537a8] to-plum p-6 lg:col-span-2 lg:p-8">
           <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-lime/20 blur-3xl" />
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-mist/80">Sync Chips</p>
           <p className="mt-2 font-display text-6xl font-extrabold tracking-tight text-lime lg:text-7xl" aria-live="polite">
-            {chips.data?.balance ?? '…'}
+            {chips.data ? <CountUp value={chips.data.balance} duration={900} /> : '…'}
           </p>
           <p className="mt-1 text-sm text-mist/80">1 chip = ₹1 on your next game or at the café</p>
           {chips.data && chips.data.expiringIn30Days > 0 && (
@@ -128,7 +129,7 @@ export function Home({ me }: { me: Me }) {
         )}
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <div className="club-stagger mt-5 grid gap-5 lg:grid-cols-2">
         <ReferralCard />
 
         <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
