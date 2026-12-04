@@ -54,7 +54,7 @@ export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; o
       <p className="mt-3 text-mist/70">
         {editing
           ? 'The front desk uses your number to find your bookings.'
-          : 'Finish your profile, play your first game, and 100 welcome chips are yours.'}
+          : 'Finish your profile, play your first game, and 100 welcome Dinks are yours.'}
       </p>
 
       <form onSubmit={save} className="mt-10 space-y-5">
@@ -114,7 +114,7 @@ export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; o
           />
           {friendCode && (
             <span id="friend-code-help" className="mt-1.5 block text-xs text-lime">
-              You get 100 extra chips after your first game, and so does your friend.
+              You get 100 extra Dinks after your first game, and so does your friend.
             </span>
           )}
         </label>

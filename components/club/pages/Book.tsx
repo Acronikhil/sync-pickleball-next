@@ -1,12 +1,13 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ApiError, api, post, type Availability, type Booking, type Chips, type Slot } from '@/lib/club/api'
 import { BookingOptions } from '@/components/club/BookingOptions'
 import { BallLoader, Celebrate } from '@/components/club/motion'
 import { PageHeader } from '@/components/club/ui'
+import { booking } from '@/lib/dinky/booking'
 import { addDays, clock, dayOf, rupees, timeOf, todayIso } from '@/lib/club/time'
 
 const DAYS_AHEAD = 14
@@ -23,13 +24,12 @@ function freeFor(slots: Slot[], index: number, count: number): string[] {
   return free
 }
 
-/** Pick a day, a time, how long and a court, then pay at the club (part with chips if you like). */
+/** Pick a day, a time and how long. We assign a free court. Pay at the club, part with Dinks if you like. */
 export function Book() {
   const queries = useQueryClient()
   const [date, setDate] = useState(todayIso)
   const [startIndex, setStartIndex] = useState<number | null>(null)
   const [length, setLength] = useState(1)
-  const [court, setCourt] = useState<string | null>(null)
   const [chipsToUse, setChipsToUse] = useState(0)
   const [done, setDone] = useState<Booking | null>(null)
 
@@ -45,21 +45,29 @@ export function Book() {
     return Array.from({ length: day.data.maxSlots }, (_, i) => i + 1).filter((n) => freeFor(slots, startIndex, n).length > 0)
   }, [startIndex, slots, day.data])
   const courtsFree = startIndex === null ? [] : freeFor(slots, startIndex, length)
-  const chosenCourt = court && courtsFree.includes(court) ? court : (courtsFree[0] ?? null)
   const price = startIndex === null ? 0 : slots.slice(startIndex, startIndex + length).reduce((sum, s) => sum + s.price, 0)
   const maxChips = Math.min(chips.data?.balance ?? 0, Math.floor((price * (day.data?.maxChipShare ?? 0)) / 100))
   const usingChips = Math.min(chipsToUse, maxChips)
 
+  // Tell Dinky about the booking: opening this screen gets him excited, and if a
+  // started booking is left here without being confirmed, that's an abandonment.
+  useEffect(() => {
+    booking.entered()
+    return () => booking.left()
+  }, [])
+
   const book = useMutation({
     mutationFn: () =>
       post<Booking>('/me/bookings', {
-        courtId: chosenCourt,
+        // No court: the server gives the first one free for the whole time.
         date,
         start: slots[startIndex!].start,
         slots: length,
         chips: usingChips,
       }),
     onSuccess: (b) => {
+      // The API confirmed it: a real booking, so Dinky celebrates.
+      booking.confirmed()
       setDone(b)
       queries.invalidateQueries({ queryKey: ['chips'] })
       queries.invalidateQueries({ queryKey: ['bookings'] })
@@ -75,9 +83,10 @@ export function Book() {
   }
 
   function pickSlot(i: number) {
+    // Picking a time is real booking intent (just looking at the page isn't).
+    booking.started()
     setStartIndex(i)
     setLength(1)
-    setCourt(null)
     book.reset()
   }
 
@@ -87,14 +96,15 @@ export function Book() {
         <Celebrate />
         <h1 className="mt-2 font-display text-2xl font-extrabold">You're booked!</h1>
         <p className="mt-3 text-mist/75">
-          {done.courtName}, {dayOf(done.startsAt)} at {timeOf(done.startsAt)}.
+          <span className="block font-display text-xl font-bold text-lime">{done.courtName} is yours</span>
+          {dayOf(done.startsAt)} at {timeOf(done.startsAt)}.
         </p>
         <div className="mx-auto mt-6 max-w-xs rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left text-sm">
           <Row label="Price" value={rupees(done.amount)} />
-          {done.chipsUsed > 0 && <Row label="Paid with chips" value={`−${rupees(done.chipsUsed)}`} />}
+          {done.chipsUsed > 0 && <Row label="Paid with Dinks" value={`−${rupees(done.chipsUsed)}`} />}
           <Row label="Pay at the club" value={rupees(done.toPay)} strong />
         </div>
-        <p className="mt-5 text-sm text-lime">You'll earn {done.chipsToEarn} chips once you've played.</p>
+        <p className="mt-5 text-sm text-lime">You'll earn {done.chipsToEarn} Dinks once you've played.</p>
         <div className="mt-8 flex flex-col gap-3">
           <Link href="/club/games" className="club-press rounded-xl bg-lime py-3.5 font-semibold text-night">See my games</Link>
           <Link href="/club/cafe" className="club-press rounded-xl border border-white/15 py-3 font-semibold">Pre-order from the café ☕</Link>
@@ -111,7 +121,7 @@ export function Book() {
   return (
     <main className="mx-auto max-w-6xl px-5 pt-6 lg:px-10 lg:pt-10">
       <div className="club-rise">
-        <PageHeader title="Book a court" note="Pick a day and a time. Pay at the club, and chips can cover up to half." />
+        <PageHeader title="Book a court" note="Pick a day and a time. Pay at the club, and Dinks can cover up to half." />
       </div>
 
       <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8">
@@ -202,30 +212,18 @@ export function Book() {
             </div>
           </div>
 
-          <div>
-            <h2 className="text-sm font-semibold text-mist/70">Court</h2>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {day.data?.courts
-                .filter((c) => courtsFree.includes(c.id))
-                .map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => setCourt(c.id)}
-                    aria-pressed={c.id === chosenCourt}
-                    className={`rounded-xl border px-4 py-2.5 font-semibold ${
-                      c.id === chosenCourt ? 'border-lime bg-lime text-night' : 'border-white/10 hover:border-white/30'
-                    }`}
-                  >
-                    {c.name}
-                  </button>
-                ))}
-            </div>
+          <div className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-4 py-3 text-sm">
+            <span className="text-xl" aria-hidden>🎾</span>
+            <p className="text-mist/75">
+              <span className="font-semibold text-cream">We&apos;ll pick your court.</span>{' '}
+              {courtsFree.length} {courtsFree.length === 1 ? 'court is' : 'courts are'} free for this time, and you&apos;ll see which one as soon as you book.
+            </p>
           </div>
 
           {maxChips > 0 && (
             <div>
               <div className="flex items-baseline justify-between">
-                <h2 className="text-sm font-semibold text-mist/70">Use chips</h2>
+                <h2 className="text-sm font-semibold text-mist/70">Use Dinks</h2>
                 <span className="font-display font-bold text-lime">{usingChips}</span>
               </div>
               <input
@@ -236,17 +234,17 @@ export function Book() {
                 value={usingChips}
                 onChange={(e) => setChipsToUse(Number(e.target.value))}
                 className="mt-3 w-full accent-[#d8f65a]"
-                aria-label="Chips to use"
+                aria-label="Dinks to use"
               />
               <p className="mt-1 text-xs text-mist/50">
-                You have {chips.data?.balance} chips. Up to {maxChips} can go towards this game.
+                You have {chips.data?.balance} Dinks. Up to {maxChips} can go towards this game.
               </p>
             </div>
           )}
 
           <div className="border-t border-white/10 pt-4 text-sm">
             <Row label={`${dayOf(date)}, ${clock(slots[startIndex].start)} to ${clock(slots[startIndex + length - 1].end)}`} value={rupees(price)} />
-            {usingChips > 0 && <Row label="Chips" value={`−${rupees(usingChips)}`} />}
+            {usingChips > 0 && <Row label="Dinks" value={`−${rupees(usingChips)}`} />}
             <Row label="Pay at the club" value={rupees(price - usingChips)} strong />
           </div>
 
@@ -256,7 +254,7 @@ export function Book() {
             </p>
           )}
           <button
-            disabled={!chosenCourt || book.isPending}
+            disabled={courtsFree.length === 0 || book.isPending}
             onClick={() => book.mutate()}
             className="w-full rounded-xl bg-lime py-3.5 font-semibold text-night transition hover:-translate-y-0.5 disabled:opacity-50"
           >

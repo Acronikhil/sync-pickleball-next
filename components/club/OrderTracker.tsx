@@ -53,11 +53,11 @@ export function OrderTracker({ order: o }: { order: CafeOrder }) {
       <div className="mt-3 flex items-center justify-between text-sm">
         <span className="text-mist/65">
           {o.paid ? 'Paid' : `Pay ${rupees(o.toPay)} at the café`}
-          {o.chipsUsed > 0 && ` · ${o.chipsUsed} chips used`}
+          {o.chipsUsed > 0 && ` · ${o.chipsUsed} Dinks used`}
         </span>
         {o.status === 'PLACED' && (
           <button
-            onClick={() => confirm('Cancel this order? Any chips you used come back to you.') && cancel.mutate()}
+            onClick={() => confirm('Cancel this order? Any Dinks you used come back to you.') && cancel.mutate()}
             disabled={cancel.isPending}
             className="text-mist/55 underline"
           >

@@ -25,7 +25,7 @@ export function ReferralCard() {
   const r = ref.data
   if (!r) return null
   const link = inviteLink(r.code)
-  const message = `Come play pickleball with me at Sync! Join with my link and we both get bonus chips after your first game: ${link}`
+  const message = `Come play pickleball with me at Sync! Join with my link and we both get bonus Dinks after your first game: ${link}`
 
   async function share() {
     if (navigator.share) {
@@ -43,7 +43,7 @@ export function ReferralCard() {
         <div>
           <p className="font-display font-bold">Bring a friend, both of you earn</p>
           <p className="mt-1 text-sm text-mist/70">
-            They get {r.friendChips} chips and you get {r.referrerChips} once they play their first game.
+            They get {r.friendChips} Dinks and you get {r.referrerChips} once they play their first game.
           </p>
         </div>
         {r.earned > 0 && (

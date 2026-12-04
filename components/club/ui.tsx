@@ -33,7 +33,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             Play more. <span className="font-serif text-5xl font-normal italic text-lilac">Earn more.</span>
           </p>
           <ul className="mt-6 space-y-2 text-mist/85">
-            <li>🎾 Chips on every game, from any booking app</li>
+            <li>🎾 Dinks on every game, from any booking app</li>
             <li>☕ Spend them on your next game or at the café</li>
             <li>🤝 Bring friends and you both earn</li>
           </ul>

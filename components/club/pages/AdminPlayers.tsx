@@ -13,7 +13,7 @@ const SORTS: [string, string][] = [
   ['recent', 'Newest'],
   ['games', 'Most games'],
   ['spend', 'Most spent'],
-  ['chips', 'Most chips'],
+  ['chips', 'Most Dinks'],
   ['lastPlayed', 'Played recently'],
   ['name', 'Name'],
 ]
@@ -21,7 +21,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 /** Spreadsheet-friendly copy of what's on screen. */
 function downloadCsv(rows: PlayerRow[]) {
-  const head = ['Name', 'Phone', 'Email', 'Birthday', 'Role', 'Joined', 'Games', 'Last played', 'Court spend', 'Café orders', 'Café spend', 'Chips', 'Happy to get news']
+  const head = ['Name', 'Phone', 'Email', 'Birthday', 'Role', 'Joined', 'Games', 'Last played', 'Court spend', 'Café orders', 'Café spend', 'Dinks', 'Happy to get news']
   const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const lines = rows.map((r) => [r.name, r.phone, r.email, r.birthday, r.role, r.joinedAt.slice(0, 10), r.games,
     r.lastPlayed?.slice(0, 10), r.courtSpend, r.cafeOrders, r.cafeSpend, r.chips, r.marketingConsent ? 'yes' : 'no'].map(cell).join(','))
@@ -85,7 +85,7 @@ export function AdminPlayers() {
               <th className="px-3 py-2.5 font-semibold">Last played</th>
               <th className="px-3 py-2.5 text-right font-semibold">Courts</th>
               <th className="px-3 py-2.5 text-right font-semibold">Café</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Chips</th>
+              <th className="px-3 py-2.5 text-right font-semibold">Dinks</th>
               <th className="px-3 py-2.5 font-semibold">Birthday</th>
             </tr>
           </thead>
@@ -119,9 +119,9 @@ export function AdminPlayers() {
 
 const KIND = { BOOKING: '🎾', CAFE: '☕', CHIPS: '🪙' }
 const CHIP_WORDS: Record<string, string> = {
-  WELCOME: 'Welcome bonus', BOOKING: 'Chips for a game', REFERRAL: 'Friend bonus', BIRTHDAY: 'Birthday chips',
-  EVENT: 'Event chips', CAFE: 'Chips for a café order', REDEEM: 'Chips used', ADJUST: 'Changed by the club',
-  EXPIRE: 'Chips expired', REVERSAL: 'Chips given back',
+  WELCOME: 'Welcome bonus', BOOKING: 'Dinks for a game', REFERRAL: 'Friend bonus', BIRTHDAY: 'Birthday Dinks',
+  EVENT: 'Event Dinks', CAFE: 'Dinks for a café order', REDEEM: 'Dinks used', ADJUST: 'Changed by the club',
+  EXPIRE: 'Dinks expired', REVERSAL: 'Dinks given back',
 }
 const SOURCE_WORDS: Record<string, string> = { SITE: 'Booked in the app', DISTRICT: 'District', HUDLE: 'Hudle', WALKIN: 'Booked at the desk' }
 
@@ -168,7 +168,7 @@ function PlayerDrawer({ id, onClose }: { id: string; onClose: () => void }) {
         {d && p && (
           <>
             <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
-              {[['Games', String(p.games)], ['Spent', money(p.courtSpend + p.cafeSpend)], ['Chips', String(p.chips)]].map(([k, v]) => (
+              {[['Games', String(p.games)], ['Spent', money(p.courtSpend + p.cafeSpend)], ['Dinks', String(p.chips)]].map(([k, v]) => (
                 <div key={k} className="rounded-xl bg-white/[0.04] p-2.5">
                   <dt className="text-[11px] text-mist/50">{k}</dt>
                   <dd className="font-display text-lg font-bold tabular-nums">{v}</dd>
@@ -200,14 +200,14 @@ function PlayerDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             </section>
 
             <form onSubmit={submit} className="mt-4 rounded-2xl border border-white/10 p-4">
-              <h3 className="text-sm font-semibold">Give or take chips</h3>
+              <h3 className="text-sm font-semibold">Give or take Dinks</h3>
               <div className="mt-2 flex gap-2">
-                <input value={delta} onChange={(e) => setDelta(e.target.value.replace(/[^\d-]/g, ''))} placeholder="50 or -50" aria-label="Chips to add or remove"
+                <input value={delta} onChange={(e) => setDelta(e.target.value.replace(/[^\d-]/g, ''))} placeholder="50 or -50" aria-label="Dinks to add or remove"
                   className="w-24 rounded-lg border border-white/10 bg-night/60 px-2 py-1.5 text-sm outline-none focus:border-lime" />
                 <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="Why (the player sees this)" aria-label="Reason"
                   className="min-w-0 flex-1 rounded-lg border border-white/10 bg-night/60 px-2 py-1.5 text-sm outline-none focus:border-lime" />
               </div>
-              {chips.error && <p role="alert" className="mt-2 text-xs text-coral">{chips.error instanceof ApiError ? chips.error.message : 'Could not change chips.'}</p>}
+              {chips.error && <p role="alert" className="mt-2 text-xs text-coral">{chips.error instanceof ApiError ? chips.error.message : 'Could not change Dinks.'}</p>}
               <button disabled={!delta || delta === '-' || !reason.trim() || chips.isPending} className="mt-2 rounded-lg bg-lime px-3 py-1.5 text-sm font-semibold text-night disabled:opacity-40">
                 Save
               </button>

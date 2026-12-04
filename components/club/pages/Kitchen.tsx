@@ -148,8 +148,8 @@ function Ticket({ o, busy, act }: { o: CafeOrder; busy: boolean; act: (action: s
       </ul>
       {o.note && <p className="mt-2 rounded-lg bg-amber-200/10 px-2 py-1 text-xs text-amber-200">{o.note}</p>}
       <p className="mt-2 text-xs text-mist/55">
-        {o.paid ? `Paid${o.paidMethod === 'CHIPS' ? ' with chips' : ''}` : `Collect ${rupees(o.toPay)}`}
-        {o.chipsUsed > 0 && !o.paid && ` (${o.chipsUsed} chips used)`}
+        {o.paid ? `Paid${o.paidMethod === 'CHIPS' ? ' with Dinks' : ''}` : `Collect ${rupees(o.toPay)}`}
+        {o.chipsUsed > 0 && !o.paid && ` (${o.chipsUsed} Dinks used)`}
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">

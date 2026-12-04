@@ -14,7 +14,7 @@ const CHIP_REASONS: Record<string, string> = {
   EVENT: 'Events', CAFE: 'Café orders', ADJUST: 'Added by the club',
 }
 
-/** The owner's dashboard: money in, games, players, chips and birthdays coming up. */
+/** The owner's dashboard: money in, games, players, Dinks and birthdays coming up. */
 export function AdminOverview() {
   const [days, setDays] = useState(30)
   const range = lastDays(days)
@@ -123,9 +123,9 @@ export function AdminOverview() {
             </ChartCard>
 
             <ChartCard
-              title="Sync Chips"
-              note="1 chip is worth ₹1"
-              table={{ head: ['Earned from', 'Chips'], rows: Object.entries(o.chips.issuedBy).map(([k, v]) => [CHIP_REASONS[k] ?? k, v]) }}
+              title="Dinks"
+              note="1 Dink is worth ₹1"
+              table={{ head: ['Earned from', 'Dinks'], rows: Object.entries(o.chips.issuedBy).map(([k, v]) => [CHIP_REASONS[k] ?? k, v]) }}
             >
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 <div><dt className="text-xs text-mist/50">Given out</dt><dd className="font-display text-xl font-bold tabular-nums">{o.chips.issued.toLocaleString('en-IN')}</dd></div>

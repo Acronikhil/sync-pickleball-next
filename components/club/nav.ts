@@ -5,6 +5,8 @@ export interface NavItem {
   href: string
   label: string
   icon: keyof typeof ICONS
+  /** A small tag next to the label, e.g. "Soon". */
+  badge?: string
 }
 
 export interface NavGroup {
@@ -27,6 +29,7 @@ export const ICONS = {
   menu: 'M4 6h16M4 12h16M4 18h10',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+  bag: 'M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2',
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z',
 } as const
 
@@ -40,6 +43,11 @@ export const NAV: NavGroup[] = [
       { href: '/club/games', label: 'My games', icon: 'list' },
       { href: '/club/cafe', label: 'Café', icon: 'cafe' },
     ],
+  },
+  {
+    title: 'Shop',
+    roles: ['PLAYER', 'STAFF', 'ADMIN'],
+    items: [{ href: '/club/store', label: 'Store', icon: 'bag', badge: 'Soon' }],
   },
   {
     title: 'Front desk',

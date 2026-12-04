@@ -8,6 +8,8 @@ import { api, type Chips, type Me } from '@/lib/club/api'
 import { useAuth } from '@/lib/club/auth'
 import { ICONS, NAV, groupsFor, isCurrent, type NavItem } from '@/components/club/nav'
 import { CountUp } from '@/components/club/motion'
+import { DinkyDirector } from '@/components/dinky/DinkyDirector'
+import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 
 function Glyph({ name, className = 'size-5' }: { name: keyof typeof ICONS; className?: string }) {
   return (
@@ -29,6 +31,11 @@ function SideLink({ item, pathname }: { item: NavItem; pathname: string }) {
     >
       <Glyph name={item.icon} />
       {item.label}
+      {item.badge && (
+        <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${on ? 'bg-night/15 text-night' : 'bg-lime/15 text-lime'}`}>
+          {item.badge}
+        </span>
+      )}
     </Link>
   )
 }
@@ -39,7 +46,7 @@ function ChipsPill() {
     <Link href="/club" className="flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-sm font-semibold text-lime">
       <span aria-hidden>🪙</span>
       <span className="tabular-nums">{chips.data ? <CountUp value={chips.data.balance} /> : '…'}</span>
-      <span className="sr-only">chips</span>
+      <span className="sr-only">Dinks</span>
     </Link>
   )
 }
@@ -56,11 +63,14 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   const groups = groupsFor(me.role)
   const play = NAV[0].items
   const section = groups.slice(1).find((g) => g.items.some((i) => isCurrent(pathname, i.href)))
+  // Club Home has Dinky in its greeting, so the shell's own Dinky steps aside there.
+  const dinkyInPage = isCurrent(pathname, '/club') || isCurrent(pathname, '/club/store')
 
   useEffect(() => setMore(false), [pathname])
 
   return (
     <div className="site-root grain min-h-svh">
+      <DinkyDirector />
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/8 bg-ink/70 px-4 py-5 backdrop-blur-xl lg:flex">
         <Link href="/club" className="flex items-center gap-3 px-2">
@@ -80,6 +90,11 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
             </div>
           ))}
         </nav>
+        {!dinkyInPage && (
+          <div className="pointer-events-none mx-auto mt-2 w-20" aria-hidden="true">
+            <DinkyMascot />
+          </div>
+        )}
         <div className="mt-4 space-y-3 border-t border-white/8 pt-4">
           <div className="flex items-center justify-between px-2">
             <div className="min-w-0">
@@ -106,7 +121,14 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
           <img src="/assets/logo.png" alt="" className="size-8 rounded-full" />
           <span className="font-display font-bold">Sync <span className="text-lime">Club</span></span>
         </Link>
-        <ChipsPill />
+        <div className="flex items-center gap-2">
+          {!dinkyInPage && (
+            <div className="pointer-events-none -my-2 w-9" aria-hidden="true">
+              <DinkyMascot />
+            </div>
+          )}
+          <ChipsPill />
+        </div>
       </header>
 
       <div className="lg:pl-64">
@@ -161,6 +183,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
                   {g.items.map((i) => (
                     <Link key={i.href} href={i.href} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-3 text-sm font-semibold">
                       <Glyph name={i.icon} className="size-4 text-lilac" /> {i.label}
+                      {i.badge && <span className="ml-auto rounded-full bg-lime/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-lime">{i.badge}</span>}
                     </Link>
                   ))}
                 </div>

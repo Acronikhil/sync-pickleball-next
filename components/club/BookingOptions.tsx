@@ -4,16 +4,16 @@ import { useQuery } from '@tanstack/react-query'
 import { api, type PartnerLinks } from '@/lib/club/api'
 
 const PERKS: [string, string, string][] = [
-  ['🪙', 'Chips straight away', '5% of the price back as chips, at least 20 an hour, added when you play.'],
-  ['💸', 'Pay with chips', 'Chips can cover up to half the court price.'],
-  ['↩️', 'Free cancellation', 'Cancel up to 6 hours before and any chips you used come back.'],
+  ['🪙', 'Dinks straight away', '5% of the price back as Dinks, at least 20 an hour, added when you play.'],
+  ['💸', 'Pay with Dinks', 'Dinks can cover up to half the court price.'],
+  ['↩️', 'Free cancellation', 'Cancel up to 6 hours before and any Dinks you used come back.'],
   ['☕', 'Café to your court', 'Order drinks and food to your court, ready when your game ends.'],
   ['🧾', 'No booking fee', 'You pay the court price and nothing on top.'],
 ]
 
 /**
  * Why booking here is the better deal, plus a way out to District and Hudle
- * for people who prefer them (they still earn chips by adding the booking ID).
+ * for people who prefer them (they still earn Dinks by adding the booking ID).
  */
 export function BookingOptions({ compact = false }: { compact?: boolean }) {
   const links = useQuery({ queryKey: ['partners'], queryFn: () => api<PartnerLinks>('/public/partners'), staleTime: 10 * 60_000 })
@@ -38,7 +38,7 @@ export function BookingOptions({ compact = false }: { compact?: boolean }) {
       <section className="rounded-3xl border border-white/10 p-5">
         <h2 className="font-display text-base font-bold">Prefer District or Hudle?</h2>
         <p className="mt-1 text-sm text-mist/60">
-          Book there if you like. Then add the booking ID in My games, and you still earn chips once the desk checks it.
+          Book there if you like. Then add the booking ID in My games, and you still earn Dinks once the desk checks it.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {[

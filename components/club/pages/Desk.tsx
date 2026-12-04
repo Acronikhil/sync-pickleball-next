@@ -27,8 +27,8 @@ export function Desk() {
           : vars.action === 'no-show'
             ? 'Marked as missed.'
             : chips
-              ? `Done. ${chips} chips sent to the player.`
-              : 'Done. Chips will be paid once the game has been played.',
+              ? `Done. ${chips} Dinks sent to the player.`
+              : 'Done. Dinks will be paid once the game has been played.',
       )
       queries.invalidateQueries({ queryKey: ['desk'] })
       queries.invalidateQueries({ queryKey: ['claims'] })
@@ -110,7 +110,7 @@ export function Desk() {
                   <p className="text-xs text-mist/55">
                     {b.courtName ?? b.source} · {b.playerPhone}
                     {b.payMode === 'AT_CLUB' && ` · collect ${rupees(b.toPay)}`}
-                    {b.chipsUsed > 0 && ` (${b.chipsUsed} chips used)`}
+                    {b.chipsUsed > 0 && ` (${b.chipsUsed} Dinks used)`}
                   </p>
                 </div>
                 {b.status === 'CONFIRMED' && started ? (

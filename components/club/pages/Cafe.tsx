@@ -262,6 +262,9 @@ export function Cafe() {
         </aside>
       </div>
 
+      {/* Room at the bottom on phones so the cart bar never hides the last item */}
+      {count > 0 && <div className="h-24 lg:hidden" aria-hidden />}
+
       {count > 0 && !checkout && (
         <button
           key={bump}
@@ -345,9 +348,9 @@ function Checkout({ lines, total, menu, tableFromQr, onChange, onClose, onPlaced
     <>
       <div className="space-y-1 text-sm">
         <div className="flex justify-between text-mist/70"><span>Total</span><span className="tabular-nums">{rupees(total)}</span></div>
-        {chipsUsed > 0 && <div className="flex justify-between text-mist/70"><span>Chips</span><span className="tabular-nums">−{rupees(chipsUsed)}</span></div>}
+        {chipsUsed > 0 && <div className="flex justify-between text-mist/70"><span>Dinks</span><span className="tabular-nums">−{rupees(chipsUsed)}</span></div>}
         <div className="flex justify-between font-display text-base font-bold">
-          <span>{total - chipsUsed === 0 ? 'Fully paid with chips' : 'Pay at the café'}</span>
+          <span>{total - chipsUsed === 0 ? 'Fully paid with Dinks' : 'Pay at the café'}</span>
           <span className="tabular-nums">{rupees(total - chipsUsed)}</span>
         </div>
       </div>
@@ -453,12 +456,12 @@ function Checkout({ lines, total, menu, tableFromQr, onChange, onClose, onPlaced
       {maxChips > 0 && (
         <div className="mt-6 rounded-2xl border border-white/10 p-4">
           <div className="flex items-baseline justify-between text-sm">
-            <span className="font-semibold text-mist/70">Pay with chips</span>
+            <span className="font-semibold text-mist/70">Pay with Dinks</span>
             <span className="font-display font-bold text-lime tabular-nums">{chipsUsed}</span>
           </div>
-          <input type="range" min={0} max={maxChips} value={chipsUsed} onChange={(e) => setUseChips(Number(e.target.value))} className="mt-2 w-full accent-[#d8f65a]" aria-label="Chips to use" />
+          <input type="range" min={0} max={maxChips} value={chipsUsed} onChange={(e) => setUseChips(Number(e.target.value))} className="mt-2 w-full accent-[#d8f65a]" aria-label="Dinks to use" />
           <div className="flex justify-between text-xs text-mist/45">
-            <span>You have {chips.data?.balance} chips</span>
+            <span>You have {chips.data?.balance} Dinks</span>
             <button type="button" onClick={() => setUseChips(maxChips)} className="font-semibold text-lime">Use {maxChips}</button>
           </div>
         </div>

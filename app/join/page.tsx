@@ -7,23 +7,23 @@ import { siteContent } from '@/lib/site-content'
 import { activeTheme } from '@/lib/themes'
 
 export const metadata: Metadata = {
-  title: 'Join Sync Club | Earn chips every time you play',
+  title: 'Join Sync Club | Earn Dinks every time you play',
   description:
-    'Sync Club is free. Earn Sync Chips on every game you play at Sync Pickleball, Indore, whether you book with us, District or Hudle. Spend them on courts or at the café.',
+    'Sync Club is free. Earn Dinks on every game you play at Sync Pickleball, Indore, whether you book with us, District or Hudle. Spend them on courts or at the café.',
   alternates: { canonical: '/join/' },
 }
 
 const PERKS = [
-  ['🎾', 'Chips on every game', 'Book with us, on District or on Hudle. Every game you play earns Sync Chips. 1 chip is worth ₹1.'],
-  ['☕', 'Spend them your way', 'Use chips for up to half of your next court, or for anything at the café, even ordered straight to your court.'],
-  ['🤝', 'Bring your friends', 'Share your link. When a friend plays their first game, they get 100 chips and you get 200.'],
+  ['🎾', 'Dinks on every game', 'Book with us, on District or on Hudle. Every game you play earns Dinks. 1 Dink is worth ₹1.'],
+  ['☕', 'Spend them your way', 'Use Dinks for up to half of your next court, or for anything at the café, even ordered straight to your court.'],
+  ['🤝', 'Bring your friends', 'Share your link. When a friend plays their first game, they get 100 Dinks and you get 200.'],
   ['🎂', 'Birthday treats', "Tell us your birthday once and we'll make your birthday week a little sweeter."],
 ] as const
 
 const STEPS = [
   ['Sign in with Google', 'It takes ten seconds. Your Google account becomes your Sync Club account.'],
   ['Add your name, number and birthday', 'So the desk can find your bookings and we can spoil you on your birthday.'],
-  ['Play and watch the chips roll in', 'Your welcome chips arrive with your first game. Then every game adds more.'],
+  ['Play and watch the Dinks roll in', 'Your welcome Dinks arrive with your first game. Then every game adds more.'],
 ] as const
 
 /** The public page that explains Sync Club. Invite links land here. */
@@ -50,7 +50,7 @@ export default function JoinPage() {
               Every game <span className="font-serif text-6xl font-normal italic text-lilac sm:text-7xl">pays you back.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-mist/80">
-              Earn Sync Chips each time you play at Indore&apos;s first premium pickleball club, then spend them on courts or at the café.
+              Earn Dinks each time you play at Indore&apos;s first premium pickleball club, then spend them on courts or at the café.
             </p>
             <InviteNote />
             <div className="mt-8 flex flex-wrap gap-3">
@@ -65,7 +65,7 @@ export default function JoinPage() {
           <div className="relative mx-auto w-full max-w-sm">
             <div className="absolute inset-0 -z-10 rounded-full bg-court/40 blur-3xl" />
             <div className="rounded-[2rem] border border-white/10 bg-gradient-to-br from-court via-[#5537a8] to-plum p-7 shadow-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-mist/80">Sync Chips</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-mist/80">Dinks</p>
               <p className="mt-2 font-display text-7xl font-extrabold text-lime">340</p>
               <p className="mt-1 text-sm text-mist/80">= ₹340 off courts or café</p>
               <ul className="mt-6 space-y-2 text-sm text-mist/85">

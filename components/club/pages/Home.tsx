@@ -7,7 +7,7 @@ import { api, type Booking, type ChipRow, type Chips, type Me } from '@/lib/club
 import { useAuth } from '@/lib/club/auth'
 import { ReferralCard } from '@/components/club/ReferralCard'
 import { PageHeader } from '@/components/club/ui'
-import { Penguin } from '@/components/Penguin'
+import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { CountUp } from '@/components/club/motion'
 import { dayOf, timeOf } from '@/lib/club/time'
 
@@ -46,7 +46,7 @@ export function HomePage() {
   return me ? <Home me={me} /> : null
 }
 
-/** A player's home: chips, the next game, inviting friends and chip history. */
+/** A player's home: Dinks, the next game, inviting friends and Dink history. */
 export function Home({ me }: { me: Me }) {
   const chips = useQuery({ queryKey: ['chips'], queryFn: () => api<Chips>('/me/chips') })
   const bookings = useQuery({ queryKey: ['bookings'], queryFn: () => api<Booking[]>('/me/bookings') })
@@ -58,10 +58,10 @@ export function Home({ me }: { me: Me }) {
   return (
     <main className="mx-auto max-w-6xl px-5 pt-6 lg:px-10 lg:pt-10">
       <div className="flex items-center gap-4">
-        <Penguin pose="wave" className="size-16 shrink-0 lg:size-20" />
+        <DinkyMascot className="w-16 shrink-0 lg:w-20" />
         <PageHeader
           title={`${greeting()}, ${me.name?.split(' ')[0] ?? 'there'}`}
-          note={played === 0 ? 'Your first game earns your welcome chips. See you on court!' : `${played} ${played === 1 ? 'game' : 'games'} played with us so far.`}
+          note={played === 0 ? 'Your first game earns your welcome Dinks. See you on court!' : `${played} ${played === 1 ? 'game' : 'games'} played with us so far.`}
         >
           <Link href="/club/profile" className="text-sm text-lilac underline-offset-4 hover:underline">
             Your details
@@ -79,14 +79,14 @@ export function Home({ me }: { me: Me }) {
         {/* Balance */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-court via-[#5537a8] to-plum p-6 lg:col-span-2 lg:p-8">
           <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-lime/20 blur-3xl" />
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-mist/80">Sync Chips</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-mist/80">Dinks</p>
           <p className="mt-2 font-display text-6xl font-extrabold tracking-tight text-lime lg:text-7xl" aria-live="polite">
             {chips.data ? <CountUp value={chips.data.balance} duration={900} /> : '…'}
           </p>
           <p className="mt-1 text-sm text-mist/80">1 chip = ₹1 on your next game or at the café</p>
           {chips.data && chips.data.expiringIn30Days > 0 && (
             <p className="mt-4 inline-block rounded-lg bg-night/40 px-3 py-1.5 text-xs text-coral">
-              {chips.data.expiringIn30Days} chips expire in the next 30 days. Use them soon!
+              {chips.data.expiringIn30Days} Dinks expire in the next 30 days. Use them soon!
             </p>
           )}
           {chips.data && chips.data.history.length > 1 && (
@@ -101,7 +101,7 @@ export function Home({ me }: { me: Me }) {
                   </defs>
                   <XAxis dataKey="date" hide />
                   <Tooltip contentStyle={{ background: '#17102e', border: 'none', borderRadius: 12 }} />
-                  <Area type="monotone" dataKey="chips" name="Chips" stroke="#d8f65a" strokeWidth={2} fill="url(#fill)" isAnimationActive={false} />
+                  <Area type="monotone" dataKey="chips" name="Dinks" stroke="#d8f65a" strokeWidth={2} fill="url(#fill)" isAnimationActive={false} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -116,7 +116,7 @@ export function Home({ me }: { me: Me }) {
               <p className="mt-2 font-display text-2xl font-bold">{dayOf(next.startsAt)}</p>
               <p className="font-display text-xl text-mist/85">{timeOf(next.startsAt)} to {timeOf(next.endsAt)}</p>
             </div>
-            <p className="mt-4 text-sm text-mist/65">{next.courtName ?? 'Partner booking'} · earns {next.chipsToEarn} chips</p>
+            <p className="mt-4 text-sm text-mist/65">{next.courtName ?? 'Partner booking'} · earns {next.chipsToEarn} Dinks</p>
           </Link>
         ) : (
           <Link href="/club/book" className="group flex flex-col justify-between rounded-3xl bg-lime p-6 text-night transition hover:-translate-y-0.5">
@@ -133,9 +133,9 @@ export function Home({ me }: { me: Me }) {
         <ReferralCard />
 
         <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-          <h2 className="font-display text-lg font-bold">Chip history</h2>
+          <h2 className="font-display text-lg font-bold">Dink history</h2>
           {chips.isLoading && <p className="mt-4 text-mist/60">Loading…</p>}
-          {chips.data?.history.length === 0 && <p className="mt-3 text-sm text-mist/55">No chips yet. Play a game and they'll start rolling in.</p>}
+          {chips.data?.history.length === 0 && <p className="mt-3 text-sm text-mist/55">No Dinks yet. Play a game and they'll start rolling in.</p>}
           <ul className="mt-2 max-h-96 divide-y divide-white/5 overflow-y-auto">
             {chips.data?.history.map((row) => (
               <li key={row.id} className="flex items-center justify-between py-3">

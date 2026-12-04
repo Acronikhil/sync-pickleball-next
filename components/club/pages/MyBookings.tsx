@@ -51,7 +51,7 @@ export function MyBookings() {
       <section className="mt-6 rounded-3xl lg:mt-0 border border-white/10 bg-gradient-to-br from-plum to-ink p-5">
         <p className="font-display font-bold">Booked on District or Hudle?</p>
         <p className="mt-1 text-sm text-mist/70">
-          Add it here and earn chips for it too. We check it at the desk, usually the same day.
+          Add it here and earn Dinks for it too. We check it at the desk, usually the same day.
         </p>
         {claiming ? (
           <ClaimForm onDone={() => setClaiming(false)} />
@@ -96,14 +96,14 @@ export function MyBookings() {
             <div className="mt-3 flex items-center justify-between text-sm">
               <span className="text-mist/70">
                 {b.payMode === 'AT_CLUB' ? `Pay ${rupees(b.toPay)} at the club` : `Paid on ${SOURCE[b.source]}`}
-                {b.chipsUsed > 0 && ` (${b.chipsUsed} chips used)`}
+                {b.chipsUsed > 0 && ` (${b.chipsUsed} Dinks used)`}
               </span>
-              <span className="text-lime">+{b.chipsToEarn} chips</span>
+              <span className="text-lime">+{b.chipsToEarn} Dinks</span>
             </div>
             {b.canCancel && (
               <button
                 onClick={() => {
-                  if (confirm('Cancel this booking? Any chips you used come back to you.')) cancel.mutate(b.id)
+                  if (confirm('Cancel this booking? Any Dinks you used come back to you.')) cancel.mutate(b.id)
                 }}
                 disabled={cancel.isPending}
                 className="mt-3 text-sm text-mist/55 underline"

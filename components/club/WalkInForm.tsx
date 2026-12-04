@@ -83,7 +83,7 @@ export function WalkInForm({ date, onDone }: { date: string; onDone: (b: Booking
         </label>
       </div>
       <p className="text-xs text-mist/50">
-        With a number, a Sync member earns chips for this game. If they're not a member yet, it shows up in their games when they join.
+        With a number, a Sync member earns Dinks for this game. If they're not a member yet, it shows up in their games when they join.
       </p>
       {chosen && price > 0 && <p className="font-semibold">Collect {rupees(price)} at the desk.</p>}
       {book.error && (

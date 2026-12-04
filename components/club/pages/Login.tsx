@@ -83,13 +83,13 @@ export function Login() {
         Join <span className="text-lime">Sync Club</span>
       </h1>
       <p className="mt-3 text-mist/70">
-        Earn chips every time you play, use them on your next game or at our café, and climb the
+        Earn Dinks every time you play, use them on your next game or at our café, and climb the
         leaderboard.
       </p>
 
       {savedInviteCode() && (
         <p className="mt-6 rounded-xl border border-lime/30 bg-lime/10 px-4 py-3 text-sm text-lime">
-          A friend invited you! Sign up and play your first game, and you both get bonus chips.
+          A friend invited you! Sign up and play your first game, and you both get bonus Dinks.
         </p>
       )}
 
