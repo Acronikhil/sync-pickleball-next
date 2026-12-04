@@ -530,7 +530,7 @@ body {
  * Only transforms and opacity move, so it stays smooth on phones.
  * =================================================================== */
 .dinky .penguin { transform-origin: 50% 100%; }
-.dinky :is(.dinky-paddle, .dinky-ball, .dinky-look, .dinky-lid-l, .dinky-lid-r, .dinky-brow, .dinky-cheeks, .dinky-beak, .dinky-smile) {
+.dinky :is(.dinky-paddle, .dinky-ball, .dinky-look, .dinky-lid-l, .dinky-lid-r, .dinky-brow, .dinky-tear, .dinky-cheeks, .dinky-beak, .dinky-smile) {
   transform-box: view-box;
 }
 .dinky .dinky-paddle { transform-origin: 103px 108px; transition: transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1); }
@@ -543,7 +543,7 @@ body {
 .dinky .dinky-brow { opacity: 0; transition: opacity 0.35s ease, transform 0.5s ease; }
 .dinky .dinky-brow-l { transform-origin: 47px 34px; }
 .dinky .dinky-brow-r { transform-origin: 73px 34px; }
-.dinky :is(.dinky-happy, .dinky-smile, .dinky-shine) { opacity: 0; transition: opacity 0.3s ease; }
+.dinky :is(.dinky-happy, .dinky-smile, .dinky-shine, .dinky-sad, .dinky-well) { opacity: 0; transition: opacity 0.3s ease; }
 .dinky .dinky-cheeks { transform-origin: 60px 62px; transition: opacity 0.4s ease, transform 0.4s ease; }
 .dinky .dinky-beak { transform-origin: 60px 58px; transition: opacity 0.25s ease, transform 0.5s ease; }
 .dinky .penguin-body { transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.3, 1); }
@@ -569,16 +569,14 @@ body {
 .dinky[data-dinky="excited"] .dinky-look { transform: translate(0, -1px) scale(1.06); }
 .dinky[data-dinky="excited"] .dinky-ball { animation: dinky-ball-pop 1.3s both; }
 
-/* ---- SAD: smile fades, brows worry, eyes droop and shine, paddle and shoulders drop, looks down */
+/* ---- SAD: worried brows, watery eyes and tears, paddle and shoulders drop, looks down */
 .dinky[data-dinky="sad"] .penguin-body { transform: translateY(3px) rotate(-2.5deg) scaleY(0.965); transition-duration: 0.9s; }
 .dinky[data-dinky="sad"] .penguin { animation: dinky-sigh 3.6s ease-in-out both 0.4s; }
 .dinky[data-dinky="sad"] .penguin-wing-l { transform: rotate(-7deg); transition-duration: 0.9s; }
 .dinky[data-dinky="sad"] .penguin-wing-r { transform: rotate(34deg); transition-duration: 0.9s; }
-.dinky[data-dinky="sad"] .dinky-brow { opacity: 1; }
-.dinky[data-dinky="sad"] .dinky-brow-l { transform: translateY(1px) rotate(-17deg); }
-.dinky[data-dinky="sad"] .dinky-brow-r { transform: translateY(1px) rotate(17deg); }
-.dinky[data-dinky="sad"] .dinky-lids { opacity: 1; }
-.dinky[data-dinky="sad"] :is(.dinky-lid-l, .dinky-lid-r) { transform: scaleY(0.42); transition-delay: 0.2s; }
+.dinky[data-dinky="sad"] :is(.dinky-sad, .dinky-well) { opacity: 1; transition-delay: 0.2s; }
+.dinky[data-dinky="sad"] .dinky-tear { animation: dinky-tear 1.7s ease-in infinite 0.7s both; }
+.dinky[data-dinky="sad"] .dinky-tear-r { animation-delay: 1.25s; }
 .dinky[data-dinky="sad"] .dinky-look { transform: translate(0, 2.6px); transition-duration: 0.9s; }
 .dinky[data-dinky="sad"] .dinky-shine { opacity: 1; transition-delay: 0.4s; }
 .dinky[data-dinky="sad"] .dinky-cheeks { opacity: 0.35; }
@@ -633,6 +631,12 @@ body {
 
 @keyframes dinky-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.008, 1.016); } }
 @keyframes dinky-sigh { 0% { transform: scale(1); } 25% { transform: scale(1.01, 1.03); } 55%, 100% { transform: scale(1, 0.975); } }
+@keyframes dinky-tear {
+  0% { opacity: 0; transform: translateY(-2px) scale(0.5); }
+  18% { opacity: 1; transform: translateY(0) scale(1); }
+  75% { opacity: 1; transform: translateY(10px); }
+  100% { opacity: 0; transform: translateY(15px); }
+}
 @keyframes dinky-snore { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 1.03); } }
 @keyframes dinky-ball-bounce {
   0% { transform: translateY(0) scale(1.14, 0.84); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }

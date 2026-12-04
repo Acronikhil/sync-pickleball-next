@@ -109,6 +109,13 @@ export function Penguin({
                   <circle cx="69" cy="52.5" r="1.7" fill="#fff" />
                 </g>
               )}
+              {rich && (
+                // Tears welling up along the bottom of each eye.
+                <g className="dinky-well">
+                  <path d="M40.6 52 Q48 60.5 55.4 52 Q48 55.8 40.6 52Z" fill="#8fd3ff" opacity="0.9" />
+                  <path d="M64.6 52 Q72 60.5 79.4 52 Q72 55.8 64.6 52Z" fill="#8fd3ff" opacity="0.9" />
+                </g>
+              )}
             </g>
           </g>
         </g>
@@ -141,6 +148,13 @@ export function Penguin({
             {/* Eyebrows: raised when excited, worried when sad. */}
             <path className="dinky-brow dinky-brow-l" d="M40 35.5 Q47 32 54.5 35" fill="none" stroke="#1b1530" strokeWidth="2.6" strokeLinecap="round" />
             <path className="dinky-brow dinky-brow-r" d="M65.5 35 Q73 32 80 35.5" fill="none" stroke="#1b1530" strokeWidth="2.6" strokeLinecap="round" />
+            {/* Sad: brows that lift in the middle, and tears rolling down. */}
+            <g className="dinky-sad">
+              <path d="M40.5 38 Q47.5 36.5 54 31.5" fill="none" stroke="#1b1530" strokeWidth="2.6" strokeLinecap="round" />
+              <path d="M66 31.5 Q72.5 36.5 79.5 38" fill="none" stroke="#1b1530" strokeWidth="2.6" strokeLinecap="round" />
+              <path className="dinky-tear dinky-tear-l" d="M41 57 C38.2 61 38.2 64 41 64 C43.8 64 43.8 61 41 57Z" fill="#8fd3ff" />
+              <path className="dinky-tear dinky-tear-r" d="M79 57 C76.2 61 76.2 64 79 64 C81.8 64 81.8 61 79 57Z" fill="#8fd3ff" />
+            </g>
             {/* The statue's open-beak smile. */}
             <g className="dinky-smile">
               <path d="M53 59.5 Q60 71.5 67 59.5 Q60 62 53 59.5Z" fill="#ff8a3d" />
