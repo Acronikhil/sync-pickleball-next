@@ -271,5 +271,28 @@
   },
   "mascot": {
     "name": "Dinky"
-  }
+  },
+  "themeSchedule": [
+    {
+      "id": "schedule-31qzw3",
+      "name": "newyear",
+      "message": "",
+      "start": "2026-12-25",
+      "end": "2027-01-04"
+    },
+    {
+      "id": "schedule-36aqgj",
+      "name": "christmas",
+      "message": "",
+      "start": "2026-12-04",
+      "end": "2026-12-04"
+    },
+    {
+      "id": "schedule-tu9ld4",
+      "name": "christmas",
+      "message": "",
+      "start": "2026-12-04",
+      "end": "2026-12-04"
+    }
+  ]
 }
