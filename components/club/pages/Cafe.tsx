@@ -10,6 +10,7 @@ import { OrderTracker } from '@/components/club/OrderTracker'
 import { Select } from '@/components/club/Select'
 import { Sheet } from '@/components/club/Sheet'
 import { BallLoader, Celebrate } from '@/components/club/motion'
+import { DinkyWaiter, type WaiterNote } from '@/components/dinky/DinkyWaiter'
 import { useLiveEvents } from '@/lib/club/live'
 import { clock, rupees, timeOf } from '@/lib/club/time'
 
@@ -46,6 +47,9 @@ export function Cafe() {
   const [sort, setSort] = useState<Sort>('menu')
   const [sent, setSent] = useState<CafeOrder | null>(null)
   const [bump, setBump] = useState(0)
+  // What Dinky the waiter last heard about the order.
+  const [note, setNote] = useState<{ note: WaiterNote; seq: number } | null>(null)
+  const tell = (n: WaiterNote) => setNote((prev) => ({ note: n, seq: (prev?.seq ?? 0) + 1 }))
 
   // Order status and menu changes arrive live.
   useLiveEvents('/me/stream', (event) => {
@@ -74,6 +78,9 @@ export function Cafe() {
   const active = (orders.data ?? []).filter((o) => o.status !== 'SERVED' && o.status !== 'CANCELLED')
 
   const change = (id: string, by: number) => {
+    const item = items.get(id)
+    const now = Math.max(0, Math.min(20, (cart[id] ?? 0) + by))
+    if (item && now !== (cart[id] ?? 0)) tell(by > 0 ? { kind: 'added', name: item.name, qty: now } : { kind: 'removed', name: item.name })
     setCart((c) => {
       const next = Math.max(0, Math.min(20, (c[id] ?? 0) + by))
       const copy = { ...c }
@@ -119,6 +126,8 @@ export function Cafe() {
           </span>
         )}
       </div>
+
+      {m && <DinkyWaiter open={m.openNow} opens={clock(m.opens)} note={note?.note ?? null} seq={note?.seq ?? 0} />}
 
       {sent && (
         <div role="status" className="club-slide-up mt-5 flex items-center gap-4 rounded-3xl border border-lime/40 bg-lime/10 p-4">
@@ -288,6 +297,7 @@ export function Cafe() {
             setCart({})
             setCheckout(false)
             setSent(order)
+            tell({ kind: 'sent', number: order.number })
             window.scrollTo({ top: 0, behavior: 'smooth' })
           }}
         />

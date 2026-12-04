@@ -10,6 +10,7 @@ import { ICONS, NAV, groupsFor, isCurrent, type NavItem } from '@/components/clu
 import { CountUp } from '@/components/club/motion'
 import { DinkyDirector } from '@/components/dinky/DinkyDirector'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
+import { DinksWatcher } from '@/components/dinky/DinksWatcher'
 
 function Glyph({ name, className = 'size-5' }: { name: keyof typeof ICONS; className?: string }) {
   return (
@@ -63,14 +64,16 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   const groups = groupsFor(me.role)
   const play = NAV[0].items
   const section = groups.slice(1).find((g) => g.items.some((i) => isCurrent(pathname, i.href)))
-  // Club Home has Dinky in its greeting, so the shell's own Dinky steps aside there.
-  const dinkyInPage = isCurrent(pathname, '/club') || isCurrent(pathname, '/club/store')
+  // Home, the Store and the café (where he's the waiter) have their own Dinky,
+  // so the shell's steps aside there.
+  const dinkyInPage = ['/club', '/club/store', '/club/cafe'].some((p) => isCurrent(pathname, p))
 
   useEffect(() => setMore(false), [pathname])
 
   return (
     <div className="site-root grain min-h-svh">
       <DinkyDirector />
+      <DinksWatcher userId={me.id} />
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/8 bg-ink/70 px-4 py-5 backdrop-blur-xl lg:flex">
         <Link href="/club" className="flex items-center gap-3 px-2">
@@ -124,7 +127,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
         <div className="flex items-center gap-2">
           {!dinkyInPage && (
             <div className="pointer-events-none -my-2 w-9" aria-hidden="true">
-              <DinkyMascot />
+              <DinkyMascot tagBelow />
             </div>
           )}
           <ChipsPill />

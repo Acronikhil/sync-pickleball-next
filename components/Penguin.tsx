@@ -15,17 +15,21 @@ import type { ThemeSpec } from "@/lib/themes";
  * paddle and a ball, eyebrows, eyelids, happy eyes, an open-beak smile like
  * the statue's, and a wrapper so he can look around. Off by default, so every
  * other Dinky on the site is drawn exactly as before.
+ *
+ * `waiter` dresses him for the café: a bow tie, an order pad and a pencil.
  */
 export function Penguin({
   pose = "idle",
   outfit = "none",
   className = "",
   rich = false,
+  waiter = false,
 }: {
   pose?: "idle" | "wave" | "cheer";
   outfit?: ThemeSpec["outfit"];
   className?: string;
   rich?: boolean;
+  waiter?: boolean;
 }) {
   const hat = outfit === "santa" || outfit === "party";
 
@@ -198,6 +202,30 @@ export function Penguin({
               );
             })}
           </g>
+        )}
+
+        {waiter && (
+          <>
+            {/* Bow tie */}
+            <g>
+              <path d="M60 82 L49 76.5 L49 87.5 Z M60 82 L71 76.5 L71 87.5 Z" fill="#6a4fc0" strokeLinejoin="round" stroke="#6a4fc0" strokeWidth="1.5" />
+              <circle cx="60" cy="82" r="3" fill="#d8f65a" />
+            </g>
+            {/* Order pad, held in front */}
+            <g className="dinky-pad" transform="rotate(-8 64 102)">
+              <rect x="52" y="90" width="24" height="26" rx="2.5" fill="#fffbea" stroke="#1b1530" strokeWidth="1.2" />
+              <rect x="52" y="90" width="24" height="5" rx="2" fill="#d8f65a" stroke="#1b1530" strokeWidth="1.2" />
+              <path className="dinky-pad-lines" d="M56 100h16M56 105h13M56 110h15" stroke="#9085e9" strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+            {/* Pencil, in the right flipper */}
+            <g className="dinky-pencil">
+              <g transform="rotate(40 84 96)">
+                <rect x="79.5" y="84" width="5" height="18" rx="1" fill="#ffc83d" stroke="#1b1530" strokeWidth="1" />
+                <rect x="79.5" y="82" width="5" height="3.5" rx="1" fill="#ff9fb5" stroke="#1b1530" strokeWidth="1" />
+                <path d="M79.5 102 L82 107 L84.5 102 Z" fill="#f3d9b1" stroke="#1b1530" strokeWidth="1" strokeLinejoin="round" />
+              </g>
+            </g>
+          </>
         )}
       </g>
 

@@ -6,6 +6,12 @@ import { dinky } from "@/lib/dinky/controller";
 import type { ThemeSpec } from "@/lib/themes";
 
 const CONFETTI = ["#d8f65a", "#b7a2f2", "#ff8a65", "#9085e9", "#f7f4ff"];
+/** Coins he tosses for GIFT, in three handfuls: [sideways, how high (in coin widths), delay]. */
+const COINS: [number, number, number][] = [
+  [1.6, 3.2, 0.15], [2.8, 2.4, 0.22], [0.6, 3.8, 0.3],
+  [2.2, 3.6, 0.95], [3.4, 2.2, 1.02], [1.0, 3.0, 1.1],
+  [2.6, 3.9, 1.75], [1.4, 2.6, 1.82], [3.6, 3.0, 1.9],
+];
 
 /** The controller's state, for React. Server render is always idle. */
 export function useDinky() {
@@ -23,11 +29,20 @@ export function useDinky() {
 export function DinkyMascot({
   outfit = "none",
   className = "",
+  waiter,
+  tagBelow = false,
+  tagInline = false,
 }: {
   outfit?: ThemeSpec["outfit"];
   className?: string;
+  /** Café waiter: dressed for it, and what he's doing with the order pad. */
+  waiter?: "arrive" | "listen" | "write";
+  /** Show the "+N Dinks" tag under him (when there's no room above, like a top bar). */
+  tagBelow?: boolean;
+  /** Amount and reason on one line, where there's little height to spare. */
+  tagInline?: boolean;
 }) {
-  const { state, seq, waking, look } = useDinky();
+  const { state, seq, waking, look, gift } = useDinky();
   const ref = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
 
@@ -59,9 +74,26 @@ export function DinkyMascot({
       data-dinky={state.toLowerCase()}
       data-waking={waking ? "true" : undefined}
       data-paused={paused ? "true" : undefined}
+      data-waiter={waiter}
       style={{ "--dinky-look-x": `${look.x}px`, "--dinky-look-y": `${look.y}px` } as React.CSSProperties}
     >
-      <Penguin rich outfit={outfit} className="w-full" />
+      <Penguin rich waiter={!!waiter} outfit={outfit} className="w-full" />
+
+      {state === "GIFT" && gift && (
+        <div key={seq} aria-hidden="true">
+          {COINS.map(([dx, up, delay], i) => (
+            <span
+              key={i}
+              className="dinky-coin"
+              style={{ animationDelay: `${delay}s`, ["--dx" as string]: dx, ["--up" as string]: up }}
+            />
+          ))}
+          <div className={`dinky-gift-tag ${tagBelow ? "dinky-gift-tag-below" : ""} ${tagInline ? "dinky-gift-tag-inline" : ""}`}>
+            <span className="dinky-gift-amount">+{gift.amount} Dinks</span>
+            <span className="dinky-gift-label">{gift.label}</span>
+          </div>
+        </div>
+      )}
 
       {state === "CELEBRATE" && (
         <div key={seq} aria-hidden="true">

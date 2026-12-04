@@ -58,7 +58,7 @@ export function Home({ me }: { me: Me }) {
   return (
     <main className="mx-auto max-w-6xl px-5 pt-6 lg:px-10 lg:pt-10">
       <div className="flex items-center gap-4">
-        <DinkyMascot className="w-16 shrink-0 lg:w-20" />
+        <DinkyMascot tagBelow tagInline className="w-16 shrink-0 lg:w-20" />
         <PageHeader
           title={`${greeting()}, ${me.name?.split(' ')[0] ?? 'there'}`}
           note={played === 0 ? 'Your first game earns your welcome Dinks. See you on court!' : `${played} ${played === 1 ? 'game' : 'games'} played with us so far.`}
