@@ -210,6 +210,12 @@ function ClaimForm({ onDone }: { onDone: () => void }) {
       {claim.error && (
         <p role="alert" className="text-coral">
           {claim.error instanceof ApiError ? claim.error.message : 'Could not add it. Please try again.'}
+          {claim.error instanceof ApiError && claim.error.code === 'phone_needed' && (
+            <>
+              {' '}
+              <Link href="/club/profile" className="font-semibold text-lime underline">Add my details</Link>
+            </>
+          )}
         </p>
       )}
       <div className="flex gap-2">

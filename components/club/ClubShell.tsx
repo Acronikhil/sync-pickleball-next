@@ -82,7 +82,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
         <div className="mt-4 space-y-3 border-t border-white/8 pt-4">
           <div className="flex items-center justify-between px-2">
             <div className="min-w-0">
-              <p className="truncate font-semibold">{me.name ?? 'Player'}</p>
+              <Link href="/club/profile" className="block truncate font-semibold hover:text-lime" title="Your details">{me.name ?? 'Player'}</Link>
               <p className="text-xs text-mist/50">{me.role === 'PLAYER' ? 'Member' : me.role === 'STAFF' ? 'Staff' : 'Admin'}</p>
             </div>
             <ChipsPill />
@@ -148,7 +148,10 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
         <div className="fixed inset-0 z-40 flex items-end bg-night/70 backdrop-blur-sm lg:hidden" onClick={() => setMore(false)}>
           <div role="dialog" aria-modal="true" aria-label="More" onClick={(e) => e.stopPropagation()}
             className="w-full rounded-t-3xl border-t border-white/10 bg-ink p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-            <p className="font-display text-lg font-bold">{me.name ?? 'Player'}</p>
+            <div className="flex items-center justify-between">
+              <p className="font-display text-lg font-bold">{me.name ?? 'Player'}</p>
+              <Link href="/club/profile" className="text-sm text-lilac">Your details</Link>
+            </div>
             {groups.slice(1).map((g) => (
               <div key={g.title} className="mt-4">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>

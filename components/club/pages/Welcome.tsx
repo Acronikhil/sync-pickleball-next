@@ -1,18 +1,23 @@
 'use client'
 
-import { AuthLayout } from '@/components/club/ui'
 import { useState, type FormEvent } from 'react'
 import { ApiError, patch, post, type Me } from '@/lib/club/api'
 import { forgetInviteCode, savedInviteCode } from '@/lib/club/referral'
 import { useAuth } from '@/lib/club/auth'
+import { AuthLayout } from '@/components/club/ui'
 
-/** Name, mobile number and birthday: needed before booking. Welcome chips come with the first game. */
-export function Welcome({ me }: { me: Me }) {
-  const { setMe } = useAuth()
+/**
+ * Name, mobile number and birthday: needed before booking or ordering.
+ * Shown after sign-up, where it can be skipped, and again as "Your details"
+ * (with onDone) when the player wants to change them.
+ */
+export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; onDone?: () => void }) {
+  const { setMe, signOut } = useAuth()
+  const editing = onDone !== undefined
   const [name, setName] = useState(me.name ?? '')
   const [phone, setPhone] = useState(me.phone?.replace(/^\+91/, '') ?? '')
   const [birthday, setBirthday] = useState(me.birthday ?? '')
-  const [news, setNews] = useState(true)
+  const [news, setNews] = useState(onDone ? me.marketingConsent : true)
   const [friendCode, setFriendCode] = useState(savedInviteCode)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -23,7 +28,7 @@ export function Welcome({ me }: { me: Me }) {
     setError(null)
     try {
       // The friend's code goes first, so a typo can be fixed before moving on.
-      if (friendCode.trim()) {
+      if (!editing && friendCode.trim()) {
         await post('/me/referrals', { code: friendCode.trim() }).catch((e) => {
           if (e instanceof ApiError && e.code === 'already_referred') return
           throw e
@@ -31,6 +36,7 @@ export function Welcome({ me }: { me: Me }) {
         forgetInviteCode()
       }
       setMe(await patch<Me>('/me', { name, phone, birthday: me.birthdayLocked ? undefined : birthday, marketingConsent: news }))
+      onDone?.()
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not save. Please try again.')
     } finally {
@@ -38,13 +44,18 @@ export function Welcome({ me }: { me: Me }) {
     }
   }
 
-  return (
-    <AuthLayout>
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-lime">One last step</p>
+  const body = (
+    <>
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-lime">{editing ? 'Your details' : 'One last step'}</p>
       <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight">
-        Tell us about <span className="font-serif text-4xl font-normal italic text-lilac">you</span>
+        {editing ? 'Keep them ' : 'Tell us about '}
+        <span className="font-serif text-4xl font-normal italic text-lilac">{editing ? 'up to date' : 'you'}</span>
       </h1>
-      <p className="mt-3 text-mist/70">Finish your profile, play your first game, and 100 welcome chips are yours.</p>
+      <p className="mt-3 text-mist/70">
+        {editing
+          ? 'The front desk uses your number to find your bookings.'
+          : 'Finish your profile, play your first game, and 100 welcome chips are yours.'}
+      </p>
 
       <form onSubmit={save} className="mt-10 space-y-5">
         <label className="block">
@@ -90,6 +101,7 @@ export function Welcome({ me }: { me: Me }) {
             You get a birthday treat every year. It can only be set once, so please check it.
           </span>
         </label>
+        {!editing && (
         <label className="block">
           <span className="text-sm font-semibold text-mist/70">Friend's code <span className="font-normal text-mist/45">(if someone invited you)</span></span>
           <input
@@ -106,6 +118,7 @@ export function Welcome({ me }: { me: Me }) {
             </span>
           )}
         </label>
+        )}
         <label className="flex items-start gap-3 text-sm text-mist/80">
           <input type="checkbox" className="mt-0.5 size-4 accent-[#d8f65a]" checked={news} onChange={(e) => setNews(e.target.checked)} />
           Send me news about events, offers and my birthday treat.
@@ -115,9 +128,30 @@ export function Welcome({ me }: { me: Me }) {
           disabled={busy}
           className="w-full rounded-xl bg-lime py-3.5 font-semibold text-night transition hover:-translate-y-0.5 disabled:opacity-50"
         >
-          {busy ? 'Saving…' : "Let's play"}
+          {busy ? 'Saving…' : editing ? 'Save' : "Let's play"}
         </button>
       </form>
-    </AuthLayout>
+      <div className="mt-4 flex justify-center gap-6 text-sm text-mist/60">
+        {editing ? (
+          <button type="button" onClick={onDone} className="py-2 underline-offset-4 hover:underline">
+            Cancel
+          </button>
+        ) : (
+          <>
+            {onSkip && (
+              <button type="button" onClick={onSkip} className="py-2 underline-offset-4 hover:underline">
+                Skip for now
+              </button>
+            )}
+            <button type="button" onClick={signOut} className="py-2 underline-offset-4 hover:underline">
+              Sign out
+            </button>
+          </>
+        )}
+      </div>
+    </>
   )
+
+  // Signing up: full screen with the venue photo. Editing: a normal page inside the club.
+  return editing ? <main className="mx-auto max-w-xl px-5 pt-6 lg:px-10 lg:pt-10">{body}</main> : <AuthLayout>{body}</AuthLayout>
 }

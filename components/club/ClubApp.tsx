@@ -2,15 +2,25 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
 import { AuthProvider, useAuth } from '@/lib/club/auth'
 import { captureInviteLink } from '@/lib/club/referral'
 import { ClubShell } from '@/components/club/ClubShell'
 import { Login } from '@/components/club/pages/Login'
 import { Welcome } from '@/components/club/pages/Welcome'
 import type { Role } from '@/components/club/nav'
+import { ProfileNeeded } from '@/components/club/ProfileNeeded'
 
+const laterKey = (id: string) => `sync_profile_later:${id}`
+
+/**
+ * Signed out: sign in. Signed in without a full profile: the profile form,
+ * which can be skipped (booking and the café then ask for it first).
+ * Otherwise: the club.
+ */
 function Gate({ children }: { children: ReactNode }) {
   const { me } = useAuth()
+  const [, setSkipped] = useState(0)
   if (me === undefined) {
     return (
       <div className="site-root grid min-h-svh place-items-center">
@@ -20,7 +30,19 @@ function Gate({ children }: { children: ReactNode }) {
     )
   }
   if (me === null) return <div className="site-root grain min-h-svh"><Login /></div>
-  if (!me.profileComplete) return <div className="site-root grain min-h-svh"><Welcome me={me} /></div>
+  if (!me.profileComplete && localStorage.getItem(laterKey(me.id)) !== '1') {
+    return (
+      <div className="site-root grain min-h-svh">
+        <Welcome
+          me={me}
+          onSkip={() => {
+            localStorage.setItem(laterKey(me.id), '1')
+            setSkipped((n) => n + 1)
+          }}
+        />
+      </div>
+    )
+  }
   return <ClubShell me={me}>{children}</ClubShell>
 }
 
@@ -49,4 +71,20 @@ export function RoleOnly({ roles, children }: { roles: Role[]; children: ReactNo
     )
   }
   return <>{children}</>
+}
+
+/** Booking and the café need a phone number and birthday first. */
+export function NeedsProfile({ to, children }: { to: string; children: ReactNode }) {
+  const { me } = useAuth()
+  if (me && !me.profileComplete) return <ProfileNeeded to={to} />
+  return <>{children}</>
+}
+
+/** "Your details": the profile form, back to where you were when saved or cancelled. */
+export function EditProfile() {
+  const { me } = useAuth()
+  const router = useRouter()
+  if (!me) return null
+  const back = () => (window.history.length > 1 ? router.back() : router.push('/club'))
+  return <Welcome me={me} onDone={back} />
 }

@@ -61,8 +61,18 @@ export function Home({ me }: { me: Me }) {
         <PageHeader
           title={`${greeting()}, ${me.name?.split(' ')[0] ?? 'there'}`}
           note={played === 0 ? 'Your first game earns your welcome chips. See you on court!' : `${played} ${played === 1 ? 'game' : 'games'} played with us so far.`}
-        />
+        >
+          <Link href="/club/profile" className="text-sm text-lilac underline-offset-4 hover:underline">
+            Your details
+          </Link>
+        </PageHeader>
       </div>
+
+      {!me.profileComplete && (
+        <Link href="/club/profile" className="mt-6 block rounded-2xl border border-lime/30 bg-lime/10 px-4 py-3 text-sm text-lime">
+          Add your mobile number and birthday to book courts and order from the café. <span className="font-semibold">Finish now →</span>
+        </Link>
+      )}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
         {/* Balance */}
