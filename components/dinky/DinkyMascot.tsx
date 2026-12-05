@@ -23,6 +23,8 @@ const STATE_POSE: Partial<Record<DinkyState, Pose>> = {
   SLEEPY: "sleepy",
   WELCOME_BACK: "wave",
 };
+/** How long one mood takes to blend into the next (matches globals.css). */
+const POSE_CHANGE_MS = 560;
 /** Loaded quietly after the page settles, so his reactions show instantly. */
 const PRELOAD: Pose[] = ["excited", "sad", "party", "amazed", "sleepy", "wave"];
 
@@ -63,12 +65,14 @@ export function DinkyMascot({
   const everyday: Pose = waiter ? "waiter" : festivalPose(outfit) ?? "paddle";
   const pose: Pose = state === "IDLE" ? everyday : STATE_POSE[state] ?? everyday;
 
-  // Crossfade: keep the last picture for a moment underneath the new one.
+  // Moving from one mood to the next: the last picture stays underneath and
+  // eases out while the new one settles in (see .dinky-pic-in/out), so he
+  // shifts posture rather than swapping pictures.
   const [shown, setShown] = useState<{ now: Pose; before: Pose | null }>({ now: pose, before: null });
   useEffect(() => {
     if (pose === shown.now) return;
     setShown({ now: pose, before: shown.now });
-    const t = window.setTimeout(() => setShown((s) => ({ ...s, before: null })), 260);
+    const t = window.setTimeout(() => setShown((s) => ({ ...s, before: null })), POSE_CHANGE_MS);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pose]);
@@ -116,7 +120,15 @@ export function DinkyMascot({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img key={shown.now} src={poseSrc(shown.now)} alt="" draggable={false} className={`dinky-pic ${shown.before ? "dinky-pic-in" : ""}`} />
         </div>
-        {shown.now === "paddle" && <span className="dinky-trick-ball" aria-hidden="true" />}
+        {(shown.now === "paddle" || shown.before === "paddle") && (
+          <span
+            key={shown.now === "paddle" ? "ball-in" : "ball-out"}
+            className={`dinky-ball-wrap ${shown.before ? (shown.now === "paddle" ? "dinky-ball-fade-in" : "dinky-ball-fade-out") : ""}`}
+            aria-hidden="true"
+          >
+            <span className="dinky-trick-ball" />
+          </span>
+        )}
       </div>
 
       {state === "CELEBRATE" && (
