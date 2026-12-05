@@ -20,25 +20,41 @@ function Glyph({ name, className = 'size-5' }: { name: keyof typeof ICONS; class
   )
 }
 
-function SideLink({ item, pathname }: { item: NavItem; pathname: string }) {
+function SideLink({ item, pathname, slim }: { item: NavItem; pathname: string; slim: boolean }) {
   const on = isCurrent(pathname, item.href)
   return (
     <Link
       href={item.href}
       aria-current={on ? 'page' : undefined}
-      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.93rem] font-semibold transition-colors ${
+      title={slim ? item.label : undefined}
+      className={`relative flex items-center gap-3 rounded-xl py-2.5 text-[0.93rem] font-semibold transition-colors ${slim ? 'justify-center px-0' : 'px-3'} ${
         on ? 'bg-lime text-night' : 'text-mist/75 hover:bg-white/[0.06] hover:text-cream'
       }`}
     >
       <Glyph name={item.icon} />
-      {item.label}
-      {item.badge && (
+      <span className={slim ? 'sr-only' : ''}>{item.label}</span>
+      {item.badge && !slim && (
         <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${on ? 'bg-night/15 text-night' : 'bg-lime/15 text-lime'}`}>
           {item.badge}
         </span>
       )}
+      {item.badge && slim && <span className="absolute right-2 top-2 size-1.5 rounded-full bg-lime" aria-hidden />}
     </Link>
   )
+}
+
+/** Remembers on this device whether the desktop sidebar is slim (icons only). */
+function useSlimSidebar() {
+  const [slim, setSlim] = useState(false)
+  useEffect(() => {
+    setSlim(localStorage.getItem('club-sidebar') === 'slim')
+  }, [])
+  const toggle = () =>
+    setSlim((was) => {
+      localStorage.setItem('club-sidebar', was ? 'full' : 'slim')
+      return !was
+    })
+  return [slim, toggle] as const
 }
 
 function ChipsPill() {
@@ -61,6 +77,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   const pathname = usePathname()
   const { signOut } = useAuth()
   const [more, setMore] = useState(false)
+  const [slim, toggleSlim] = useSlimSidebar()
   const groups = groupsFor(me.role)
   const play = NAV[0].items
   const section = groups.slice(1).find((g) => g.items.some((i) => isCurrent(pathname, i.href)))
@@ -74,47 +91,80 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
     <div className="site-root grain min-h-svh">
       <DinkyDirector />
       <DinksWatcher userId={me.id} />
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/8 bg-ink/70 px-4 py-5 backdrop-blur-xl lg:flex">
-        <Link href="/club" className="flex items-center gap-3 px-2">
+      {/* Desktop sidebar: full, or slim (icons only) to give the page more room */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/8 bg-ink/70 py-5 backdrop-blur-xl transition-[width] duration-200 lg:flex ${slim ? 'w-[76px] px-3' : 'w-64 px-4'}`}
+      >
+        <button
+          type="button"
+          onClick={toggleSlim}
+          aria-expanded={!slim}
+          aria-label={slim ? 'Show the full menu' : 'Make the menu smaller'}
+          title={slim ? 'Show the full menu' : 'Make the menu smaller'}
+          className="absolute -right-3.5 top-8 grid size-7 place-items-center rounded-full border border-white/15 bg-ink text-mist/70 shadow-lg shadow-black/40 transition hover:border-lime hover:text-lime"
+        >
+          <svg viewBox="0 0 24 24" className={`size-4 transition-transform ${slim ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <Link href="/club" className={`flex items-center gap-3 ${slim ? 'justify-center' : 'px-2'}`} title={slim ? 'Sync Club' : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/logo.png" alt="" className="size-10 rounded-full" />
-          <span className="font-display text-lg font-bold tracking-tight">
+          <img src="/assets/logo.png" alt="" className="size-10 shrink-0 rounded-full" />
+          <span className={`font-display text-lg font-bold tracking-tight ${slim ? 'sr-only' : ''}`}>
             Sync <span className="text-lime">Club</span>
           </span>
         </Link>
-        <nav aria-label="Club" className="mt-8 flex-1 space-y-6 overflow-y-auto">
+        <nav aria-label="Club" className="club-scroll mt-8 flex-1 space-y-6 overflow-y-auto overflow-x-hidden">
           {groups.map((g) => (
             <div key={g.title}>
-              <p className="px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>
+              {slim ? (
+                <div className="mx-2 border-t border-white/10" aria-hidden />
+              ) : (
+                <p className="px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>
+              )}
               <div className="mt-2 space-y-1">
-                {g.items.map((item) => <SideLink key={item.href} item={item} pathname={pathname} />)}
+                {g.items.map((item) => <SideLink key={item.href} item={item} pathname={pathname} slim={slim} />)}
               </div>
             </div>
           ))}
         </nav>
-        {!dinkyInPage && (
+        {!dinkyInPage && !slim && (
           <div className="pointer-events-none mx-auto mt-2 w-20" aria-hidden="true">
             <DinkyMascot />
           </div>
         )}
-        <div className="mt-4 space-y-3 border-t border-white/8 pt-4">
-          <div className="flex items-center justify-between px-2">
-            <div className="min-w-0">
-              <Link href="/club/profile" className="block truncate font-semibold hover:text-lime" title="Your details">{me.name ?? 'Player'}</Link>
-              <p className="text-xs text-mist/50">{me.role === 'PLAYER' ? 'Member' : me.role === 'STAFF' ? 'Staff' : 'Admin'}</p>
-            </div>
-            <ChipsPill />
-          </div>
-          <div className="flex gap-2">
-            <Link href="/" className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 py-2 text-sm text-mist/70 hover:text-cream">
-              <Glyph name="globe" className="size-4" /> Website
+        {slim ? (
+          <div className="mt-4 flex flex-col items-center gap-2 border-t border-white/8 pt-4">
+            <Link href="/club/profile" title={`${me.name ?? 'Player'}: your details`}
+              className="grid size-10 place-items-center rounded-full bg-lime/15 font-display font-bold text-lime hover:bg-lime/25">
+              {(me.name ?? 'P').trim().charAt(0).toUpperCase()}
             </Link>
-            <button onClick={signOut} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 py-2 text-sm text-mist/70 hover:text-cream">
-              <Glyph name="out" className="size-4" /> Sign out
+            <Link href="/" title="Website" aria-label="Website" className="grid size-10 place-items-center rounded-xl border border-white/10 text-mist/70 hover:text-cream">
+              <Glyph name="globe" className="size-4" />
+            </Link>
+            <button onClick={signOut} title="Sign out" aria-label="Sign out" className="grid size-10 place-items-center rounded-xl border border-white/10 text-mist/70 hover:text-cream">
+              <Glyph name="out" className="size-4" />
             </button>
           </div>
-        </div>
+        ) : (
+          <div className="mt-4 space-y-3 border-t border-white/8 pt-4">
+            <div className="flex items-center justify-between px-2">
+              <div className="min-w-0">
+                <Link href="/club/profile" className="block truncate font-semibold hover:text-lime" title="Your details">{me.name ?? 'Player'}</Link>
+                <p className="text-xs text-mist/50">{me.role === 'PLAYER' ? 'Member' : me.role === 'STAFF' ? 'Staff' : 'Admin'}</p>
+              </div>
+              <ChipsPill />
+            </div>
+            <div className="flex gap-2">
+              <Link href="/" className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 py-2 text-sm text-mist/70 hover:text-cream">
+                <Glyph name="globe" className="size-4" /> Website
+              </Link>
+              <button onClick={signOut} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 py-2 text-sm text-mist/70 hover:text-cream">
+                <Glyph name="out" className="size-4" /> Sign out
+              </button>
+            </div>
+          </div>
+        )}
       </aside>
 
       {/* Phone top bar */}
@@ -134,10 +184,10 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
         </div>
       </header>
 
-      <div className="lg:pl-64">
+      <div className={`transition-[padding] duration-200 ${slim ? 'lg:pl-[76px]' : 'lg:pl-64'}`}>
         {/* Staff and admin sections get a quick switcher on phones */}
         {section && (
-          <nav aria-label={section.title} className="flex gap-2 overflow-x-auto px-4 pt-4 lg:hidden">
+          <nav aria-label={section.title} className="club-scroll-x flex gap-2 overflow-x-auto px-4 pt-4 lg:hidden">
             {section.items.map((i) => (
               <Link key={i.href} href={i.href}
                 className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold ${isCurrent(pathname, i.href) ? 'bg-cream text-night' : 'bg-white/5 text-mist/70'}`}>

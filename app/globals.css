@@ -830,3 +830,33 @@ body {
   transition: background-color 100000s ease-out 0s;
 }
 .site-root input, .site-root select, .site-root textarea { color-scheme: dark; }
+
+/* ===================================================================
+ * Scrollbars in the site's colours: thin, a soft purple bar on a clear
+ * track, lime when you grab it. Chrome, Edge and Firefox use the standard
+ * properties; Safari (Mac and iPhone) the -webkit ones. Phones mostly show
+ * them only while scrolling, as overlays.
+ * =================================================================== */
+html,
+.site-root,
+.club-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(144 133 233 / 0.45) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: rgb(144 133 233 / 0.4);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active { background-color: rgb(216 246 90 / 0.7); }
+::-webkit-scrollbar-corner { background: transparent; }
+@media (hover: hover) {
+  html:hover { scrollbar-color: rgb(144 133 233 / 0.55) transparent; }
+}
+/* Sideways strips of buttons (section switchers, tabs) swipe without a visible bar. */
+.club-scroll-x { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.club-scroll-x::-webkit-scrollbar { display: none; }
