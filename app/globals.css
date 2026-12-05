@@ -494,6 +494,98 @@ body {
 }
 
 /* ===================================================================
+ * Footer Dinky (components/FooterPenguin). His quiet routine on the "sync":
+ * play, sip, look around, sit, doze, sleep, and a stretch when woken.
+ * .fd-rig carries how he moves into a stage (once), .fd-body his loop while
+ * he's in it. Pictures blend with .dinky-pic-in/out (below).
+ * =================================================================== */
+.fd { position: relative; display: block; }
+/* Lying on the "c", he follows its curve: head tipped down the left side. */
+.fd { transform-origin: 50% 100%; transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.4, 1); }
+.fd[data-stage="sleep"] { transform: translate(2%, 9%) rotate(-9deg); }
+.fd-rig { position: relative; display: block; transform-origin: 50% 100%; }
+.fd-body { position: relative; display: block; aspect-ratio: 401 / 420; transform-origin: 50% 100%; }
+.fd-pic { position: absolute; bottom: 0; height: 100%; max-width: none; object-fit: contain; transform-origin: 50% 100%; user-select: none; pointer-events: none; }
+
+.fd:is([data-stage="stand"], [data-stage="lookleft"], [data-stage="lookright"], [data-stage="sit"]) .fd-body { animation: dinky-breathe 3.6s ease-in-out 0.6s infinite; }
+.fd[data-stage="wave"] .fd-rig { animation: fd-hello 1.3s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.fd[data-stage="cheer"] .fd-rig { animation: penguin-cheer 0.5s cubic-bezier(0.3, 0.7, 0.4, 1) 3; }
+.fd[data-stage="play"] .fd-rig { animation: dinky-tap 6.4s infinite; }
+.fd[data-stage="sip"] .fd-body { animation: fd-sip 1.6s ease-in-out 0.4s infinite; }
+.fd[data-stage="lookleft"] .fd-rig { animation: fd-turn 0.55s cubic-bezier(0.3, 0.7, 0.4, 1) both; --fd-dir: -1; }
+.fd[data-stage="lookright"] .fd-rig { animation: fd-turn 0.55s cubic-bezier(0.3, 0.7, 0.4, 1) both; --fd-dir: 1; }
+.fd[data-stage="sit"] .fd-rig { animation: fd-sit-down 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.fd[data-stage="rest"] .fd-body { animation: fd-drowsy 4.2s ease-in-out infinite; }
+.fd[data-stage="sleep"] .fd-rig { animation: fd-lie-down 0.8s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.fd[data-stage="sleep"] .fd-body { animation: fd-snore 3.4s ease-in-out 0.8s infinite; }
+.fd[data-stage="wake"] .fd-rig { animation: fd-stretch 1s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.fd-zzz { position: absolute; left: 12%; top: 38%; pointer-events: none; font-family: var(--font-display); font-weight: 800; font-size: clamp(0.6rem, 1.4vw, 1rem); color: #b7a2f2; }
+.fd-zzz span { position: absolute; opacity: 0; animation: fd-zzz 3s ease-out infinite; }
+
+@keyframes fd-hello {
+  0% { transform: none; }
+  25% { transform: translateY(-6%) scale(0.98, 1.03); }
+  50% { transform: scale(1.03, 0.97); }
+  70% { transform: rotate(-3deg); }
+  85% { transform: rotate(2deg); }
+  100% { transform: none; }
+}
+/* Sipping: leans back a touch as he draws on the straw, then lets go. */
+@keyframes fd-sip {
+  0%, 100% { transform: none; }
+  40% { transform: rotate(-1.6deg) scale(0.995, 1.01); }
+  60% { transform: rotate(-1.6deg) scale(1.01, 0.99); }
+}
+/* Turning to look: a little hop and a lean the way he's looking. */
+@keyframes fd-turn {
+  0% { transform: none; }
+  35% { transform: translateY(-4%) rotate(calc(var(--fd-dir) * 2deg)); }
+  65% { transform: translateX(calc(var(--fd-dir) * 2%)) scale(1.03, 0.97); }
+  100% { transform: translateX(calc(var(--fd-dir) * 1.5%)); }
+}
+/* Sitting down: dips, lands with a squash, settles. */
+@keyframes fd-sit-down {
+  0% { transform: none; }
+  35% { transform: translateY(2%) scale(1.02, 0.96); }
+  60% { transform: scale(1.06, 0.92); }
+  80% { transform: scale(0.98, 1.02); }
+  100% { transform: none; }
+}
+/* Drowsy: slow, deep breaths and a slight nod. */
+@keyframes fd-drowsy {
+  0%, 100% { transform: none; }
+  45% { transform: rotate(1.4deg) scale(1.015, 0.985); }
+  60% { transform: rotate(1.8deg) translateY(1%) scale(1.015, 0.985); }
+}
+/* Lying down on the letters: tips over and flops, a small bounce. */
+@keyframes fd-lie-down {
+  0% { transform: rotate(-8deg) translateY(-6%); }
+  55% { transform: rotate(1deg) scale(1.05, 0.9); }
+  78% { transform: translateY(-2%) scale(0.98, 1.03); }
+  100% { transform: none; }
+}
+/* Asleep: his back rises and falls. */
+@keyframes fd-snore {
+  0%, 100% { transform: none; }
+  50% { transform: scale(1.012, 1.045); }
+}
+/* Woken: a big stretch up, then back to size. */
+@keyframes fd-stretch {
+  0% { transform: scale(1.06, 0.9); }
+  40% { transform: scale(0.95, 1.08); }
+  70% { transform: scale(1.02, 0.98); }
+  100% { transform: none; }
+}
+@keyframes fd-zzz {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-10px, -24px) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-zzz, .fd .dinky-ball-wrap { display: none; }
+}
+
+/* ===================================================================
  * Dinky, animated (components/dinky/DinkyMascot). One picture per mood,
  * crossfaded, and moved here: .dinky-rig carries the state's motion, and
  * .dinky-body his breathing. Only transforms and opacity move.
