@@ -156,11 +156,31 @@ export interface TrafficReport {
 export type LeaderboardBoard = 'DINKS' | 'GAMES'
 export type LeaderboardPeriod = 'MONTH' | 'ALL'
 
+export type Tier = 'ROOKIE' | 'RALLY' | 'PRO' | 'CHAMPION'
+
+export const TIER_NAMES: Record<Tier, string> = { ROOKIE: 'Rookie', RALLY: 'Rally', PRO: 'Pro', CHAMPION: 'Champion' }
+
 export interface LeaderboardEntry {
   rank: number
   name: string
   value: number
   me: boolean
+  tier: Tier
+}
+
+/** The player's tier (from games in the last 90 days) and weekly streak. */
+export interface Level {
+  tier: Tier
+  games: number
+  windowDays: number
+  multiplier: number
+  nextTier: Tier | null
+  gamesToNext: number | null
+  nextMultiplier: number | null
+  streakWeeks: number
+  playedThisWeek: boolean
+  weeksToReward: number
+  streakChips: number
 }
 
 export interface LeaderboardView {

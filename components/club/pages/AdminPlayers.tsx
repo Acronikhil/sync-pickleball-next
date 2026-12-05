@@ -119,7 +119,7 @@ export function AdminPlayers() {
 
 const KIND = { BOOKING: '🎾', CAFE: '☕', CHIPS: '🪙' }
 const CHIP_WORDS: Record<string, string> = {
-  WELCOME: 'Welcome bonus', BOOKING: 'Dinks for a game', REFERRAL: 'Friend bonus', BIRTHDAY: 'Birthday Dinks',
+  WELCOME: 'Welcome bonus', BOOKING: 'Dinks for a game', REFERRAL: 'Friend bonus', BIRTHDAY: 'Birthday Dinks', STREAK: 'Streak reward',
   EVENT: 'Event Dinks', CAFE: 'Dinks for a café order', REDEEM: 'Dinks used', ADJUST: 'Changed by the club',
   EXPIRE: 'Dinks expired', REVERSAL: 'Dinks given back',
 }

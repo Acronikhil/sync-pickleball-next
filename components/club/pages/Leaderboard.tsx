@@ -8,6 +8,7 @@ import { useLiveEvents } from '@/lib/club/live'
 import { Page, PageHeader } from '@/components/club/ui'
 import { BallLoader, CountUp } from '@/components/club/motion'
 import { DinkyFigure } from '@/components/dinky/DinkyFigure'
+import { TierBadge } from '@/components/club/LevelCard'
 
 const BOARDS: { id: LeaderboardBoard; label: string }[] = [
   { id: 'DINKS', label: 'Dinks earned' },
@@ -112,6 +113,7 @@ export function Leaderboard() {
               <li key={i} className="club-rise flex flex-col items-center text-center" style={{ animationDelay: `${i * 90}ms` }}>
                 {i === 0 && <DinkyFigure pose="excited" outfit="anniversary" className="mb-1 block w-16 sm:w-20" />}
                 <p className={`max-w-full truncate font-semibold ${e.me ? 'text-lime' : 'text-cream'}`}>{e.me ? 'You' : e.name}</p>
+                <TierBadge tier={e.tier} className="mb-1 mt-0.5" />
                 <p className="text-sm text-mist/60">
                   <CountUp value={e.value} /> {unit(board, e.value)}
                 </p>
@@ -147,7 +149,8 @@ function Row({ entry, board }: { entry: LeaderboardEntry; board: LeaderboardBoar
   return (
     <li className={`flex items-center gap-4 px-5 py-3.5 ${entry.me ? 'bg-lime/10' : ''}`}>
       <span className="w-7 text-right font-display font-bold text-mist/50">{entry.rank}</span>
-      <span className={`flex-1 truncate font-semibold ${entry.me ? 'text-lime' : 'text-cream'}`}>{entry.me ? 'You' : entry.name}</span>
+      <span className={`min-w-0 flex-1 truncate font-semibold ${entry.me ? 'text-lime' : 'text-cream'}`}>{entry.me ? 'You' : entry.name}</span>
+      <TierBadge tier={entry.tier} className="hidden shrink-0 sm:inline-flex" />
       <span className="font-semibold text-cream">
         {entry.value} <span className="text-sm font-normal text-mist/50">{unit(board, entry.value)}</span>
       </span>

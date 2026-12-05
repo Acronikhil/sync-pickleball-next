@@ -7,6 +7,7 @@ import { api, type Booking, type ChipRow, type Chips, type Me } from '@/lib/club
 import { useAuth } from '@/lib/club/auth'
 import { ReferralCard } from '@/components/club/ReferralCard'
 import { BirthdayCard } from '@/components/club/BirthdayCard'
+import { LevelCard } from '@/components/club/LevelCard'
 import { PageHeader } from '@/components/club/ui'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { CountUp } from '@/components/club/motion'
@@ -17,6 +18,7 @@ const REASONS: Record<string, string> = {
   BOOKING: 'Game played',
   REFERRAL: 'Friend bonus',
   BIRTHDAY: 'Birthday treat',
+  STREAK: 'Weeks-in-a-row reward',
   EVENT: 'Event',
   CAFE: 'Café order',
   REDEEM: 'Spent',
@@ -133,6 +135,7 @@ export function Home({ me }: { me: Me }) {
       </div>
 
       <div className="club-stagger mt-5 grid gap-5 lg:grid-cols-2">
+        <LevelCard />
         <ReferralCard />
 
         <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">

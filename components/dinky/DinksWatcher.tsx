@@ -11,6 +11,7 @@ const WHY: Record<string, string> = {
   BOOKING: 'For your game',
   REFERRAL: 'For bringing a friend',
   BIRTHDAY: 'Happy birthday!',
+  STREAK: 'For playing every week!',
   EVENT: 'For playing the event',
   CAFE: 'From your café order',
   ADJUST: 'A little extra from us',
