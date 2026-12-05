@@ -2,7 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { API_BASE } from "@/lib/club/api";
+
+// The Sync Club API (api.syncpickleball.com in production). Read here directly so this
+// file also works on its own, without the rest of the club code.
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8090/api";
 
 /** Pages that aren't counted: the site editor, and the club's staff and admin screens. */
 const SKIP = ["/admin", "/club/admin", "/club/desk"];
