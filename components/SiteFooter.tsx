@@ -132,6 +132,7 @@ export function SiteFooter({
         <FooterPenguin
           name={mascotName}
           outfit={theme.outfit}
+          onSnow={theme.mounds}
           className="absolute right-[7%] top-[38%] w-[13%] -translate-y-[93%]"
         />
         {theme.mounds && (

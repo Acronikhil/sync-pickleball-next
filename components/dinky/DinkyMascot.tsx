@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { dinky, type DinkyState } from "@/lib/dinky/controller";
 import { festivalPose, poseSrc, type Pose } from "@/lib/dinky/poses";
+import { festivalHat } from "@/lib/dinky/hats";
+import { DinkyHat } from "./DinkyHat";
 import type { ThemeSpec } from "@/lib/themes";
 
 const CONFETTI = ["#d8f65a", "#b7a2f2", "#ff8a65", "#9085e9", "#f7f4ff"];
@@ -119,6 +121,7 @@ export function DinkyMascot({
           )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img key={shown.now} src={poseSrc(shown.now)} alt="" draggable={false} className={`dinky-pic ${shown.before ? "dinky-pic-in" : ""}`} />
+          <DinkyHat hat={festivalHat(outfit)} pose={shown.now} />
         </div>
         {(shown.now === "paddle" || shown.before === "paddle") && (
           <span
