@@ -142,4 +142,18 @@ export const dinky = {
     hoverHeld = false
     if (snapshot.state === 'HOVER') scheduleIdle('HOVER')
   },
+
+  /**
+   * The visitor left the page (another tab, the booking site, the back
+   * button). Short reactions to the pointer end now, so he's calm when they
+   * come back instead of still staring at Book Now. Bigger moments (a sad or
+   * celebrating Dinky, Dinks being handed over) are kept.
+   */
+  calm() {
+    hoverHeld = false
+    if (snapshot.state === 'HOVER' || snapshot.state === 'EXCITED') {
+      clearTimeout(backTimer)
+      emit({ state: 'IDLE', look: { x: 0, y: 0 } })
+    }
+  },
 }

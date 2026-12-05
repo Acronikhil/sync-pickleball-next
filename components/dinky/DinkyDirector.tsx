@@ -84,8 +84,18 @@ export function DinkyDirector() {
     const seen = window.setInterval(() => write(local, LAST_SEEN, Date.now()), 60_000);
 
     let hiddenAt = 0;
+    // Leaving the page (a Book Now link, another tab, the back button) never
+    // fires "pointer left the button", so calm him down here instead.
+    const onLeave = () => {
+      hovered = null;
+      dinky.calm();
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) onLeave();
+    };
     const onVisibility = () => {
       if (document.hidden) {
+        onLeave();
         hiddenAt = Date.now();
         write(local, LAST_SEEN, hiddenAt);
         return;
@@ -155,6 +165,9 @@ export function DinkyDirector() {
     document.addEventListener("focusout", onOut);
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("click", onClick);
+    window.addEventListener("blur", onLeave);
+    window.addEventListener("pagehide", onLeave);
+    window.addEventListener("pageshow", onPageShow);
 
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
@@ -168,6 +181,9 @@ export function DinkyDirector() {
       document.removeEventListener("focusout", onOut);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("click", onClick);
+      window.removeEventListener("blur", onLeave);
+      window.removeEventListener("pagehide", onLeave);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, []);
 
