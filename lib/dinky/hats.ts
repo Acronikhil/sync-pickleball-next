@@ -22,6 +22,8 @@ export interface Hat {
   src: string
   /** Poses that get the hat. Festival pictures already wear theirs, so they're left out. */
   on: Partial<Record<Pose, HatPlace>>
+  /** The point it tilts around (CSS transform-origin), if not the middle of the picture. */
+  origin?: string
 }
 
 const SANTA: Hat = {
@@ -45,7 +47,29 @@ const SANTA: Hat = {
   },
 }
 
+/**
+ * Hats drawn on the Santa hat's canvas: same width, so they sit on the same
+ * spot of his head in every pose, plus `above` units of extra room on top for
+ * a tall hat (the Santa hat's canvas is 184 x 105).
+ */
+function onSantaSpots(src: string, above: number): Hat {
+  const on: Hat['on'] = {}
+  for (const [pose, p] of Object.entries(SANTA.on) as [Pose, HatPlace][]) {
+    // The extra room, in % of the 420 px frame height.
+    on[pose] = { ...p, y: p.y - (p.w * 401 * above) / 184 / 420 }
+  }
+  // Tilt around the same point the Santa hat does.
+  return { src, on, origin: `50% ${((52.5 + above) / (105 + above)) * 100}%` }
+}
+
+/** New Year: a gold and purple party cone (drawn in public/dinky/hat-party.svg). */
+const PARTY_CONE = onSantaSpots('/dinky/hat-party.svg', 120)
+
 /** The hat for the site's festival outfit, if that festival has one. */
 export function festivalHat(outfit: ThemeSpec['outfit'] | undefined): Hat | null {
-  return outfit === 'santa' ? SANTA : null
+  switch (outfit) {
+    case 'santa': return SANTA
+    case 'newyear': return PARTY_CONE
+    default: return null
+  }
 }
