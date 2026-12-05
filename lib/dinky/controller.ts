@@ -16,11 +16,12 @@
  * useDinky() and re-render when the state changes.
  */
 
-export type DinkyState = 'IDLE' | 'EXCITED' | 'SAD' | 'CELEBRATE' | 'HOVER' | 'SLEEPY' | 'WELCOME_BACK'
+export type DinkyState = 'IDLE' | 'EXCITED' | 'SAD' | 'CELEBRATE' | 'GIFT' | 'HOVER' | 'SLEEPY' | 'WELCOME_BACK'
 
 const PRIORITY: Record<DinkyState, number> = {
   CELEBRATE: 60, // a confirmed booking beats everything
-  SAD: 50, // an abandoned booking beats everything but a celebration
+  GIFT: 55, // handing over Dinks that were just credited
+  SAD: 50, // an abandoned booking beats everything but these two
   EXCITED: 40,
   WELCOME_BACK: 30,
   HOVER: 20,
@@ -33,6 +34,7 @@ export const DURATION: Partial<Record<DinkyState, number>> = {
   EXCITED: 1900,
   SAD: 3700, // about 0.7 s to settle into the sad face, then 3 s held
   CELEBRATE: 3600,
+  GIFT: 3800,
   HOVER: 1100, // minimum; stays while the pointer is on Book Now
   WELCOME_BACK: 2500,
 }
@@ -45,11 +47,13 @@ export interface DinkySnapshot {
   waking: boolean
   /** Where to look (in SVG units, -4..4) while hovering Book Now. */
   look: { x: number; y: number }
+  /** For GIFT: how many Dinks, and why (shown in his little tag). */
+  gift: { amount: number; label: string } | null
 }
 
 type Listener = () => void
 
-let snapshot: DinkySnapshot = { state: 'IDLE', seq: 0, waking: false, look: { x: 0, y: 0 } }
+let snapshot: DinkySnapshot = { state: 'IDLE', seq: 0, waking: false, look: { x: 0, y: 0 }, gift: null }
 const listeners = new Set<Listener>()
 let backTimer: ReturnType<typeof setTimeout> | undefined
 let wakeTimer: ReturnType<typeof setTimeout> | undefined
@@ -82,17 +86,23 @@ export const dinky = {
   },
 
   /** Asks for a state. Returns whether it was accepted. */
-  request(state: DinkyState, opts: { look?: { x: number; y: number } } = {}): boolean {
+  request(state: DinkyState, opts: { look?: { x: number; y: number }; gift?: DinkySnapshot['gift'] } = {}): boolean {
     const current = snapshot.state
     if (state === current && state !== 'IDLE') {
       if (opts.look) emit({ look: opts.look })
+      // More Dinks while he's still handing some over: add them to the tag.
+      if (state === 'GIFT' && opts.gift && snapshot.gift) {
+        emit({ gift: { amount: snapshot.gift.amount + opts.gift.amount, label: opts.gift.label } })
+        scheduleIdle(state)
+        return true
+      }
       return false
     }
     if (state !== 'IDLE' && PRIORITY[state] < PRIORITY[current]) return false
     // Sleep only comes from a calm, idle Dinky.
     if (state === 'SLEEPY' && current !== 'IDLE') return false
     clearTimeout(wakeTimer)
-    emit({ state, seq: snapshot.seq + 1, waking: false, look: opts.look ?? { x: 0, y: 0 } })
+    emit({ state, seq: snapshot.seq + 1, waking: false, look: opts.look ?? { x: 0, y: 0 }, gift: opts.gift ?? null })
     scheduleIdle(state)
     return true
   },

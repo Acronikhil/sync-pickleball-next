@@ -72,11 +72,15 @@ export function DinkyDirector() {
     const now = Date.now();
     const last = read(local, LAST_SEEN);
     const welcomedRecently = now - read(local, WELCOMED_AT) < AWAY_FOR;
+    // Both writes wait in timers, so if React runs this effect twice (it does
+    // in development) the second run still sees the visitor was away.
     if (last && now - last > AWAY_FOR && !welcomedRecently) {
-      write(local, WELCOMED_AT, now);
-      later(() => dinky.request("WELCOME_BACK"), 1400);
+      later(() => {
+        write(local, WELCOMED_AT, Date.now());
+        dinky.request("WELCOME_BACK");
+      }, 1400);
     }
-    write(local, LAST_SEEN, now);
+    later(() => write(local, LAST_SEEN, Date.now()), 1500);
     const seen = window.setInterval(() => write(local, LAST_SEEN, Date.now()), 60_000);
 
     let hiddenAt = 0;

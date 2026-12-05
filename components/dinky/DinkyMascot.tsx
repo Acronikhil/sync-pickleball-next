@@ -1,11 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Penguin } from "@/components/Penguin";
-import { dinky } from "@/lib/dinky/controller";
+import { dinky, type DinkyState } from "@/lib/dinky/controller";
+import { festivalPose, poseSrc, type Pose } from "@/lib/dinky/poses";
 import type { ThemeSpec } from "@/lib/themes";
 
 const CONFETTI = ["#d8f65a", "#b7a2f2", "#ff8a65", "#9085e9", "#f7f4ff"];
+/** Coins he tosses for GIFT, in three handfuls: [sideways, how high (in coin widths), delay]. */
+const COINS: [number, number, number][] = [
+  [1.6, 3.2, 0.15], [2.8, 2.4, 0.22], [0.6, 3.8, 0.3],
+  [2.2, 3.6, 0.95], [3.4, 2.2, 1.02], [1.0, 3.0, 1.1],
+  [2.6, 3.9, 1.75], [1.4, 2.6, 1.82], [3.6, 3.0, 1.9],
+];
+
+/** Which picture each state shows. IDLE is his everyday look (see below). */
+const STATE_POSE: Partial<Record<DinkyState, Pose>> = {
+  EXCITED: "excited",
+  SAD: "sad",
+  CELEBRATE: "party",
+  GIFT: "excited",
+  HOVER: "amazed",
+  SLEEPY: "sleepy",
+  WELCOME_BACK: "wave",
+};
+/** Loaded quietly after the page settles, so his reactions show instantly. */
+const PRELOAD: Pose[] = ["excited", "sad", "party", "amazed", "sleepy", "wave"];
 
 /** The controller's state, for React. Server render is always idle. */
 export function useDinky() {
@@ -13,9 +32,10 @@ export function useDinky() {
 }
 
 /**
- * Dinky, animated: the same penguin as everywhere else on the site (it draws
- * <Penguin rich />), showing whatever state the controller says. The motion
- * itself lives in globals.css under "Dinky, animated".
+ * Dinky, animated: one picture per mood (public/dinky), swapped with a quick
+ * crossfade, and moved with CSS (hops, a droop, a doze) that lives in
+ * globals.css under "Dinky, animated". When he's idle he does paddle tricks
+ * with a ball, unless the site is dressed for a festival.
  *
  * Purely visual: what makes Dinky react (bookings, hovering Book Now,
  * inactivity, coming back) is in DinkyDirector and lib/dinky.
@@ -23,13 +43,35 @@ export function useDinky() {
 export function DinkyMascot({
   outfit = "none",
   className = "",
+  waiter,
+  tagBelow = false,
+  tagInline = false,
 }: {
   outfit?: ThemeSpec["outfit"];
   className?: string;
+  /** Café waiter: dressed for it, and what he's doing with the order pad. */
+  waiter?: "arrive" | "listen" | "write";
+  /** Show the "+N Dinks" tag under him (when there's no room above, like a top bar). */
+  tagBelow?: boolean;
+  /** Amount and reason on one line, where there's little height to spare. */
+  tagInline?: boolean;
 }) {
-  const { state, seq, waking, look } = useDinky();
+  const { state, seq, waking, look, gift } = useDinky();
   const ref = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
+
+  const everyday: Pose = waiter ? "waiter" : festivalPose(outfit) ?? "paddle";
+  const pose: Pose = state === "IDLE" ? everyday : STATE_POSE[state] ?? everyday;
+
+  // Crossfade: keep the last picture for a moment underneath the new one.
+  const [shown, setShown] = useState<{ now: Pose; before: Pose | null }>({ now: pose, before: null });
+  useEffect(() => {
+    if (pose === shown.now) return;
+    setShown({ now: pose, before: shown.now });
+    const t = window.setTimeout(() => setShown((s) => ({ ...s, before: null })), 260);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pose]);
 
   // Register so booking events know a Dinky is on screen, and pause the
   // animation while he's scrolled away or the tab is in the background.
@@ -45,10 +87,12 @@ export function DinkyMascot({
     });
     io.observe(el);
     document.addEventListener("visibilitychange", update);
+    const idle = window.setTimeout(() => PRELOAD.forEach((p) => (new Image().src = poseSrc(p))), 1500);
     return () => {
       unregister();
       io.disconnect();
       document.removeEventListener("visibilitychange", update);
+      window.clearTimeout(idle);
     };
   }, []);
 
@@ -57,11 +101,23 @@ export function DinkyMascot({
       ref={ref}
       className={`dinky relative ${className}`}
       data-dinky={state.toLowerCase()}
+      data-pose={shown.now}
       data-waking={waking ? "true" : undefined}
       data-paused={paused ? "true" : undefined}
-      style={{ "--dinky-look-x": `${look.x}px`, "--dinky-look-y": `${look.y}px` } as React.CSSProperties}
+      data-waiter={waiter}
+      style={{ "--dinky-lean": `${(look.x * 1.6).toFixed(2)}deg` } as React.CSSProperties}
     >
-      <Penguin rich outfit={outfit} className="w-full" />
+      <div className="dinky-rig">
+        <div className="dinky-body">
+          {shown.before && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={`b-${shown.before}`} src={poseSrc(shown.before)} alt="" draggable={false} className="dinky-pic dinky-pic-out" />
+          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={shown.now} src={poseSrc(shown.now)} alt="" draggable={false} className={`dinky-pic ${shown.before ? "dinky-pic-in" : ""}`} />
+        </div>
+        {shown.now === "paddle" && <span className="dinky-trick-ball" aria-hidden="true" />}
+      </div>
 
       {state === "CELEBRATE" && (
         <div key={seq} aria-hidden="true">
@@ -85,11 +141,27 @@ export function DinkyMascot({
         </div>
       )}
 
+      {state === "GIFT" && gift && (
+        <div key={seq} aria-hidden="true">
+          {COINS.map(([dx, up, delay], i) => (
+            <span
+              key={i}
+              className="dinky-coin"
+              style={{ animationDelay: `${delay}s`, ["--dx" as string]: dx, ["--up" as string]: up }}
+            />
+          ))}
+          <div className={`dinky-gift-tag ${tagBelow ? "dinky-gift-tag-below" : ""} ${tagInline ? "dinky-gift-tag-inline" : ""}`}>
+            <span className="dinky-gift-amount">+{gift.amount} Dinks</span>
+            <span className="dinky-gift-label">{gift.label}</span>
+          </div>
+        </div>
+      )}
+
       {state === "SLEEPY" && (
         <div className="dinky-zzz text-sm" aria-hidden="true">
-          <span style={{ animationDelay: "3s" }}>z</span>
-          <span style={{ animationDelay: "4s" }}>z</span>
-          <span style={{ animationDelay: "5s" }}>Z</span>
+          <span style={{ animationDelay: "1.2s" }}>z</span>
+          <span style={{ animationDelay: "2.2s" }}>z</span>
+          <span style={{ animationDelay: "3.2s" }}>Z</span>
         </div>
       )}
     </div>

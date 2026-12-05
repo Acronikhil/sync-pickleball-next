@@ -101,7 +101,7 @@ export function PenguinBuddy({
     <div
       // Click-through: the box is sized for the speech bubble even while it's
       // hidden, and would otherwise block whatever is underneath it.
-      className={`pointer-events-none fixed bottom-0 right-0 z-40 flex items-end gap-2 transition-transform duration-500 ease-[cubic-bezier(.2,.9,.3,1.3)] md:right-6 ${
+      className={`pointer-events-none fixed bottom-1 right-2 z-40 flex items-end gap-2 transition-transform duration-500 ease-[cubic-bezier(.2,.9,.3,1.3)] md:right-6 ${
         visible && !footerInView ? "translate-y-0" : "translate-y-[110%]"
       }`}
     >
@@ -142,11 +142,7 @@ export function PenguinBuddy({
         }}
         aria-expanded={bubbleOpen}
         aria-label={bubbleOpen ? `Close ${name}'s message` : `Say hi to ${name} the penguin`}
-        className={`group pointer-events-auto relative -mb-3 w-16 shrink-0 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-500 md:w-24 ${
-          // On phones it peeks in from the edge while closed, so it never
-          // sits on top of a button.
-          bubbleOpen ? "" : "max-md:translate-x-[35%]"
-        }`}
+        className="group pointer-events-auto relative -mb-1 w-16 shrink-0 cursor-pointer border-0 bg-transparent p-0 md:w-24"
       >
         {theme.mounds && <SnowCap seed={9} shape="mound" className="absolute -inset-x-4 bottom-0 z-10 h-7" />}
         {/* Animated Dinky: idles, reacts to Book Now, bookings, coming back and dozing off. */}
