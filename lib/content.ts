@@ -100,11 +100,33 @@ export interface GallerySection {
   images: GalleryImage[];
 }
 
+/** One reason to join, shown as a small card in the Sync Club section. */
+export interface ClubPerk {
+  id: string;
+  title: string;
+  body: string;
+}
+
+/**
+ * Invites visitors into Sync Club (the members area under /club): what they
+ * get, and a button to join. Removing the section switches it off.
+ */
+export interface ClubSection {
+  id: string;
+  type: "club";
+  /** Supports the mini rich-text format — see formatRichText(). */
+  heading: string;
+  body: string;
+  perks: ClubPerk[];
+  buttonLabel: string;
+}
+
 export type BodySection =
   | FeatureSection
   | TrioSection
   | GallerySection
-  | CtaSection;
+  | CtaSection
+  | ClubSection;
 export type SectionType = BodySection["type"];
 export type AnySection = HeroSection | BodySection;
 
@@ -295,6 +317,31 @@ export function createSection(type: SectionType): BodySection {
             emphasis: "primary",
           },
         ],
+      };
+    case "club":
+      return {
+        id: createId("club"),
+        type: "club",
+        heading: "Join _Sync_ Club",
+        body: "Sign in with Google and the club comes with you. Book courts, order from the café and earn Dinks every time you play.",
+        perks: [
+          {
+            id: createId("perk"),
+            title: "Earn Dinks",
+            body: "Every game you play earns Dinks. One Dink is ₹1 off your next court or coffee.",
+          },
+          {
+            id: createId("perk"),
+            title: "Bring a friend",
+            body: "Share your invite link. When your friend plays their first game, you get 200 Dinks and they get 100.",
+          },
+          {
+            id: createId("perk"),
+            title: "Order to your court",
+            body: "Order from the café and we'll bring it to your court, or have it ready when your game ends.",
+          },
+        ],
+        buttonLabel: "Join Sync Club",
       };
   }
 }
