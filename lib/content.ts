@@ -146,7 +146,11 @@ export interface Review {
 export interface ClubInfo {
   hours: { enabled: boolean; rows: InfoRow[] };
   prices: { enabled: boolean; note: string; rows: InfoRow[] };
-  menu: { enabled: boolean; rows: InfoRow[] };
+  /**
+   * `live`: show the real menu from Sync Club (prices and sold-out items stay
+   * up to date) instead of the typed lines, which are kept as a fallback.
+   */
+  menu: { enabled: boolean; live?: boolean; rows: InfoRow[] };
   reviews: { enabled: boolean; items: Review[] };
 }
 
