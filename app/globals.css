@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Sync 2.0 design system.
  *
  * Tailwind is pulled in without its preflight reset on purpose: /admin shares
@@ -133,7 +133,7 @@ body {
 }
 
 @layer components {
-  /* Film grain over the whole page — subtle, but it stops the big dark
+  /* Film grain over the whole page â€” subtle, but it stops the big dark
      gradients from banding and gives the photos a shared texture. */
   .grain::after {
     content: "";
@@ -146,7 +146,7 @@ body {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Hollow display numerals ("01", "02"…). */
+  /* Hollow display numerals ("01", "02"â€¦). */
   .text-outline {
     color: transparent;
     -webkit-text-stroke: 1.5px rgb(183 162 242 / 0.55);
@@ -193,12 +193,10 @@ body {
     }
   }
 
-  /* Penguin mascot (see Penguin.tsx): a still picture. Cheering, he hops. */
+  /* Penguin mascot (see Penguin.tsx). Cheering, he hops. */
   .penguin {
-    /* Keep his shape: the width/height attributes would otherwise fix the
-       height at 420px whatever width he's given. */
+    aspect-ratio: 401 / 420;
     height: auto;
-    object-fit: contain;
     transform-origin: 50% 100%;
   }
 
@@ -340,7 +338,7 @@ body {
  * Scroll-motion starting states. The inline script in the layout adds `.js`
  * to <html> only when JavaScript runs and the visitor hasn't asked for reduced
  * motion, and only the public page sets [data-motion-root] (the admin preview
- * doesn't) — so without JS, with reduced motion, or in the editor, everything
+ * doesn't) â€” so without JS, with reduced motion, or in the editor, everything
  * is simply visible. <Motion /> animates these to their final state.
  */
 .js [data-motion-root] [data-reveal],
@@ -435,7 +433,7 @@ body {
  * Footer Dinky (components/FooterPenguin). His quiet routine on the "sync":
  * play, sip, look around, sit, doze, sleep, and a stretch when woken.
  * .fd-rig carries how he moves into a stage (once), .fd-body his loop while
- * he's in it. Pictures blend with .dinky-pic-in/out (below).
+ * he's in it. His face and flippers move in DinkyFigure.
  * =================================================================== */
 .fd { position: relative; display: block; }
 /* Lying on the "c", he follows its curve: head tipped down the left side. */
@@ -446,7 +444,7 @@ body {
 .fd[data-on-snow][data-stage="sleep"] { transform: translate(2%, -18%) rotate(-3deg); }
 .fd-rig { position: relative; display: block; transform-origin: 50% 100%; }
 .fd-body { position: relative; display: block; aspect-ratio: 401 / 420; transform-origin: 50% 100%; }
-.fd-pic { position: absolute; bottom: 0; height: 100%; max-width: none; object-fit: contain; transform-origin: 50% 100%; user-select: none; pointer-events: none; }
+.fd-pic { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; user-select: none; pointer-events: none; }
 
 .fd:is([data-stage="stand"], [data-stage="lookleft"], [data-stage="lookright"], [data-stage="sit"]) .fd-body { animation: dinky-breathe 3.6s ease-in-out 0.6s infinite; }
 .fd[data-stage="wave"] .fd-rig { animation: fd-hello 1.3s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
@@ -527,25 +525,15 @@ body {
 }
 
 /* ===================================================================
- * Dinky, animated (components/dinky/DinkyMascot). One picture per mood,
- * crossfaded, and moved here: .dinky-rig carries the state's motion, and
+ * Dinky, animated (components/dinky/DinkyMascot). His face and flippers move
+ * in DinkyFigure; here .dinky-rig carries the state's whole-body motion and
  * .dinky-body his breathing. Only transforms and opacity move.
  * =================================================================== */
 .dinky { container-type: inline-size; }
 .dinky-rig { position: relative; transform-origin: 50% 100%; transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1); }
 .dinky-body { position: relative; aspect-ratio: 401 / 420; transform-origin: 50% 100%; }
-.dinky-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; transform-origin: 50% 100%; }
-/* Changing mood: the new pose rises in with a little squash and settles while
-   the old one sinks away underneath, so he shifts posture instead of the
-   picture swapping. 0.56 s, as POSE_CHANGE_MS in DinkyMascot. */
-.dinky-pic-in { animation: dinky-pose-in 0.56s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-.dinky-pic-out { animation: dinky-pose-out 0.42s cubic-bezier(0.5, 0, 0.7, 0.4) both; }
+.dinky-pic { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; user-select: none; pointer-events: none; }
 .dinky-ball-wrap { position: absolute; inset: 0; pointer-events: none; }
-/* Festival hat (DinkyHat): glides to his head's spot in the new pose while the pictures blend. */
-.dinky-hat {
-  position: absolute; max-width: none; height: auto; pointer-events: none; user-select: none; transform-origin: 50% 50%;
-  transition: left 0.5s cubic-bezier(0.3, 0.7, 0.4, 1), top 0.5s cubic-bezier(0.3, 0.7, 0.4, 1), width 0.5s cubic-bezier(0.3, 0.7, 0.4, 1), transform 0.5s cubic-bezier(0.3, 0.7, 0.4, 1), opacity 0.35s ease;
-}
 .dinky-ball-fade-in { animation: dinky-fade-in 0.45s ease-out 0.1s both; }
 .dinky-ball-fade-out { animation: dinky-fade-out 0.25s ease-in both; }
 .dinky[data-paused="true"] * { animation-play-state: paused !important; }
@@ -581,11 +569,11 @@ body {
 /* ---- WELCOME BACK: a hop and a happy wiggle */
 .dinky[data-dinky="welcome_back"] .dinky-rig { animation: dinky-hello 1.6s ease-in-out both; }
 
-/* ---- Café waiter */
+/* ---- CafÃ© waiter */
 .dinky[data-waiter="arrive"] .dinky-rig { animation: dinky-waddle 0.32s ease-in-out infinite alternate; }
 .dinky[data-waiter="listen"][data-dinky="idle"] .dinky-rig { animation: dinky-listen 3.2s ease-in-out infinite; }
 .dinky[data-waiter="write"][data-dinky="idle"] .dinky-rig { animation: dinky-nod 0.9s ease-in-out both; }
-/* He walks in from the left when the café opens. */
+/* He walks in from the left when the cafÃ© opens. */
 .dinky-waiter-walk { animation: dinky-walk-in 1.25s cubic-bezier(0.25, 0.7, 0.35, 1) both; }
 
 /* Coins for GIFT and the "+N Dinks" tag. Sizes follow Dinky's, so it works big or small. */
@@ -616,16 +604,6 @@ body {
 
 @keyframes dinky-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dinky-fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes dinky-pose-in {
-  0% { opacity: 0; transform: scale(0.97, 1.02); }
-  45% { opacity: 1; transform: scale(1.015, 0.985); }
-  75% { transform: scale(0.997, 1.004); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes dinky-pose-out {
-  0% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: scale(1.02, 0.97); }
-}
 @keyframes dinky-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 0.988); } }
 /* The ball lands on the middle of the paddle face (it faces us): two bounces, a high pop
    with a spin, off his head and back, two more bounces. */
