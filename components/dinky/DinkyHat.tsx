@@ -28,6 +28,7 @@ export function DinkyHat({ hat, pose }: { hat: Hat | null; pose: Pose }) {
         top: `${at.y}%`,
         width: `${at.w}%`,
         transform: at.r ? `rotate(${at.r}deg)` : undefined,
+        transformOrigin: hat.origin,
         opacity: place ? 1 : 0,
       }}
     />
