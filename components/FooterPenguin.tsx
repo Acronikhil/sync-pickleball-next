@@ -1,10 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import type { ThemeSpec } from "@/lib/themes";
-import { festivalPose, poseSrc, POSE_WIDTH, type Pose } from "@/lib/dinky/poses";
-import { festivalHat, type Hat } from "@/lib/dinky/hats";
-import { DinkyHat } from "./dinky/DinkyHat";
+import { festivalPose, type Pose } from "@/lib/dinky/poses";
+import { DinkyFigure } from "./dinky/DinkyFigure";
 
 /**
  * What the footer Dinky is up to. Left alone he runs through his quiet
@@ -31,8 +30,6 @@ const ROUTINE: [Stage, number][] = [
 const START_AFTER = 5000;
 /** He only settles down (sit, rest, sleep) once things have been quiet this long. */
 const QUIET_FOR = 4000;
-/** One stage blends into the next over this long (as .dinky-pic-in in globals.css). */
-const BLEND_MS = 560;
 /** Stages where he's sitting or lying down: activity gets him up with a stretch. */
 const SETTLED: Stage[] = ["sit", "rest", "sleep"];
 
@@ -89,7 +86,7 @@ export function FooterPenguin({
     "Fancy a game?",
     "See you on court!",
     "Nice dink!",
-    "Coffee after? 🧋",
+    "Coffee after? ðŸ§‹",
     "Serve's yours!",
   ];
 
@@ -202,7 +199,7 @@ export function FooterPenguin({
       className={`footer-penguin group cursor-pointer border-0 bg-transparent p-0 ${arrived ? "is-arrived" : ""} ${className}`}
     >
       <span className="footer-penguin-body block">
-        <FooterPose pose={pose} stage={stage} hat={festivalHat(outfit)} onSnow={onSnow} />
+        <FooterPose pose={pose} stage={stage} outfit={outfit} onSnow={onSnow} />
       </span>
 
       {line && (
@@ -234,60 +231,20 @@ function reducedMotion() {
 }
 
 /**
- * The pictures, blended: the last pose eases out underneath while the new one
- * settles in. The stage drives the motion (see "Footer Dinky" in globals.css):
- * how he moves into it (sits down, lies down, stretches) and his little loop
- * while he's in it (breathing, sipping, snoozing).
+ * Dinky himself: his parts glide from one stage's pose to the next. The stage
+ * drives the whole-body motion (see "Footer Dinky" in globals.css): how he
+ * moves into it (sits down, lies down, stretches) and his little loop while
+ * he's in it (breathing, sipping, snoozing).
  */
-function FooterPose({ pose, stage, hat, onSnow }: { pose: Pose; stage: Stage; hat: Hat | null; onSnow: boolean }) {
-  const [shown, setShown] = useState<{ now: Pose; before: Pose | null }>({ now: pose, before: null });
-  useEffect(() => {
-    if (pose === shown.now) return;
-    setShown({ now: pose, before: shown.now });
-    const t = window.setTimeout(() => setShown((s) => ({ ...s, before: null })), BLEND_MS);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pose]);
-
-  // Load the routine's pictures once the page has settled, so each stage
-  // appears the moment it starts.
-  useEffect(() => {
-    const t = window.setTimeout(
-      () => (["paddle", "sip", "lookleft", "lookright", "sit", "rest", "sleep", "wake", "wave", "excited"] as Pose[]).forEach(
-        (p) => (new Image().src = poseSrc(p))
-      ),
-      2500
-    );
-    return () => window.clearTimeout(t);
-  }, []);
-
-  const pic = (p: Pose, cls: string, key: string) => {
-    // Wider pictures (lying down) stay centred on the same spot.
-    const w = ((POSE_WIDTH[p] ?? 401) / 401) * 100;
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        key={key}
-        src={poseSrc(p)}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className={`fd-pic ${cls}`}
-        style={{ width: `${w}%`, left: `${(100 - w) / 2}%` }}
-      />
-    );
-  };
-
+function FooterPose({ pose, stage, outfit, onSnow }: { pose: Pose; stage: Stage; outfit: ThemeSpec["outfit"]; onSnow: boolean }) {
   return (
     <span className="fd" data-stage={stage} data-on-snow={onSnow ? "true" : undefined}>
       <span className="fd-rig">
         <span className="fd-body">
-          {shown.before && pic(shown.before, "dinky-pic-out", `b-${shown.before}`)}
-          {pic(shown.now, shown.before ? "dinky-pic-in" : "", shown.now)}
-          <DinkyHat hat={hat} pose={shown.now} />
+          <DinkyFigure pose={pose} outfit={outfit} className="fd-pic" />
         </span>
-        {shown.now === "paddle" && (
-          <span className={`dinky-ball-wrap ${shown.before ? "dinky-ball-fade-in" : ""}`} aria-hidden="true">
+        {pose === "paddle" && (
+          <span className="dinky-ball-wrap dinky-ball-fade-in" aria-hidden="true">
             <span className="dinky-trick-ball" />
           </span>
         )}

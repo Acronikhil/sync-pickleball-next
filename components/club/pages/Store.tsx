@@ -1,16 +1,16 @@
-'use client'
+﻿'use client'
 
 import { useMutation } from '@tanstack/react-query'
 import { patch, type Me } from '@/lib/club/api'
 import { useAuth } from '@/lib/club/auth'
-import { poseSrc } from '@/lib/dinky/poses'
+import { DinkyFigure } from '@/components/dinky/DinkyFigure'
 import { Ball } from '@/components/club/motion'
 
 const COMING = [
-  ['🏓', 'Sync paddles', 'Our own, in court purple'],
-  ['🟢', 'Pickleballs', 'Indoor and outdoor'],
-  ['👕', 'Club tees', 'Wear the sparkle'],
-  ['🧢', 'Caps and bands', 'Like Dinky’s headband'],
+  ['ðŸ“', 'Sync paddles', 'Our own, in court purple'],
+  ['ðŸŸ¢', 'Pickleballs', 'Indoor and outdoor'],
+  ['ðŸ‘•', 'Club tees', 'Wear the sparkle'],
+  ['ðŸ§¢', 'Caps and bands', 'Like Dinkyâ€™s headband'],
 ] as const
 
 /** Dinky practising against the wall while the store gets ready. */
@@ -26,8 +26,7 @@ function Rally() {
       {/* Dinky */}
       <div className="absolute bottom-6 left-[6%] w-24 sm:w-28">
         {/* Mirrored so his paddle faces the wall. He swings each time the ball comes back. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={poseSrc('paddle')} alt="" draggable={false} className="rally-dinky w-full" />
+        <DinkyFigure pose="paddle" className="rally-dinky block w-full" />
       </div>
       {/* the ball and its shadow */}
       <div className="absolute bottom-24 left-[28%]" style={{ ['--rally-reach' as string]: 'min(52vw, 290px)' }}>
@@ -74,14 +73,14 @@ export function Store() {
       </p>
       <div className="mt-3 text-center">
         {onList ? (
-          <p className="text-sm text-lime">You&apos;re on the list. We&apos;ll tell you the moment it opens. 🐧</p>
+          <p className="text-sm text-lime">You&apos;re on the list. We&apos;ll tell you the moment it opens. ðŸ§</p>
         ) : (
           <button
             onClick={() => notify.mutate()}
             disabled={notify.isPending}
             className="club-press rounded-xl bg-lime px-6 py-3 font-semibold text-night transition hover:-translate-y-0.5 disabled:opacity-50"
           >
-            {notify.isPending ? 'Adding you…' : 'Tell me when it opens'}
+            {notify.isPending ? 'Adding youâ€¦' : 'Tell me when it opens'}
           </button>
         )}
         {notify.error && <p role="alert" className="mt-2 text-sm text-coral">Could not add you. Please try again.</p>}
