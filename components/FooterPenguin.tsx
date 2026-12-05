@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ThemeSpec } from "@/lib/themes";
 import { festivalPose, poseSrc, POSE_WIDTH, type Pose } from "@/lib/dinky/poses";
+import { festivalHat, type Hat } from "@/lib/dinky/hats";
+import { DinkyHat } from "./dinky/DinkyHat";
 
 /**
  * What the footer Dinky is up to. Left alone he runs through his quiet
@@ -46,10 +48,13 @@ const SETTLED: Stage[] = ["sit", "rest", "sleep"];
 export function FooterPenguin({
   name,
   outfit,
+  onSnow = false,
   className = "",
 }: {
   name: string;
   outfit: ThemeSpec["outfit"];
+  /** A snow mound sits on the letter in front of his feet: he sits and sleeps on top of it. */
+  onSnow?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -197,7 +202,7 @@ export function FooterPenguin({
       className={`footer-penguin group cursor-pointer border-0 bg-transparent p-0 ${arrived ? "is-arrived" : ""} ${className}`}
     >
       <span className="footer-penguin-body block">
-        <FooterPose pose={pose} stage={stage} />
+        <FooterPose pose={pose} stage={stage} hat={festivalHat(outfit)} onSnow={onSnow} />
       </span>
 
       {line && (
@@ -234,7 +239,7 @@ function reducedMotion() {
  * how he moves into it (sits down, lies down, stretches) and his little loop
  * while he's in it (breathing, sipping, snoozing).
  */
-function FooterPose({ pose, stage }: { pose: Pose; stage: Stage }) {
+function FooterPose({ pose, stage, hat, onSnow }: { pose: Pose; stage: Stage; hat: Hat | null; onSnow: boolean }) {
   const [shown, setShown] = useState<{ now: Pose; before: Pose | null }>({ now: pose, before: null });
   useEffect(() => {
     if (pose === shown.now) return;
@@ -274,11 +279,12 @@ function FooterPose({ pose, stage }: { pose: Pose; stage: Stage }) {
   };
 
   return (
-    <span className="fd" data-stage={stage}>
+    <span className="fd" data-stage={stage} data-on-snow={onSnow ? "true" : undefined}>
       <span className="fd-rig">
         <span className="fd-body">
           {shown.before && pic(shown.before, "dinky-pic-out", `b-${shown.before}`)}
           {pic(shown.now, shown.before ? "dinky-pic-in" : "", shown.now)}
+          <DinkyHat hat={hat} pose={shown.now} />
         </span>
         {shown.now === "paddle" && (
           <span className={`dinky-ball-wrap ${shown.before ? "dinky-ball-fade-in" : ""}`} aria-hidden="true">
