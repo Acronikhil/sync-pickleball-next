@@ -1,0 +1,346 @@
+/**
+ * Talking to the Sync Club API.
+ *
+ * The access token lives only in memory (never localStorage, where any
+ * script could read it). The refresh token is an httpOnly cookie the API
+ * sets, so on a 401 we quietly ask for a new access token once and retry.
+ */
+
+// The API lives on its own address (api.syncpickleball.com in production).
+const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8090/api'
+
+let accessToken: string | null = null
+
+export function setAccessToken(token: string | null) {
+  accessToken = token
+}
+
+export const getAccessToken = () => accessToken
+export const API_BASE = BASE
+
+export class ApiError extends Error {
+  status: number
+  code: string
+
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.status = status
+    this.code = code
+  }
+}
+
+let refreshing: Promise<boolean> | null = null
+
+/** Gets a new access token from the refresh cookie. Shared by concurrent callers. */
+export function refreshSession(): Promise<boolean> {
+  refreshing ??= fetch(`${BASE}/auth/refresh`, { method: 'POST', credentials: 'include' })
+    .then(async (res) => {
+      if (!res.ok) {
+        accessToken = null
+        return false
+      }
+      accessToken = (await res.json()).accessToken
+      return true
+    })
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null
+    })
+  return refreshing
+}
+
+export async function api<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (typeof init.body === 'string') headers.set('Content-Type', 'application/json')
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
+
+  const res = await fetch(`${BASE}${path}`, { ...init, headers, credentials: 'include' })
+
+  if (res.status === 401 && retry && !path.startsWith('/auth/')) {
+    if (await refreshSession()) return api<T>(path, init, false)
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new ApiError(res.status, body.error ?? 'error', body.message ?? 'Something went wrong. Please try again.')
+  }
+  // Some actions answer with no body at all.
+  const text = await res.text()
+  return (text ? JSON.parse(text) : undefined) as T
+}
+
+export const post = <T,>(path: string, body?: unknown) =>
+  api<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
+
+export const patch = <T,>(path: string, body: unknown) =>
+  api<T>(path, { method: 'PATCH', body: JSON.stringify(body) })
+
+// ---- Shapes the API returns -------------------------------------------------
+
+export interface Me {
+  id: string
+  name: string | null
+  phone: string | null
+  email: string | null
+  birthday: string | null
+  birthdayLocked: boolean
+  role: 'PLAYER' | 'STAFF' | 'ADMIN'
+  referralCode: string
+  marketingConsent: boolean
+  leaderboardOptOut: boolean
+  profileComplete: boolean
+}
+
+export interface SignedIn {
+  accessToken: string
+  expiresIn: number
+  user: Me
+}
+
+export interface ChipRow {
+  id: string
+  delta: number
+  reason: string
+  note: string | null
+  expiresAt: string | null
+  createdAt: string
+}
+
+export interface Chips {
+  balance: number
+  expiringIn30Days: number
+  nextExpiry: string | null
+  history: ChipRow[]
+}
+
+export interface Court {
+  id: string
+  name: string
+}
+
+export interface Slot {
+  start: string // "18:00:00"
+  end: string
+  price: number
+  label: string | null
+  freeCourts: string[]
+}
+
+export interface Availability {
+  date: string
+  slotMinutes: number
+  maxSlots: number
+  maxChipShare: number
+  courts: Court[]
+  slots: Slot[]
+}
+
+export type BookingStatus = 'CONFIRMED' | 'PLAYED' | 'CANCELLED' | 'NO_SHOW' | 'CLAIMED' | 'REJECTED'
+
+export interface Booking {
+  id: string
+  courtId: string | null
+  courtName: string | null
+  startsAt: string
+  endsAt: string
+  source: 'SITE' | 'DISTRICT' | 'HUDLE' | 'WALKIN'
+  externalRef: string | null
+  status: BookingStatus
+  amount: number
+  chipsUsed: number
+  toPay: number
+  payMode: 'AT_CLUB' | 'ONLINE' | 'PARTNER'
+  chipsToEarn: number
+  canCancel: boolean
+  note: string | null
+  playerName: string | null
+  playerPhone: string | null
+}
+
+export interface CourtRow extends Court {
+  active: boolean
+  sortOrder: number
+}
+
+export interface PriceRow {
+  days: number[] // 1 = Monday ... 7 = Sunday
+  start: string
+  end: string
+  pricePerHour: number
+  label: string | null
+}
+
+export const put = <T,>(path: string, body: unknown) =>
+  api<T>(path, { method: 'PUT', body: JSON.stringify(body) })
+
+export interface ReferralSummary {
+  code: string
+  invitedBy: string | null
+  canEnterCode: boolean
+  friendChips: number
+  referrerChips: number
+  earned: number
+  friends: { name: string; status: 'PENDING' | 'REWARDED' | 'CAPPED'; joinedAt: string }[]
+}
+
+// ---- Café --------------------------------------------------------------------
+
+export type Diet = 'VEG' | 'EGG' | 'NONVEG'
+
+export interface MenuItem {
+  id: string
+  categoryId: string
+  name: string
+  description: string | null
+  price: number
+  diet: Diet
+  tags: string[]
+  photoUrl: string | null
+  inStock: boolean
+  active: boolean
+  sortOrder: number
+  /** Per serving. Any value can be missing. */
+  nutrition: Nutrition | null
+}
+
+export interface Nutrition {
+  calories: number | null
+  protein: number | null
+  carbs: number | null
+  fat: number | null
+}
+
+export interface PartnerLinks {
+  districtUrl: string
+  hudleUrl: string
+}
+
+export interface MenuCategory {
+  id: string
+  name: string
+  active: boolean
+  sortOrder: number
+  items: MenuItem[]
+}
+
+export interface Menu {
+  openNow: boolean
+  opens: string
+  closes: string
+  acceptingOrders: boolean
+  tables: number
+  categories: MenuCategory[]
+}
+
+export type OrderStatus = 'PLACED' | 'PREPARING' | 'READY' | 'SERVED' | 'CANCELLED'
+
+export interface CafeOrder {
+  id: string
+  number: number
+  status: OrderStatus
+  destination: 'COURT' | 'TABLE' | 'PICKUP'
+  spot: string | null
+  scheduledFor: string | null
+  items: { name: string; price: number; qty: number; note: string | null }[]
+  subtotal: number
+  chipsUsed: number
+  toPay: number
+  paid: boolean
+  paidMethod: string | null
+  chipsToEarn: number
+  note: string | null
+  cancelReason: string | null
+  createdAt: string
+  updatedAt: string
+  playerName: string | null
+  playerPhone: string | null
+}
+
+export interface CafeSettings {
+  open: string
+  close: string
+  acceptingOrders: boolean
+  tables: number
+}
+
+// ---- Admin insights ------------------------------------------------------------
+
+export interface InsightDay {
+  day: string
+  signups: number
+  games: number
+  courtRevenue: number
+  cafeRevenue: number
+  cafeOrders: number
+}
+
+export interface Overview {
+  from: string
+  to: string
+  courtRevenue: number
+  cafeRevenue: number
+  games: number
+  cafeOrders: number
+  players: { total: number; newInRange: number; active: number; repeat: number; playedOnce: number }
+  channels: { source: string; played: number; upcoming: number; noShows: number; cancelled: number; revenue: number }[]
+  chips: { issued: number; redeemed: number; expired: number; outstanding: number; issuedBy: Record<string, number> }
+  days: InsightDay[]
+  birthdays: { id: string; name: string | null; phone: string | null; date: string; inDays: number }[]
+}
+
+export interface CafeInsights {
+  from: string
+  to: string
+  orders: number
+  revenue: number
+  paidInMoney: number
+  chipsUsed: number
+  averageOrder: number
+  customers: number
+  repeatCustomers: number
+  cancelled: number
+  afterGameOrders: number
+  playersWhoOrderedAfterPlaying: number
+  playersWhoPlayed: number
+  days: InsightDay[]
+  hours: { hour: number; orders: number; revenue: number }[]
+  topItems: { name: string; qty: number; revenue: number }[]
+  slowItems: { name: string; qty: number; revenue: number }[]
+  destinations: { destination: 'COURT' | 'TABLE' | 'PICKUP'; orders: number; revenue: number }[]
+}
+
+export interface PlayerRow {
+  id: string
+  name: string | null
+  phone: string | null
+  email: string | null
+  birthday: string | null
+  role: 'PLAYER' | 'STAFF' | 'ADMIN'
+  joinedAt: string
+  games: number
+  lastPlayed: string | null
+  courtSpend: number
+  cafeOrders: number
+  cafeSpend: number
+  chips: number
+  marketingConsent: boolean
+}
+
+export interface PlayerDetail {
+  player: PlayerRow
+  referralCode: string
+  invitedBy: string | null
+  friendsInvited: number
+  favourites: string[]
+  usualTime: string | null
+  timeline: { at: string; kind: 'BOOKING' | 'CAFE' | 'CHIPS'; title: string; detail: string | null; amount: number | null; chips: number | null }[]
+}
+
+/**
+ * The API sends photo paths like /api/public/media/123. When the API lives on
+ * its own address, point them there; same-address setups use them as they are.
+ */
+export function assetUrl(path: string | null | undefined): string | undefined {
+  if (!path) return undefined
+  if (/^https?:\/\//.test(path) || !/^https?:\/\//.test(BASE)) return path
+  return BASE.replace(/\/api\/?$/, '') + path
+}

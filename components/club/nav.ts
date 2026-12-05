@@ -1,0 +1,76 @@
+/** Every page in the club area, grouped the way the sidebar shows them. */
+export type Role = 'PLAYER' | 'STAFF' | 'ADMIN'
+
+export interface NavItem {
+  href: string
+  label: string
+  icon: keyof typeof ICONS
+  /** A small tag next to the label, e.g. "Soon". */
+  badge?: string
+}
+
+export interface NavGroup {
+  title: string
+  roles: Role[]
+  items: NavItem[]
+}
+
+export const ICONS = {
+  home: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  book: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm4 8h2v2H9z',
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  cafe: 'M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3',
+  desk: 'M4 7h16v4H4zM6 11v9M18 11v9M9 4h6v3H9z',
+  kitchen: 'M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3c-1.7 1.3-2.5 3.3-2.5 6v3H18V3zM18 12v9',
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  people: 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 19v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  cup: 'M5 8h12l-1.5 12h-9zM8 4l1 4M14 4l-1 4',
+  court: 'M3 5h18v14H3zM12 5v14M3 12h18',
+  menu: 'M4 6h16M4 12h16M4 18h10',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+  bag: 'M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z',
+} as const
+
+export const NAV: NavGroup[] = [
+  {
+    title: 'Play',
+    roles: ['PLAYER', 'STAFF', 'ADMIN'],
+    items: [
+      { href: '/club', label: 'Home', icon: 'home' },
+      { href: '/club/book', label: 'Book a court', icon: 'book' },
+      { href: '/club/games', label: 'My games', icon: 'list' },
+      { href: '/club/cafe', label: 'Café', icon: 'cafe' },
+    ],
+  },
+  {
+    title: 'Shop',
+    roles: ['PLAYER', 'STAFF', 'ADMIN'],
+    items: [{ href: '/club/store', label: 'Store', icon: 'bag', badge: 'Soon' }],
+  },
+  {
+    title: 'Front desk',
+    roles: ['STAFF', 'ADMIN'],
+    items: [
+      { href: '/club/desk', label: 'Courts today', icon: 'desk' },
+      { href: '/club/desk/kitchen', label: 'Kitchen', icon: 'kitchen' },
+    ],
+  },
+  {
+    title: 'Admin',
+    roles: ['ADMIN'],
+    items: [
+      { href: '/club/admin', label: 'Overview', icon: 'chart' },
+      { href: '/club/admin/players', label: 'Players', icon: 'people' },
+      { href: '/club/admin/cafe-insights', label: 'Café insights', icon: 'cup' },
+      { href: '/club/admin/courts', label: 'Courts and prices', icon: 'court' },
+      { href: '/club/admin/menu', label: 'Café menu', icon: 'menu' },
+    ],
+  },
+]
+
+/** Matches the page exactly, ignoring the trailing slash GitHub Pages adds. */
+export const isCurrent = (pathname: string, href: string) => pathname.replace(/\/$/, '') === href
+
+export const groupsFor = (role: Role) => NAV.filter((g) => g.roles.includes(role))
