@@ -31,7 +31,8 @@ export const ICONS = {
   out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
   bag: 'M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2',
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z',
-  trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
+  wallet: 'M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 7l11-3v3M16 13.5h.01',
+  trophy:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
 } as const
 
 export const NAV: NavGroup[] = [
@@ -68,6 +69,7 @@ export const NAV: NavGroup[] = [
     roles: ['ADMIN'],
     items: [
       { href: '/club/admin', label: 'Overview', icon: 'chart' },
+      { href: '/club/admin/expenses', label: 'Expenses', icon: 'wallet' },
       { href: '/club/admin/players', label: 'Players', icon: 'people' },
       { href: '/club/admin/traffic', label: 'Website traffic', icon: 'globe' },
       { href: '/club/admin/cafe-insights', label: 'Café insights', icon: 'cup' },

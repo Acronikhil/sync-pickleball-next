@@ -8,13 +8,14 @@ import { ChartCard, ChartTooltip, RangePicker, SegmentedBar, StatTile } from '@/
 import { CAFE, CHANNEL_COLORS, CHANNEL_NAMES, COURTS, SERIES, SURFACE, axis, grid, money, moneyShort } from '@/lib/club/chartTheme'
 import { bucket } from '@/lib/club/buckets'
 import { lastDays } from '@/lib/club/range'
+import { BusinessPanel } from '@/components/club/BusinessPanel'
 
 const CHIP_REASONS: Record<string, string> = {
   WELCOME: 'Welcome bonus', BOOKING: 'Games played', REFERRAL: 'Referrals', BIRTHDAY: 'Birthdays',
   EVENT: 'Events', CAFE: 'Café orders', ADJUST: 'Added by the club',
 }
 
-/** The owner's dashboard: money in, games, players, Dinks and birthdays coming up. */
+/** The owner's dashboard: profit and loss, how full the courts are, games, players, Dinks and birthdays coming up. */
 export function AdminOverview() {
   const [days, setDays] = useState(30)
   const range = lastDays(days)
@@ -30,11 +31,14 @@ export function AdminOverview() {
         <RangePicker days={days} onChange={setDays} />
       </div>
       {q.isLoading && <p className="mt-6 text-mist/50">Adding things up…</p>}
+      <h2 className="mt-6 font-display text-lg font-bold">Money</h2>
+      <BusinessPanel query={range.query} />
       {o && b && (
         <>
-          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile label="Total revenue" value={money(o.courtRevenue + o.cafeRevenue)} sub={`${money(o.courtRevenue)} courts · ${money(o.cafeRevenue)} café`} />
-            <StatTile label="Games played" value={o.games.toLocaleString('en-IN')} sub={`${o.cafeOrders} café orders`} />
+          <h2 className="mt-10 font-display text-lg font-bold">Players and games</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatTile label="Games played" value={o.games.toLocaleString('en-IN')} sub={`${money(o.courtRevenue)} in court fees`} />
+            <StatTile label="Café orders" value={o.cafeOrders.toLocaleString('en-IN')} sub={`${money(o.cafeRevenue)} in café sales`} />
             <StatTile label="Active players" value={String(o.players.active)} sub={`${o.players.repeat} came back more than once`} />
             <StatTile label="New sign-ups" value={String(o.players.newInRange)} sub={`${o.players.total} members in all`} />
           </div>
@@ -99,7 +103,7 @@ export function AdminOverview() {
             >
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={b.rows} margin={{ left: -24, right: 4 }}>
+                  <BarChart data={b.rows} margin={{ left: -8, right: 4 }}>
                     <CartesianGrid {...grid} />
                     <XAxis dataKey="label" {...axis} interval="preserveStartEnd" minTickGap={16} />
                     <YAxis {...axis} allowDecimals={false} width={40} />

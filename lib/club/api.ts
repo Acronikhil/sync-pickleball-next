@@ -90,6 +90,48 @@ export interface Me {
   profileComplete: boolean
 }
 
+// ---- Money: expenses and the business view ---------------------------------------
+
+export type ExpenseCategory =
+  | 'RENT' | 'STAFF' | 'UTILITIES' | 'CAFE_SUPPLIES' | 'EQUIPMENT' | 'MAINTENANCE' | 'MARKETING' | 'PLATFORM_FEES' | 'OTHER'
+
+export const EXPENSE_NAMES: Record<ExpenseCategory, string> = {
+  RENT: 'Rent',
+  STAFF: 'Staff and salaries',
+  UTILITIES: 'Electricity, water, internet',
+  CAFE_SUPPLIES: 'Café supplies',
+  EQUIPMENT: 'Equipment',
+  MAINTENANCE: 'Maintenance and cleaning',
+  MARKETING: 'Marketing',
+  PLATFORM_FEES: 'District, Hudle and payment fees',
+  OTHER: 'Other',
+}
+
+export interface Expense {
+  id: string
+  spentOn: string
+  category: ExpenseCategory
+  amount: number
+  note: string | null
+  createdAt: string
+}
+
+export interface Business {
+  from: string
+  to: string
+  courtRevenue: number
+  cafeRevenue: number
+  expenses: number
+  profit: number
+  cafeSupplies: number
+  days: { day: string; courtRevenue: number; cafeRevenue: number; expenses: number }[]
+  byCategory: { category: ExpenseCategory; amount: number }[]
+  /** Court-hours booked out of court-hours open, by weekday (1 Monday) and hour. */
+  occupancy: { bookedHours: number; openHours: number; slots: { weekday: number; hour: number; booked: number; open: number }[] }
+  averageGamePrice: number
+  averageCafeOrder: number
+}
+
 // ---- Website traffic ----------------------------------------------------------
 
 export interface TrafficReport {
