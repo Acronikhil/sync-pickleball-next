@@ -782,3 +782,51 @@ body {
 @keyframes rally-shadow { 0% { transform: translateX(0) scale(0.6); } 50% { transform: translateX(var(--rally-reach)) scale(0.9); } 100% { transform: translateX(0) scale(0.6); } }
 @media (prefers-reduced-motion: reduce) {
   }
+
+/* ===================================================================
+ * Club form fields (sign-up, your details, bookings). One look for text
+ * boxes and dropdowns: light text on the dark panel, a lime edge when in use.
+ * =================================================================== */
+@layer components {
+  .club-field {
+    border-radius: 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.15);
+    background-color: rgb(255 255 255 / 0.05);
+    padding: 0.875rem 1rem;
+    font-size: 1rem; /* 16px, so phones don't zoom in on focus */
+    color: var(--color-cream);
+    caret-color: var(--color-lime);
+    outline: none;
+    color-scheme: dark;
+    transition: border-color 150ms ease;
+  }
+  .club-field::placeholder { color: rgb(233 227 255 / 0.35); }
+  .club-field:focus { border-color: var(--color-lime); }
+  .club-field:disabled { opacity: 0.6; }
+  /* Dropdowns: our own arrow, and the "Day / Month / Year" prompt in a quieter colour. */
+  .club-select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23e9e3ff' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 0.7rem;
+  }
+  .club-select:has(option[value=""]:checked) { color: rgb(233 227 255 / 0.45); }
+  .club-select option { background-color: var(--color-ink); color: var(--color-cream); }
+}
+
+/* Phones and browsers paint autofilled fields in their own colours (pale
+   with dark text). Keep our dark field and light text instead. */
+.site-root input:-webkit-autofill,
+.site-root input:-webkit-autofill:hover,
+.site-root input:-webkit-autofill:focus,
+.site-root textarea:-webkit-autofill,
+.site-root select:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-cream);
+  caret-color: var(--color-lime);
+  -webkit-box-shadow: 0 0 0 1000px #19142b inset;
+  box-shadow: 0 0 0 1000px #19142b inset;
+  transition: background-color 100000s ease-out 0s;
+}
+.site-root input, .site-root select, .site-root textarea { color-scheme: dark; }

@@ -5,6 +5,8 @@ import { ApiError, patch, post, type Me } from '@/lib/club/api'
 import { forgetInviteCode, savedInviteCode } from '@/lib/club/referral'
 import { useAuth } from '@/lib/club/auth'
 import { AuthLayout } from '@/components/club/ui'
+import { BirthdayFields } from '@/components/club/BirthdayFields'
+import { formatPhone, phoneDigits, phoneProblem } from '@/lib/club/phone'
 
 /**
  * Name, mobile number and birthday: needed before booking or ordering.
@@ -15,7 +17,12 @@ export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; o
   const { setMe, signOut } = useAuth()
   const editing = onDone !== undefined
   const [name, setName] = useState(me.name ?? '')
-  const [phone, setPhone] = useState(me.phone?.replace(/^\+91/, '') ?? '')
+  const [phone, setPhone] = useState(phoneDigits(me.phone ?? ''))
+  // Phone and birthday mistakes show once the player has finished typing (or tries to save).
+  const [checkPhone, setCheckPhone] = useState(false)
+  const [checkBirthday, setCheckBirthday] = useState(false)
+  const [checkName, setCheckName] = useState(false)
+  const nameProblem = name.trim().length < 2 ? 'Please enter your name.' : null
   const [birthday, setBirthday] = useState(me.birthday ?? '')
   const [news, setNews] = useState(onDone ? me.marketingConsent : true)
   const [onBoard, setOnBoard] = useState(!me.leaderboardOptOut)
@@ -25,6 +32,10 @@ export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; o
 
   async function save(event: FormEvent) {
     event.preventDefault()
+    setCheckName(true)
+    setCheckPhone(true)
+    setCheckBirthday(true)
+    if (nameProblem || phoneProblem(phone) || (!me.birthdayLocked && !birthday)) return
     setBusy(true)
     setError(null)
     try {
@@ -64,55 +75,73 @@ export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; o
           : 'Finish your profile, play your first game, and 100 welcome Dinks are yours.'}
       </p>
 
-      <form onSubmit={save} className="mt-10 space-y-5">
+      {/* Our own messages instead of the browser's popups, which don't match the page. */}
+      <form onSubmit={save} noValidate className="mt-10 space-y-5">
         <label className="block">
           <span className="text-sm font-semibold text-mist/70">Your name</span>
           <input
-            className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 outline-none focus:border-lime"
+            className={`club-field mt-2 w-full ${checkName && nameProblem ? 'border-coral' : ''}`}
             autoComplete="name"
+            onBlur={() => setCheckName(true)}
+            aria-invalid={checkName && !!nameProblem}
             value={name}
             onChange={(e) => setName(e.target.value)}
             minLength={2}
             required
           />
+          {checkName && nameProblem && <span className="mt-1.5 block text-xs text-coral" role="alert">{nameProblem}</span>}
         </label>
         <label className="block">
           <span className="text-sm font-semibold text-mist/70">Mobile number</span>
-          <div className="mt-2 flex overflow-hidden rounded-xl border border-white/15 bg-white/5 focus-within:border-lime">
-            <span className="grid place-items-center px-4 text-mist/60">+91</span>
+          <div
+            className={`club-field mt-2 flex items-center gap-3 py-0 pl-4 focus-within:border-lime ${checkPhone && phoneProblem(phone) ? 'border-coral' : ''}`}
+          >
+            <span className="text-mist/60">+91</span>
             <input
-              className="w-full bg-transparent py-3.5 pr-4 tracking-wide outline-none"
+              className="w-full min-w-0 appearance-none border-0 bg-transparent p-0 py-3.5 tracking-wide text-cream caret-lime shadow-none outline-none placeholder:text-mist/35"
+              type="tel"
               inputMode="numeric"
               autoComplete="tel-national"
               placeholder="98765 43210"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              value={formatPhone(phone)}
+              onChange={(e) => setPhone(phoneDigits(e.target.value))}
+              onBlur={() => setCheckPhone(true)}
+              aria-invalid={checkPhone && !!phoneProblem(phone)}
+              aria-describedby="phone-help"
               required
             />
           </div>
-          <span className="mt-1.5 block text-xs text-mist/50">
-            So the front desk can find your bookings and reach you about your games.
-          </span>
+          {checkPhone && phoneProblem(phone) ? (
+            <span id="phone-help" className="mt-1.5 block text-xs text-coral" role="alert">{phoneProblem(phone)}</span>
+          ) : (
+            <span id="phone-help" className="mt-1.5 block text-xs text-mist/50">
+              So the front desk can find your bookings and reach you about your games.
+            </span>
+          )}
         </label>
-        <label className="block">
-          <span className="text-sm font-semibold text-mist/70">Birthday</span>
-          <input
-            type="date"
-            className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 outline-none [color-scheme:dark] focus:border-lime disabled:opacity-60"
+        <fieldset className="mx-0 min-w-0 border-0 p-0">
+          <legend className="p-0 text-sm font-semibold text-mist/70">Birthday</legend>
+          <BirthdayFields
             value={birthday}
-            onChange={(e) => setBirthday(e.target.value)}
+            onChange={setBirthday}
             disabled={me.birthdayLocked}
-            required
+            invalid={checkBirthday && !me.birthdayLocked && !birthday}
           />
-          <span className="mt-1.5 block text-xs text-mist/50">
-            You get a birthday treat every year. It can only be set once, so please check it.
-          </span>
-        </label>
+          {checkBirthday && !me.birthdayLocked && !birthday ? (
+            <span className="mt-1.5 block text-xs text-coral" role="alert">Please pick the day, month and year.</span>
+          ) : (
+            <span className="mt-1.5 block text-xs text-mist/50">
+              {me.birthdayLocked
+                ? 'Set once and locked. Ask the club if it needs changing.'
+                : 'You get a birthday treat every year. It can only be set once, so please check it.'}
+            </span>
+          )}
+        </fieldset>
         {!editing && (
         <label className="block">
           <span className="text-sm font-semibold text-mist/70">Friend's code <span className="font-normal text-mist/45">(if someone invited you)</span></span>
           <input
-            className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 font-display uppercase tracking-[0.2em] outline-none focus:border-lime"
+            className="club-field mt-2 w-full font-display uppercase tracking-[0.2em]"
             value={friendCode}
             onChange={(e) => setFriendCode(e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase())}
             maxLength={12}
