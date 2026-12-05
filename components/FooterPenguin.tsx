@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import type { ThemeSpec } from "@/lib/themes";
@@ -86,7 +86,7 @@ export function FooterPenguin({
     "Fancy a game?",
     "See you on court!",
     "Nice dink!",
-    "Coffee after? 🧋",
+    "Coffee after? ðŸ§‹",
     "Serve's yours!",
   ];
 

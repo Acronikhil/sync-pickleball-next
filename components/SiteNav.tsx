@@ -106,13 +106,6 @@ export function SiteNav({
         </ul>
 
         <div className="flex items-center gap-2">
-          {/* Members area: chips, bookings, café orders */}
-          <a
-            href="/club/"
-            className="hidden min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-sm font-semibold text-cream transition-colors hover:border-lime hover:text-lime sm:flex"
-          >
-            <span aria-hidden="true">🪙</span> Sync Club
-          </a>
           {book && (
             <a
               {...bookProps}
@@ -137,7 +130,7 @@ export function SiteNav({
       <div
         id="mobile-menu"
         className={`pointer-events-auto mx-auto mt-2 max-w-6xl overflow-hidden rounded-4xl border border-white/10 bg-ink/90 backdrop-blur-xl transition-all duration-500 md:hidden ${
-          open ? "max-h-[32rem] opacity-100" : "pointer-events-none max-h-0 opacity-0"
+          open ? "max-h-96 opacity-100" : "pointer-events-none max-h-0 opacity-0"
         }`}
       >
         <ul className="flex flex-col p-3">
@@ -154,17 +147,6 @@ export function SiteNav({
               </a>
             </li>
           ))}
-          <li>
-            <a
-              href="/club/"
-              onClick={() => setOpen(false)}
-              tabIndex={open ? 0 : -1}
-              className="flex items-center justify-between rounded-2xl px-5 py-4 font-display text-2xl font-semibold tracking-tight text-lime hover:bg-white/5"
-            >
-              Sync Club
-              <Icon name="arrow-right" className="size-5" />
-            </a>
-          </li>
         </ul>
       </div>
       </div>

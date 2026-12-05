@@ -7,7 +7,6 @@ import { Gallery } from "./sections/Gallery";
 import { ClubInfo, hasClubInfo } from "./sections/ClubInfo";
 import { ShotPicker, type Shot } from "./sections/ShotPicker";
 import { Cta } from "./sections/Cta";
-import { ClubJoin } from "./sections/ClubJoin";
 import { SiteNav, type NavLink } from "./SiteNav";
 import { SiteFooter } from "./SiteFooter";
 import { FestivalBanner } from "./FestivalBanner";
@@ -80,8 +79,6 @@ export function SiteRenderer({ content }: { content: SiteContent }) {
         return <Gallery key={section.id} data={section} />;
       case "cta":
         return <Cta key={section.id} data={section} photos={ctaPhotos} theme={theme} />;
-      case "club":
-        return <ClubJoin key={section.id} data={section} outfit={theme.outfit} />;
       default:
         return null;
     }

@@ -23,7 +23,6 @@ const SECTION_LABELS: Record<AnySection["type"], string> = {
   trio: "Three cards",
   gallery: "Photo gallery",
   cta: "Call to action",
-  club: "Sync Club",
 };
 
 /** A short human label so collapsed sections are recognisable at a glance. */
@@ -36,7 +35,6 @@ function summarise(section: AnySection): string {
     case "cta":
       return section.heading.replace(/\n/g, " ").replace(/_/g, "");
     case "gallery":
-    case "club":
       return section.heading.replace(/\n/g, " ").replace(/_/g, "");
     case "trio":
       return section.cards
@@ -167,9 +165,6 @@ export function SectionEditor({
           )}
           {section.type === "cta" && (
             <CtaFields section={section} onChange={onChange} />
-          )}
-          {section.type === "club" && (
-            <ClubFields section={section} onChange={onChange} />
           )}
         </div>
       )}
@@ -557,111 +552,6 @@ function CtaFields({
         buttons={section.buttons}
         onChange={(buttons) => onChange({ ...section, buttons })}
       />
-    </>
-  );
-}
-
-function ClubFields({
-  section,
-  onChange,
-}: {
-  section: Extract<BodySection, { type: "club" }>;
-  onChange: (section: AnySection) => void;
-}) {
-  function updatePerk(id: string, patch: Partial<(typeof section.perks)[number]>) {
-    onChange({
-      ...section,
-      perks: section.perks.map((perk) => (perk.id === id ? { ...perk, ...patch } : perk)),
-    });
-  }
-
-  function movePerk(index: number, delta: number) {
-    const target = index + delta;
-    if (target < 0 || target >= section.perks.length) return;
-    const perks = [...section.perks];
-    [perks[index], perks[target]] = [perks[target], perks[index]];
-    onChange({ ...section, perks });
-  }
-
-  return (
-    <>
-      <p className="a-hint">
-        The button takes visitors to Sync Club, where they sign in with Google.
-        Delete this section to take it off the site.
-      </p>
-      <TextField
-        label="Section id"
-        value={section.id}
-        hint="Used for #anchor links from buttons."
-        onChange={(id) => onChange({ ...section, id })}
-      />
-      <RichTextField
-        label="Heading"
-        value={section.heading}
-        onChange={(heading) => onChange({ ...section, heading })}
-      />
-      <TextAreaField
-        label="Intro text"
-        value={section.body}
-        rows={3}
-        onChange={(body) => onChange({ ...section, body })}
-      />
-      <TextField
-        label="Button text"
-        value={section.buttonLabel}
-        placeholder="Join Sync Club"
-        onChange={(buttonLabel) => onChange({ ...section, buttonLabel })}
-      />
-
-      <div className="a-subsection">
-        <div className="a-subsection-head">
-          <span className="a-label">Reasons to join</span>
-          <button
-            type="button"
-            className="a-btn a-btn-quiet a-btn-sm"
-            onClick={() =>
-              onChange({
-                ...section,
-                perks: [...section.perks, { id: createId("perk"), title: "", body: "" }],
-              })
-            }
-          >
-            + Add reason
-          </button>
-        </div>
-
-        {section.perks.map((perk, index) => (
-          <div key={perk.id} className="a-nested">
-            <div className="a-nested-head">
-              <strong>{perk.title || `Reason ${index + 1}`}</strong>
-              <div className="a-row-actions">
-                <button type="button" className="a-icon-btn" title="Move up" disabled={index === 0} onClick={() => movePerk(index, -1)}>
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  className="a-icon-btn"
-                  title="Move down"
-                  disabled={index === section.perks.length - 1}
-                  onClick={() => movePerk(index, 1)}
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  className="a-icon-btn a-danger"
-                  title="Delete reason"
-                  onClick={() => onChange({ ...section, perks: section.perks.filter((p) => p.id !== perk.id) })}
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-            <TextField label="Title" value={perk.title} onChange={(title) => updatePerk(perk.id, { title })} />
-            <TextAreaField label="Text" value={perk.body} rows={2} onChange={(body) => updatePerk(perk.id, { body })} />
-          </div>
-        ))}
-      </div>
     </>
   );
 }

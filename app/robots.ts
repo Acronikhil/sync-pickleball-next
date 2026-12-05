@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin/", "/club/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: "/admin/" }],
     sitemap: `${siteConfig.site.url}/sitemap.xml`,
   };
 }
