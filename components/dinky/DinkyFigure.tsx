@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useId, useRef } from "react";
 import type { ThemeSpec } from "@/lib/themes";

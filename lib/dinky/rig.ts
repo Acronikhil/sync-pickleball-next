@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Dinky's moving parts. He's one drawing (components/dinky/DinkyFigure) and
  * every pose is just a set of targets for his parts: head tilt, flippers,
  * eyelids, where he's looking, beak, brows, blush, tears, props in his
