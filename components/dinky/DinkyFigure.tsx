@@ -141,18 +141,18 @@ export function DinkyFigure({
           <path d="M200 236 C240 236 264 288 264 334 C264 380 236 399 200 399 C164 399 136 380 136 334 C136 288 160 236 200 236 Z" fill={url("bellyEdge")} />
 
           {outfit === "holi" && (
-            <g opacity="0.8" filter={url("blush")}>
-              <circle cx="172" cy="318" r="20" fill="#ff5fa2" />
-              <circle cx="228" cy="352" r="18" fill="#5fd38a" />
-              <circle cx="214" cy="296" r="14" fill="#ffd23f" />
-              <circle cx="168" cy="368" r="12" fill="#6fa8ff" />
+            <g opacity="0.85">
+              <Splash x={170} y={318} size={1.15} color="#ff5fa2" turn={0} />
+              <Splash x={230} y={352} size={1} color="#3fc47a" turn={70} />
+              <Splash x={218} y={292} size={0.75} color="#ffc928" turn={160} />
+              <Splash x={166} y={370} size={0.65} color="#5a9bff" turn={230} />
             </g>
           )}
           {outfit === "garland" && (
-            <g stroke="#a8622a" strokeWidth="2">
-              {Array.from({ length: 11 }, (_, i) => {
-                const a = Math.PI * (0.1 + (i / 10) * 0.8);
-                return <circle key={i} cx={200 - Math.cos(a) * 64} cy={238 + Math.sin(a) * 52} r="11" fill={i % 2 ? "#ffc53d" : "#ff8a1f"} />;
+            <g>
+              {Array.from({ length: 9 }, (_, i) => {
+                const a = Math.PI * (0.1 + (i / 8) * 0.8);
+                return <Marigold key={i} x={200 - Math.cos(a) * 64} y={240 + Math.sin(a) * 50} r={12} yellow={i % 2 === 1} />;
               })}
             </g>
           )}
@@ -203,9 +203,9 @@ export function DinkyFigure({
             <path d="M200 198 C195 160 186 126 158 122 C126 118 110 150 112 190 C114 228 150 254 200 256 C250 254 286 228 288 190 C290 150 274 118 242 122 C214 126 205 160 200 198 Z" fill={FACE} />
             <path d="M118 222 C140 248 170 256 200 256 C230 256 260 248 282 222" fill="none" stroke="#dcdcf0" strokeWidth="7" strokeLinecap="round" />
             {outfit === "holi" && (
-              <g opacity="0.75" filter={url("blush")}>
-                <circle cx="252" cy="124" r="16" fill="#b45cff" />
-                <circle cx="132" cy="150" r="10" fill="#5fd38a" />
+              <g opacity="0.8">
+                <Splash x={256} y={130} size={0.7} color="#b45cff" turn={40} />
+                <Splash x={130} y={150} size={0.45} color="#3fc47a" turn={200} />
               </g>
             )}
             <g data-part="cheeks" fill="#f4a0b0" filter={url("blush")}>
@@ -295,13 +295,42 @@ function Headwear({ outfit }: { outfit: Outfit }) {
   }
   if (outfit === "garland") {
     return (
-      <g stroke="#a8622a" strokeWidth="2">
-        {Array.from({ length: 9 }, (_, i) => {
-          const a = Math.PI * (1.15 + (i / 8) * 0.7);
-          return <circle key={i} cx={200 + Math.cos(a) * 92} cy={150 + Math.sin(a) * 66} r="10" fill={i % 2 ? "#ffc53d" : "#ff8a1f"} />;
+      <g>
+        {Array.from({ length: 7 }, (_, i) => {
+          const a = Math.PI * (1.18 + (i / 6) * 0.64);
+          return <Marigold key={i} x={200 + Math.cos(a) * 90} y={156 + Math.sin(a) * 70} r={i === 3 ? 14 : 11} yellow={i % 2 === 1} />;
         })}
+        <path d="M188 70 q12 -10 24 0" fill="none" stroke="#4f9a4a" strokeWidth="5" strokeLinecap="round" />
       </g>
     );
   }
   return null;
+}
+
+/** A marigold: a ring of round petals around a deeper centre. */
+function Marigold({ x, y, r, yellow }: { x: number; y: number; r: number; yellow: boolean }) {
+  const petal = yellow ? "#ffc53d" : "#ff8a1f";
+  const deep = yellow ? "#f29a12" : "#d9600b";
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return <circle key={i} cx={Math.cos(a) * r * 0.55} cy={Math.sin(a) * r * 0.55} r={r * 0.5} fill={petal} stroke={deep} strokeWidth="1.5" />;
+      })}
+      <circle r={r * 0.45} fill={petal} />
+      <circle r={r * 0.28} fill={deep} />
+    </g>
+  );
+}
+
+/** A splash of Holi colour: an uneven blob with a couple of drops flicked off it. */
+function Splash({ x, y, size, color, turn }: { x: number; y: number; size: number; color: string; turn: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`} fill={color}>
+      <path d="M0 -17 C9 -20 14 -10 19 -8 C27 -5 24 6 17 9 C14 16 6 21 -2 17 C-10 22 -20 15 -17 6 C-25 0 -19 -10 -11 -11 C-8 -17 -4 -17 0 -17 Z" />
+      <circle cx="25" cy="-14" r="3.5" />
+      <circle cx="-22" cy="17" r="2.6" />
+      <circle cx="10" cy="26" r="2" />
+    </g>
+  );
 }
