@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useMutation } from '@tanstack/react-query'
 import { patch, type Me } from '@/lib/club/api'
@@ -7,10 +7,10 @@ import { DinkyFigure } from '@/components/dinky/DinkyFigure'
 import { Ball } from '@/components/club/motion'
 
 const COMING = [
-  ['ðŸ“', 'Sync paddles', 'Our own, in court purple'],
-  ['ðŸŸ¢', 'Pickleballs', 'Indoor and outdoor'],
-  ['ðŸ‘•', 'Club tees', 'Wear the sparkle'],
-  ['ðŸ§¢', 'Caps and bands', 'Like Dinkyâ€™s headband'],
+  ['🏓', 'Sync paddles', 'Our own, in court purple'],
+  ['🟢', 'Pickleballs', 'Indoor and outdoor'],
+  ['👕', 'Club tees', 'Wear the sparkle'],
+  ['🧢', 'Caps and bands', 'Like Dinky’s headband'],
 ] as const
 
 /** Dinky practising against the wall while the store gets ready. */
@@ -73,14 +73,14 @@ export function Store() {
       </p>
       <div className="mt-3 text-center">
         {onList ? (
-          <p className="text-sm text-lime">You&apos;re on the list. We&apos;ll tell you the moment it opens. ðŸ§</p>
+          <p className="text-sm text-lime">You&apos;re on the list. We&apos;ll tell you the moment it opens. 🐧</p>
         ) : (
           <button
             onClick={() => notify.mutate()}
             disabled={notify.isPending}
             className="club-press rounded-xl bg-lime px-6 py-3 font-semibold text-night transition hover:-translate-y-0.5 disabled:opacity-50"
           >
-            {notify.isPending ? 'Adding youâ€¦' : 'Tell me when it opens'}
+            {notify.isPending ? 'Adding you…' : 'Tell me when it opens'}
           </button>
         )}
         {notify.error && <p role="alert" className="mt-2 text-sm text-coral">Could not add you. Please try again.</p>}

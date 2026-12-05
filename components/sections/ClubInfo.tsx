@@ -1,4 +1,5 @@
 import type { ClubInfo as ClubInfoData, InfoRow } from "@/lib/content";
+import { LiveMenuCard } from "./LiveMenuCard";
 
 /** True when at least one block is switched on and has something in it. */
 export function hasClubInfo(info?: ClubInfoData): boolean {
@@ -6,7 +7,7 @@ export function hasClubInfo(info?: ClubInfoData): boolean {
   return (
     (info.hours.enabled && info.hours.rows.length > 0) ||
     (info.prices.enabled && info.prices.rows.length > 0) ||
-    (info.menu.enabled && info.menu.rows.length > 0) ||
+    (info.menu.enabled && (!!info.menu.live || info.menu.rows.length > 0)) ||
     (info.reviews.enabled && info.reviews.items.length > 0)
   );
 }
@@ -22,8 +23,11 @@ export function ClubInfo({ info }: { info?: ClubInfoData }) {
   const cards = [
     info.hours.enabled && info.hours.rows.length > 0 && { title: "Opening hours", rows: info.hours.rows },
     info.prices.enabled && info.prices.rows.length > 0 && { title: "Prices", rows: info.prices.rows, note: info.prices.note },
-    info.menu.enabled && info.menu.rows.length > 0 && { title: "Café menu", rows: info.menu.rows },
+    info.menu.enabled && !info.menu.live && info.menu.rows.length > 0 && { title: "Café menu", rows: info.menu.rows },
   ].filter(Boolean) as { title: string; rows: InfoRow[]; note?: string }[];
+  // The live café menu (from Sync Club) is its own card, loaded in the browser.
+  const liveMenu = info.menu.enabled && !!info.menu.live;
+  const count = cards.length + (liveMenu ? 1 : 0);
 
   const reviews = info.reviews.enabled ? info.reviews.items.filter((r) => r.quote.trim()) : [];
 
@@ -34,8 +38,8 @@ export function ClubInfo({ info }: { info?: ClubInfoData }) {
           Plan your <span className="font-serif font-normal italic tracking-normal text-lime">visit</span>
         </h2>
 
-        {cards.length > 0 && (
-          <div className={`mt-12 grid gap-4 ${cards.length > 1 ? "md:grid-cols-2" : ""} ${cards.length > 2 ? "lg:grid-cols-3" : ""}`}>
+        {count > 0 && (
+          <div className={`mt-12 grid items-start gap-4 ${count > 1 ? "md:grid-cols-2" : ""} ${count > 2 ? "lg:grid-cols-3" : ""}`}>
             {cards.map((card, index) => (
               <div
                 key={card.title}
@@ -54,6 +58,11 @@ export function ClubInfo({ info }: { info?: ClubInfoData }) {
                 {card.note && <p className="mt-4 text-sm text-mist/55">{card.note}</p>}
               </div>
             ))}
+            {liveMenu && (
+              <div data-reveal={cards.length * 0.08}>
+                <LiveMenuCard fallback={info.menu.rows} />
+              </div>
+            )}
           </div>
         )}
 

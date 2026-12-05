@@ -64,6 +64,16 @@ export function InfoEditor({
           checked={info.menu.enabled}
           onChange={(enabled) => onChange({ ...info, menu: { ...info.menu, enabled } })}
         />
+        <CheckboxField
+          label="Use the live menu from Sync Club"
+          checked={!!info.menu.live}
+          onChange={(live) => onChange({ ...info, menu: { ...info.menu, live } })}
+        />
+        <p className="a-hint">
+          {info.menu.live
+            ? "The site shows the menu from Club admin, Café menu. New items, prices and sold-out marks update on their own. The lines below only show if the live menu can't load."
+            : "Tick this to show the menu from Club admin instead of typing it here."}
+        </p>
         <RowsEditor
           rows={info.menu.rows}
           labelName="Item"

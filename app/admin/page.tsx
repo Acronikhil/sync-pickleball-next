@@ -128,6 +128,7 @@ const NEW_SECTIONS: { type: SectionType; label: string; hint: string }[] = [
   { type: "trio", label: "Three cards", hint: "Three photos, each with a short title and text." },
   { type: "gallery", label: "Gallery", hint: "A strip of photos visitors scroll sideways." },
   { type: "cta", label: "Call to action", hint: "A bold panel with a heading and a booking button." },
+  { type: "club", label: "Sync Club", hint: "Invites visitors to join: Dinks, inviting friends and café orders." },
 ];
 
 type Phase = "loading" | "anon" | "denied" | "ready";
@@ -377,6 +378,8 @@ export default function AdminPage() {
         for (const card of copy.cards) card.id = createId("card");
       } else if (copy.type === "gallery") {
         for (const photo of copy.images) photo.id = createId("photo");
+      } else if (copy.type === "club") {
+        for (const perk of copy.perks) perk.id = createId("perk");
       } else {
         for (const button of copy.buttons) button.id = createId("btn");
       }
