@@ -6,6 +6,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 import { api, type Booking, type ChipRow, type Chips, type Me } from '@/lib/club/api'
 import { useAuth } from '@/lib/club/auth'
 import { ReferralCard } from '@/components/club/ReferralCard'
+import { BirthdayCard } from '@/components/club/BirthdayCard'
 import { PageHeader } from '@/components/club/ui'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { CountUp } from '@/components/club/motion'
@@ -69,6 +70,8 @@ export function Home({ me }: { me: Me }) {
         </PageHeader>
       </div>
 
+      <BirthdayCard me={me} chips={chips.data} played={played} />
+
       {!me.profileComplete && (
         <Link href="/club/profile" className="mt-6 block rounded-2xl border border-lime/30 bg-lime/10 px-4 py-3 text-sm text-lime">
           Add your mobile number and birthday to book courts and order from the café. <span className="font-semibold">Finish now →</span>
@@ -83,7 +86,7 @@ export function Home({ me }: { me: Me }) {
           <p className="mt-2 font-display text-6xl font-extrabold tracking-tight text-lime lg:text-7xl" aria-live="polite">
             {chips.data ? <CountUp value={chips.data.balance} duration={900} /> : '…'}
           </p>
-          <p className="mt-1 text-sm text-mist/80">1 chip = ₹1 on your next game or at the café</p>
+          <p className="mt-1 text-sm text-mist/80">1 Dink = ₹1 on your next game or at the café</p>
           {chips.data && chips.data.expiringIn30Days > 0 && (
             <p className="mt-4 inline-block rounded-lg bg-night/40 px-3 py-1.5 text-xs text-coral">
               {chips.data.expiringIn30Days} Dinks expire in the next 30 days. Use them soon!
@@ -122,7 +125,7 @@ export function Home({ me }: { me: Me }) {
           <Link href="/club/book" className="group flex flex-col justify-between rounded-3xl bg-lime p-6 text-night transition hover:-translate-y-0.5">
             <p className="font-display text-2xl font-extrabold">Book a court</p>
             <p className="mt-8 flex items-center justify-between text-sm font-semibold">
-              Every game earns chips
+              Every game earns Dinks
               <span className="text-2xl transition group-hover:translate-x-1" aria-hidden>→</span>
             </p>
           </Link>

@@ -152,8 +152,11 @@ export function AdminOverview() {
                       <span className="font-semibold">{p.name ?? 'No name yet'}</span>
                       <span className="block text-xs text-mist/50">{p.phone}</span>
                     </span>
-                    <span className={`text-xs font-semibold ${p.inDays === 0 ? 'text-lime' : 'text-mist/60'}`}>
-                      {p.inDays === 0 ? 'Today 🎂' : p.inDays === 1 ? 'Tomorrow' : `In ${p.inDays} days`}
+                    <span className="text-right">
+                      <span className={`block text-xs font-semibold ${p.inDays === 0 ? 'text-lime' : 'text-mist/60'}`}>
+                        {p.inDays === 0 ? 'Today 🎂' : p.inDays === 1 ? 'Tomorrow' : `In ${p.inDays} days`}
+                      </span>
+                      {p.treatGiven && <span className="block text-[11px] text-mist/50">Birthday Dinks sent</span>}
                     </span>
                   </li>
                 ))}

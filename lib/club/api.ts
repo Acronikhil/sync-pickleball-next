@@ -369,7 +369,8 @@ export interface Overview {
   channels: { source: string; played: number; upcoming: number; noShows: number; cancelled: number; revenue: number }[]
   chips: { issued: number; redeemed: number; expired: number; outstanding: number; issuedBy: Record<string, number> }
   days: InsightDay[]
-  birthdays: { id: string; name: string | null; phone: string | null; date: string; inDays: number }[]
+  /** treatGiven: this year's birthday Dinks are already in their account. */
+  birthdays: { id: string; name: string | null; phone: string | null; date: string; inDays: number; treatGiven: boolean }[]
 }
 
 export interface CafeInsights {
