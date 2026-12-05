@@ -7,6 +7,7 @@ import { ApiError, api, post, type Booking } from '@/lib/club/api'
 import { PageHeader } from '@/components/club/ui'
 import { Select } from '@/components/club/Select'
 import { StatusBadge } from '@/components/club/StatusBadge'
+import { PayOnline } from '@/components/club/PayOnline'
 import { addDays, dayOf, rupees, timeOf, todayIso } from '@/lib/club/time'
 
 const SOURCE: Record<Booking['source'], string> = {
@@ -95,11 +96,19 @@ export function MyBookings() {
             </div>
             <div className="mt-3 flex items-center justify-between text-sm">
               <span className="text-mist/70">
-                {b.payMode === 'AT_CLUB' ? `Pay ${rupees(b.toPay)} at the club` : `Paid on ${SOURCE[b.source]}`}
+                {b.payMode === 'AT_CLUB'
+                  ? `Pay ${rupees(b.toPay)} at the club`
+                  : b.payMode === 'ONLINE'
+                    ? 'Paid online'
+                    : `Paid on ${SOURCE[b.source]}`}
                 {b.chipsUsed > 0 && ` (${b.chipsUsed} Dinks used)`}
               </span>
               <span className="text-lime">+{b.chipsToEarn} Dinks</span>
             </div>
+            <PayOnline booking={b} />
+            {b.payMode === 'ONLINE' && b.status === 'CONFIRMED' && (
+              <p className="mt-3 text-xs text-mist/50">Need to cancel? Ask the desk, they'll refund you.</p>
+            )}
             {b.canCancel && (
               <button
                 onClick={() => {
