@@ -3,6 +3,7 @@ import { Instrument_Serif, Plus_Jakarta_Sans, Unbounded } from "next/font/google
 import "./globals.css";
 import { siteConfig } from "@/site.config";
 import { siteContent } from "@/lib/site-content";
+import { TrafficBeacon } from "@/components/TrafficBeacon";
 
 // Headings: Unbounded — round, geometric and sporty, in step with the
 // rounded letters of the Sync logo.
@@ -150,7 +151,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <TrafficBeacon />
+      </body>
     </html>
   );
 }

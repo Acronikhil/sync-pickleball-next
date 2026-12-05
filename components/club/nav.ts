@@ -69,6 +69,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/club/admin', label: 'Overview', icon: 'chart' },
       { href: '/club/admin/players', label: 'Players', icon: 'people' },
+      { href: '/club/admin/traffic', label: 'Website traffic', icon: 'globe' },
       { href: '/club/admin/cafe-insights', label: 'Café insights', icon: 'cup' },
       { href: '/club/admin/courts', label: 'Courts and prices', icon: 'court' },
       { href: '/club/admin/menu', label: 'Café menu', icon: 'menu' },

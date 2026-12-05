@@ -90,6 +90,25 @@ export interface Me {
   profileComplete: boolean
 }
 
+// ---- Website traffic ----------------------------------------------------------
+
+export interface TrafficReport {
+  from: string
+  to: string
+  /** The site this report is for (the busiest one unless asked), null when nothing was counted. */
+  site: string | null
+  sites: { site: string; views: number }[]
+  visits: number
+  views: number
+  days: { day: string; visits: number; views: number }[]
+  pages: { path: string; views: number; visits: number }[]
+  /** Campaign source, the other site, or "Direct". */
+  sources: { name: string; visits: number }[]
+  campaigns: { source: string | null; medium: string | null; campaign: string | null; visits: number }[]
+  devices: { name: 'PHONE' | 'TABLET' | 'COMPUTER'; visits: number }[]
+  funnel: { visits: number; signups: number; firstGames: number; cameBack: number }
+}
+
 // ---- Leaderboard --------------------------------------------------------------
 
 export type LeaderboardBoard = 'DINKS' | 'GAMES'
