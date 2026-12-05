@@ -90,6 +90,30 @@ export interface Me {
   profileComplete: boolean
 }
 
+// ---- Leaderboard --------------------------------------------------------------
+
+export type LeaderboardBoard = 'DINKS' | 'GAMES'
+export type LeaderboardPeriod = 'MONTH' | 'ALL'
+
+export interface LeaderboardEntry {
+  rank: number
+  name: string
+  value: number
+  me: boolean
+}
+
+export interface LeaderboardView {
+  board: LeaderboardBoard
+  period: LeaderboardPeriod
+  /** "December 2026" or "All time". */
+  periodLabel: string
+  /** Everyone on this board (the list shows the top 20). */
+  players: number
+  entries: LeaderboardEntry[]
+  /** You: your place (null if you're not on it or chose to stay off), your total, and whether you're hidden. */
+  me: { rank: number | null; value: number; hidden: boolean }
+}
+
 export interface SignedIn {
   accessToken: string
   expiresIn: number

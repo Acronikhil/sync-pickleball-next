@@ -18,6 +18,7 @@ export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; o
   const [phone, setPhone] = useState(me.phone?.replace(/^\+91/, '') ?? '')
   const [birthday, setBirthday] = useState(me.birthday ?? '')
   const [news, setNews] = useState(onDone ? me.marketingConsent : true)
+  const [onBoard, setOnBoard] = useState(!me.leaderboardOptOut)
   const [friendCode, setFriendCode] = useState(savedInviteCode)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -35,7 +36,13 @@ export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; o
         })
         forgetInviteCode()
       }
-      setMe(await patch<Me>('/me', { name, phone, birthday: me.birthdayLocked ? undefined : birthday, marketingConsent: news }))
+      setMe(await patch<Me>('/me', {
+        name,
+        phone,
+        birthday: me.birthdayLocked ? undefined : birthday,
+        marketingConsent: news,
+        leaderboardOptOut: !onBoard,
+      }))
       onDone?.()
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not save. Please try again.')
@@ -122,6 +129,10 @@ export function Welcome({ me, onSkip, onDone }: { me: Me; onSkip?: () => void; o
         <label className="flex items-start gap-3 text-sm text-mist/80">
           <input type="checkbox" className="mt-0.5 size-4 accent-[#d8f65a]" checked={news} onChange={(e) => setNews(e.target.checked)} />
           Send me news about events, offers and my birthday treat.
+        </label>
+        <label className="flex items-start gap-3 text-sm text-mist/80">
+          <input type="checkbox" className="mt-0.5 size-4 accent-[#d8f65a]" checked={onBoard} onChange={(e) => setOnBoard(e.target.checked)} />
+          Show me on the leaderboard (other players see your first name and initial).
         </label>
         {error && <p className="text-sm text-coral" role="alert">{error}</p>}
         <button
