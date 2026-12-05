@@ -195,6 +195,10 @@ body {
 
   /* Penguin mascot (see Penguin.tsx): a still picture. Cheering, he hops. */
   .penguin {
+    /* Keep his shape: the width/height attributes would otherwise fix the
+       height at 420px whatever width he's given. */
+    height: auto;
+    object-fit: contain;
     transform-origin: 50% 100%;
   }
 
