@@ -31,6 +31,30 @@ function niceDate(iso: string): string {
   });
 }
 
+/** An ISO date moved by some days: addDays("2026-12-20", 6) is "2026-12-26". */
+function addDays(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** Days from one ISO date to another. */
+function daysBetween(from: string, to: string): number {
+  const ms = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
+  return Math.round((ms(to) - ms(from)) / 86_400_000);
+}
+
+/** New festivals run a week unless you change it. */
+const DEFAULT_DAYS = 7;
+
+/** What the dates mean, in plain words, so nobody books a one-day festival by mistake. */
+function whatHappens(entry: ScheduledTheme, status: ScheduleStatus): string {
+  if (status === "incomplete") return "";
+  const back = niceDate(addDays(entry.end, 1));
+  if (status === "ended") return `Finished on ${niceDate(entry.end)}.`;
+  if (status === "live") return `On the site now. Back to the everyday look on ${back}.`;
+  return `Switches on ${niceDate(entry.start)}, back to the everyday look on ${back}.`;
+}
+
 /**
  * The festival schedule: each entry turns a theme on for a date range.
  * Entries are listed soonest first, with a status tag so it's clear which
@@ -52,7 +76,7 @@ export function ThemeScheduleEditor({
   const add = () =>
     onChange([
       ...schedule,
-      { id: createId("schedule"), name: "christmas", message: "", start: today, end: today },
+      { id: createId("schedule"), name: "christmas", message: "", start: today, end: addDays(today, DEFAULT_DAYS - 1) },
     ]);
 
   const sorted = [...schedule].sort((a, b) => (a.start || "9").localeCompare(b.start || "9"));
@@ -106,7 +130,14 @@ export function ThemeScheduleEditor({
                   className="a-input"
                   type="date"
                   value={entry.start}
-                  onChange={(event) => update(entry.id, { start: event.target.value })}
+                  onChange={(event) => {
+                    // Moving the start keeps the festival the same length.
+                    const start = event.target.value;
+                    const valid = /^\d{4}-\d{2}-\d{2}$/;
+                    const length =
+                      valid.test(entry.start) && valid.test(entry.end) ? Math.max(daysBetween(entry.start, entry.end), 0) : DEFAULT_DAYS - 1;
+                    update(entry.id, valid.test(start) ? { start, end: addDays(start, length) } : { start });
+                  }}
                 />
               </label>
               <label className="a-field">
@@ -120,7 +151,16 @@ export function ThemeScheduleEditor({
                 />
               </label>
             </div>
-            {badDates && <p className="a-error">The end date is before the start date.</p>}
+            {badDates ? (
+              <p className="a-error">The end date is before the start date.</p>
+            ) : (
+              <p className="a-hint">
+                {whatHappens(entry, status)}
+                {entry.start && entry.start === entry.end && status !== "ended" && (
+                  <> Just this one day: pick a later end date to keep it on longer.</>
+                )}
+              </p>
+            )}
             <TextField
               label="Banner message (optional)"
               value={entry.message}
