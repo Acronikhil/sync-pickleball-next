@@ -69,8 +69,18 @@ export function ClubApp({ children }: { children: ReactNode }) {
 }
 
 /** Shows a page only to the roles allowed to use it. */
-export function RoleOnly({ roles, children }: { roles: Role[]; children: ReactNode }) {
+export function RoleOnly({ roles, area, children }: { roles: Role[]; area?: 'DESK' | 'KITCHEN'; children: ReactNode }) {
   const { me } = useAuth()
+  if (me && roles.includes(me.role) && area && me.role === 'STAFF' && !(me.areas ?? []).includes(area)) {
+    return (
+      <main className="mx-auto max-w-md px-5 pt-16 text-center">
+        <h1 className="font-display text-2xl font-extrabold">Not your area</h1>
+        <p className="mt-3 text-mist/65">
+          You&apos;re set up for {area === 'KITCHEN' ? 'the front desk' : 'the kitchen'}. If you need this too, ask the owner to add it in Team.
+        </p>
+      </main>
+    )
+  }
   if (!me || !roles.includes(me.role)) {
     return (
       <main className="mx-auto max-w-md px-5 pt-16 text-center">

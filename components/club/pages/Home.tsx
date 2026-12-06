@@ -52,12 +52,14 @@ function greeting() {
 export function HomePage() {
   const { me } = useAuth()
   const router = useRouter()
-  // Admins start on the dashboard when they open the club. The member home is
-  // still there for them (Member pages, Home) once they've arrived.
-  const toDashboard = me?.role === 'ADMIN' && typeof window !== 'undefined' && !sessionStorage.getItem('club-arrived')
+  // Admins start on the dashboard and staff on their own screen when they open
+  // the club. The member home is still there for them once they've arrived.
+  const start = me?.role === 'ADMIN' ? '/club/admin'
+    : me?.role === 'STAFF' ? ((me.areas ?? []).includes('DESK') ? '/club/desk' : '/club/desk/kitchen') : null
+  const toDashboard = start !== null && typeof window !== 'undefined' && !sessionStorage.getItem('club-arrived')
   useEffect(() => {
-    if (toDashboard) router.replace('/club/admin')
-  }, [toDashboard, router])
+    if (toDashboard && start) router.replace(start)
+  }, [toDashboard, start, router])
   if (!me || toDashboard) return null
   return <Home me={me} />
 }

@@ -135,7 +135,7 @@ function Ticket({ o, busy, act }: { o: CafeOrder; busy: boolean; act: (action: s
         <span className="text-right text-sm font-semibold text-lilac">{o.destination === 'PICKUP' ? 'Pickup' : o.spot}</span>
       </div>
       <p className="text-xs text-mist/55">
-        {o.playerName} · {age < 1 ? 'just now' : `${age} min ago`}
+        {o.playerName} · {age < 1 ? 'just now' : age < 90 ? `${age} min ago` : age < 36 * 60 ? `${Math.round(age / 60)} hr ago` : `${Math.round(age / 1440)} days ago`}
         {o.scheduledFor && <span className="text-amber-200"> · for {timeOf(o.scheduledFor)}</span>}
       </p>
       <ul className="mt-2 space-y-0.5">

@@ -163,7 +163,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   const [more, setMore] = useState(false)
   const [slim, toggleSlim] = useSlimSidebar()
   const admin = me.role === 'ADMIN'
-  const groups = groupsFor(me.role)
+  const groups = groupsFor(me.role, me.areas ?? [])
   const { mine, member } = adminGroups()
   const [memberOpen, toggleMember] = useMemberPages()
   const onMemberPage = member.some((g) => g.items.some((i) => isCurrent(pathname, i.href)))
@@ -172,7 +172,8 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   const home = homeFor(me.role)
   // A quick switcher on phones for the section you're in (players have Play in the bottom tabs).
   const section = groups.find((g) => (admin || g.title !== 'Play') && g.items.some((i) => isCurrent(pathname, i.href)))
-  const sheetGroups = admin ? [...mine, ...member] : groups.slice(1)
+  // Play is in the bottom tabs, so the sheet has everything else.
+  const sheetGroups = admin ? [...mine, ...member] : groups.filter((g) => g.title !== 'Play')
   // Home, the Store and the café (where he's the waiter) have their own Dinky,
   // so the shell's steps aside there.
   const dinkyInPage = ['/club', '/club/store', '/club/cafe'].some((p) => isCurrent(pathname, p))

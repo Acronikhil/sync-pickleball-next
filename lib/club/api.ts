@@ -88,6 +88,35 @@ export interface Me {
   marketingConsent: boolean
   leaderboardOptOut: boolean
   profileComplete: boolean
+  /** Where staff can work: DESK, KITCHEN. Admins have both, players none. */
+  areas: Area[]
+}
+
+export type Area = 'DESK' | 'KITCHEN'
+
+export interface TeamPerson {
+  id: string
+  name: string | null
+  email: string | null
+  phone: string | null
+  role: 'STAFF' | 'ADMIN'
+  areas: Area[]
+  owner: boolean
+  lastSeenAt: string | null
+}
+
+export interface TeamInvite {
+  id: string
+  email: string
+  role: 'STAFF' | 'ADMIN'
+  areas: Area[]
+  invitedBy: string | null
+  createdAt: string
+}
+
+export interface Team {
+  people: TeamPerson[]
+  invites: TeamInvite[]
 }
 
 // ---- Money: expenses and the business view ---------------------------------------

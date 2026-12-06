@@ -9,6 +9,8 @@ export interface NavItem {
   badge?: string
   /** A page outside the club app (the website editor): a plain link, not client-side navigation. */
   external?: boolean
+  /** For staff pages: the part of the club it belongs to. Staff only see their own. */
+  area?: 'DESK' | 'KITCHEN'
 }
 
 export interface NavGroup {
@@ -44,6 +46,7 @@ export const ICONS = {
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z',
   ticket: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM14 5v12',
   whistle: 'M3 12a5 5 0 0 0 9.6 2H21V9h-8.4A5 5 0 0 0 3 12zM14 9V6h3M8 12h.01',
+  badge: 'M8 4h8v3H8zM6 7h12a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 11.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8.5 18c.6-1.2 2-2 3.5-2s2.9.8 3.5 2',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
 } as const
 
@@ -80,10 +83,10 @@ export const NAV: NavGroup[] = [
     title: 'Front desk',
     roles: ['STAFF', 'ADMIN'],
     items: [
-      { href: '/club/desk', label: 'Courts today', icon: 'desk' },
-      { href: '/club/desk/kitchen', label: 'Kitchen', icon: 'kitchen' },
-      { href: '/club/desk/events', label: 'Event desk', icon: 'flag' },
-      { href: '/club/desk/packs', label: 'Packs', icon: 'ticket' },
+      { href: '/club/desk', label: 'Courts today', icon: 'desk', area: 'DESK' },
+      { href: '/club/desk/kitchen', label: 'Kitchen', icon: 'kitchen', area: 'KITCHEN' },
+      { href: '/club/desk/events', label: 'Event desk', icon: 'flag', area: 'DESK' },
+      { href: '/club/desk/packs', label: 'Packs', icon: 'ticket', area: 'DESK' },
     ],
   },
   {
@@ -96,6 +99,7 @@ export const NAV: NavGroup[] = [
       { href: '/club/admin/packs', label: 'Packs and coaching', icon: 'ticket' },
       { href: '/club/admin/campaigns', label: 'Email members', icon: 'mail' },
       { href: '/club/admin/players', label: 'Players', icon: 'people' },
+      { href: '/club/admin/team', label: 'Team', icon: 'badge' },
       { href: '/club/admin/traffic', label: 'Website traffic', icon: 'globe' },
       { href: '/club/admin/cafe-insights', label: 'Café insights', icon: 'cup' },
       { href: '/club/admin/courts', label: 'Courts and prices', icon: 'court' },
@@ -110,7 +114,14 @@ export const NAV: NavGroup[] = [
 /** Matches the page exactly, ignoring the trailing slash GitHub Pages adds. */
 export const isCurrent = (pathname: string, href: string) => pathname.replace(/\/$/, '') === href
 
-export const groupsFor = (role: Role) => NAV.filter((g) => g.roles.includes(role))
+/** The menu for this person: their role's groups, and for staff only the pages in their areas. */
+export const groupsFor = (role: Role, areas: string[] = []) => {
+  const groups = NAV.filter((g) => g.roles.includes(role))
+    .map((g) => (role === 'STAFF' ? { ...g, items: g.items.filter((i) => !i.area || areas.includes(i.area)) } : g))
+    .filter((g) => g.items.length > 0)
+  // Staff see their own screens first, then the member pages.
+  return role === 'STAFF' ? [...groups.filter((g) => !g.player), ...groups.filter((g) => g.player)] : groups
+}
 
 /** Where each role starts: admins on the dashboard, everyone else on the club home. */
 export const homeFor = (role: Role) => (role === 'ADMIN' ? '/club/admin' : '/club')
