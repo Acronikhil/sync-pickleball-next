@@ -151,6 +151,66 @@ export interface TrafficReport {
   funnel: { visits: number; signups: number; firstGames: number; cameBack: number }
 }
 
+// ---- Events -------------------------------------------------------------------
+
+export type EventKind = 'TOURNAMENT' | 'MIXER' | 'CLINIC' | 'SOCIAL'
+
+export const EVENT_KINDS: Record<EventKind, string> = {
+  TOURNAMENT: 'Tournament',
+  MIXER: 'Mixer',
+  CLINIC: 'Clinic',
+  SOCIAL: 'Social',
+}
+
+export interface ClubEvent {
+  id: string
+  title: string
+  kind: EventKind
+  description: string | null
+  startsAt: string
+  endsAt: string
+  capacity: number
+  taken: number
+  fee: number
+  playChips: number
+  firstChips: number
+  secondChips: number
+  thirdChips: number
+  status: 'OPEN' | 'CANCELLED' | 'DONE'
+  /** The player's own sign-up, if any. */
+  myStatus: 'REGISTERED' | 'CHECKED_IN' | 'CANCELLED' | null
+  myPlace: number | null
+  podium: { place: number; name: string }[]
+}
+
+export interface EventBoard {
+  upcoming: ClubEvent[]
+  past: ClubEvent[]
+}
+
+export interface DeskEvent {
+  id: string
+  title: string
+  kind: EventKind
+  startsAt: string
+  endsAt: string
+  capacity: number
+  taken: number
+  checkedIn: number
+  fee: number
+  status: 'OPEN' | 'CANCELLED' | 'DONE'
+}
+
+export interface EventEntry {
+  id: string
+  userId: string
+  name: string | null
+  phone: string | null
+  status: 'REGISTERED' | 'CHECKED_IN'
+  place: number | null
+  createdAt: string
+}
+
 // ---- Leaderboard --------------------------------------------------------------
 
 export type LeaderboardBoard = 'DINKS' | 'GAMES'

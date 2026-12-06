@@ -793,6 +793,7 @@ body {
     border: 1px solid rgb(255 255 255 / 0.15);
     background-color: rgb(255 255 255 / 0.05);
     padding: 0.875rem 1rem;
+    font-family: inherit; /* text boxes, dates and times otherwise fall back to the browser's own font */
     font-size: 1rem; /* 16px, so phones don't zoom in on focus */
     color: var(--color-cream);
     caret-color: var(--color-lime);
