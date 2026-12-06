@@ -1299,3 +1299,23 @@ select.a-input {
     bottom: 1.25rem;
   }
 }
+
+/* ---- Publishing progress and change history */
+.a-progress { margin: 12px 16px 0; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(216, 246, 90, 0.25); background: rgba(216, 246, 90, 0.06); }
+.a-progress.is-failed { border-color: rgba(255, 120, 100, 0.4); background: rgba(255, 120, 100, 0.08); }
+.a-progress-head { display: flex; align-items: center; gap: 10px; }
+.a-progress-head strong { flex: 1; }
+.a-progress-time { font-variant-numeric: tabular-nums; opacity: 0.6; font-size: 0.85rem; }
+.a-progress-track { margin-top: 10px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.a-progress-fill { height: 100%; border-radius: 999px; background: #d8f65a; transition: width 0.8s ease; }
+.a-progress.is-failed .a-progress-fill { background: #ff7864; }
+.a-progress-steps { display: flex; justify-content: space-between; list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.8rem; opacity: 0.55; }
+.a-progress-steps li.is-done { opacity: 1; color: #d8f65a; }
+.a-progress-steps li.is-now { opacity: 1; font-weight: 700; }
+.a-progress .a-hint { margin-top: 8px; }
+.a-history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.a-history-row { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); color: inherit; font: inherit; cursor: pointer; }
+.a-history-row:hover { border-color: rgba(255, 255, 255, 0.2); }
+.a-history-what { display: block; font-weight: 600; }
+.a-history-meta { display: block; font-size: 0.8rem; opacity: 0.6; margin-top: 2px; }
+.a-history-details { margin: 4px 0 4px 14px; font-size: 0.85rem; opacity: 0.8; }

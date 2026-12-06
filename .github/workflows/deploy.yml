@@ -59,6 +59,10 @@ jobs:
           NEXT_PUBLIC_ALLOW_INDEXING: ${{ vars.ALLOW_INDEXING }}
         run: npm run build
 
+      # Which commit this build is, so the editor can tell when a publish is live.
+      - name: Stamp the build
+        run: echo "{\"sha\":\"$GITHUB_SHA\",\"builtAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > out/version.json
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./out
