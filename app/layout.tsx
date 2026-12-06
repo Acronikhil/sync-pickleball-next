@@ -30,19 +30,22 @@ const instrument = Instrument_Serif({
 const SHARE_TITLE = "Sync Pickleball Club & Café, Indore";
 const SHARE_DESCRIPTION =
   "Indore's first premium pickleball club. Pro-grade courts, a cosy café and a friendly crowd. All levels welcome, book a court today!";
+// A new file name whenever the card changes, so WhatsApp and Facebook fetch it again instead of showing their saved copy.
 const SHARE_IMAGE = {
-  url: "/og/sync-share.jpg",
+  url: "/og/sync-share-2026.jpg",
   width: 1200,
   height: 630,
   type: "image/jpeg",
-  alt: "Sync Pickleball Club & Café in Indore: purple courts at night, with Dinky the penguin",
+  alt: "Sync Pickleball Club & Café in Indore: SERVE. RALLY. SYNC. over the purple courts at night, with Dinky the penguin waving",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.site.url),
-  title: "Sync Pickleball | Premium Pickleball Club & Café in Indore",
+  // What Google shows: a title under about 60 characters and a description
+  // under about 155, both leading with what people search for.
+  title: "Sync Pickleball | Pickleball Courts & Café in Indore",
   description:
-    "Join Sync Pickleball, Indore’s first premium pickleball club and café. Play on pro-grade courts, enjoy great food & drinks, and be part of our vibrant pickleball community. Book your slot today!",
+    "Indore's first premium pickleball club and café. Book pro-grade courts by the hour, meet a friendly crowd and refuel after your game. All levels welcome.",
   keywords: [
     "pickleball club Indore",
     "premium pickleball courts",
@@ -50,7 +53,8 @@ export const metadata: Metadata = {
     "indoor pickleball club",
     "pickleball community",
     "play pickleball",
-    "pickleball gear",
+    "pickleball court booking Indore",
+    "pickleball near me",
   ],
   // Off by default on this subdomain — see siteConfig.site.allowIndexing.
   robots: siteConfig.site.allowIndexing
@@ -106,6 +110,7 @@ function organizationSchema() {
   const instagram = href("instagram").split("?")[0];
   const map = href("location");
   const photo = siteContent.hero.background?.src;
+  const hours = hoursSchema();
 
   return {
     "@context": "https://schema.org",
@@ -126,7 +131,43 @@ function organizationSchema() {
       addressCountry: "IN",
     },
     sport: "Pickleball",
+    priceRange: "₹₹",
+    ...(hours.length ? { openingHoursSpecification: hours } : {}),
   };
+}
+
+/**
+ * Club info hours as schema.org rows, once they're turned on in the editor.
+ * A row reads like "Mon to Fri" / "6 am to 11 pm"; rows that can't be read are left out.
+ */
+function hoursSchema() {
+  const hours = siteContent.info?.hours;
+  if (!hours?.enabled) return [];
+  const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const short = DAYS.map((d) => d.slice(0, 3).toLowerCase());
+  const to24 = (h: string, min: string | undefined, ap: string | undefined) => {
+    let hh = Number(h);
+    if (ap) hh = (hh % 12) + (ap.toLowerCase() === "pm" ? 12 : 0);
+    return `${String(hh).padStart(2, "0")}:${min ?? "00"}`;
+  };
+  const out: { "@type": string; dayOfWeek: string[]; opens: string; closes: string }[] = [];
+  for (const row of hours.rows) {
+    const t = row.value.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\D+?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/i);
+    if (!t) continue;
+    const label = row.label.toLowerCase();
+    let days = DAYS;
+    const range = label.match(/(mon|tue|wed|thu|fri|sat|sun)[a-z]*\s*(?:to|-)\s*(mon|tue|wed|thu|fri|sat|sun)/);
+    if (range) {
+      const a = short.indexOf(range[1]);
+      const b = short.indexOf(range[2]);
+      days = a <= b ? DAYS.slice(a, b + 1) : [...DAYS.slice(a), ...DAYS.slice(0, b + 1)];
+    } else {
+      const one = short.findIndex((d) => label.startsWith(d));
+      if (one >= 0) days = [DAYS[one]];
+    }
+    out.push({ "@type": "OpeningHoursSpecification", dayOfWeek: days, opens: to24(t[1], t[2], t[3]), closes: to24(t[4], t[5], t[6]) });
+  }
+  return out;
 }
 
 /** Runs before paint so scroll-reveal elements never flash. See globals.css. */
