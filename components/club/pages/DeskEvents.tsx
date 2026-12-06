@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { ApiError, EVENT_KINDS, api, patch, post, type DeskEvent, type EventEntry, type EventKind } from '@/lib/club/api'
+import { ApiError, EVENT_KINDS, api, patch, post, type Coach, type DeskEvent, type EventEntry, type EventKind } from '@/lib/club/api'
 import { useAuth } from '@/lib/club/auth'
 import { addDays, dayOf, rupees, timeOf, todayIso } from '@/lib/club/time'
 
@@ -64,7 +64,7 @@ export function DeskEvents() {
               <span>
                 <span className="block font-display font-bold">{e.title}</span>
                 <span className="block text-sm text-mist/60">
-                  {EVENT_KINDS[e.kind]} · {dayOf(e.startsAt)} · {timeOf(e.startsAt)} to {timeOf(e.endsAt)} · {e.fee > 0 ? `${rupees(e.fee)} entry` : 'free'}
+                  {EVENT_KINDS[e.kind]}{e.coachName ? ` with ${e.coachName}` : ''} · {dayOf(e.startsAt)} · {timeOf(e.startsAt)} to {timeOf(e.endsAt)} · {e.fee > 0 ? `${rupees(e.fee)} entry` : 'free'}
                 </span>
               </span>
               <span className="text-sm text-mist/70">
@@ -193,11 +193,19 @@ function Manage({ event, admin }: { event: DeskEvent; admin: boolean }) {
   )
 }
 
+/** "18:00" to "19:00": a lesson's usual length. */
+function hourAfter(start: string) {
+  const [h, m] = start.split(':').map(Number)
+  return `${String(Math.min(h + 1, 23)).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
+
 function NewEvent({ onDone }: { onDone: (id?: string) => void }) {
   const [f, setF] = useState({
     title: '', kind: 'TOURNAMENT' as EventKind, description: '', day: addDays(todayIso(), 7), start: '18:00', end: '21:00',
-    capacity: '16', fee: '300', playChips: '50', firstChips: '300', secondChips: '200', thirdChips: '100',
+    capacity: '16', fee: '300', playChips: '50', firstChips: '300', secondChips: '200', thirdChips: '100', coachId: '',
   })
+  const coaches = useQuery({ queryKey: ['admin-coaches'], queryFn: () => api<Coach[]>('/admin/coaches') })
+  const coaching = f.kind === 'LESSON' || f.kind === 'CLINIC'
   const [error, setError] = useState<string | null>(null)
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }))
   const create = useMutation({
@@ -205,6 +213,7 @@ function NewEvent({ onDone }: { onDone: (id?: string) => void }) {
       title: f.title, kind: f.kind, description: f.description, startsAt: at(f.day, f.start), endsAt: at(f.day, f.end),
       capacity: Number(f.capacity), fee: Number(f.fee || 0), playChips: Number(f.playChips || 0),
       firstChips: Number(f.firstChips || 0), secondChips: Number(f.secondChips || 0), thirdChips: Number(f.thirdChips || 0),
+      coachId: coaching && f.coachId ? f.coachId : undefined,
     }),
     onSuccess: (r) => onDone(r.id),
     onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not create the event. Please try again.'),
@@ -213,6 +222,7 @@ function NewEvent({ onDone }: { onDone: (id?: string) => void }) {
     e.preventDefault()
     setError(null)
     if (f.title.trim().length < 3) return setError('Give the event a title.')
+    if (f.kind === 'LESSON' && !f.coachId) return setError('Pick the coach for this session.')
     create.mutate()
   }
   const num = (k: keyof typeof f, label: string, prefix?: string) => (
@@ -234,11 +244,26 @@ function NewEvent({ onDone }: { onDone: (id?: string) => void }) {
           <input className="club-field mt-1 w-full py-2.5 text-sm" maxLength={80} placeholder="Saturday Smash" value={f.title} onChange={set('title')} />
         </label>
         <label className="text-xs text-mist/60">Type
-          <select className="club-field club-select mt-1 w-full py-2.5 text-sm" value={f.kind} onChange={set('kind')}>
+          <select className="club-field club-select mt-1 w-full py-2.5 text-sm" value={f.kind}
+            onChange={(e) => {
+              const kind = e.target.value as EventKind
+              // A coaching session: one spot (a private lesson) and no podium, unless changed.
+              setF((s) => kind === 'LESSON'
+                ? { ...s, kind, capacity: '1', fee: '1000', end: hourAfter(s.start), playChips: '0', firstChips: '0', secondChips: '0', thirdChips: '0' }
+                : { ...s, kind })
+            }}>
             {(Object.keys(EVENT_KINDS) as EventKind[]).map((k) => <option key={k} value={k}>{EVENT_KINDS[k]}</option>)}
           </select>
         </label>
       </div>
+      {coaching && (
+        <label className="block text-xs text-mist/60">Coach {f.kind === 'CLINIC' && <span className="text-mist/40">(optional)</span>}
+          <select className="club-field club-select mt-1 w-full py-2.5 text-sm" value={f.coachId} onChange={set('coachId')}>
+            <option value="">{coaches.data?.length ? 'Pick a coach' : 'Add coaches in Admin, Packs and coaching'}</option>
+            {coaches.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+      )}
       <label className="block text-xs text-mist/60">What it is <span className="text-mist/40">(optional)</span>
         <textarea className="club-field mt-1 w-full py-2.5 text-sm" rows={2} maxLength={600} placeholder="Doubles, round robin then knockouts. All levels." value={f.description} onChange={set('description')} />
       </label>

@@ -100,7 +100,7 @@ export function Events() {
   )
 }
 
-function EventCard({ event: e, busy, error, onRegister, onCancel }: {
+export function EventCard({ event: e, busy, error, onRegister, onCancel }: {
   event: ClubEvent
   busy: boolean
   error: string | null
@@ -121,6 +121,7 @@ function EventCard({ event: e, busy, error, onRegister, onCancel }: {
           <p className="mt-0.5 text-sm text-mist/70">
             {dayOf(e.startsAt)} · {timeOf(e.startsAt)} to {timeOf(e.endsAt)}
           </p>
+          {e.coachName && <p className="mt-0.5 text-sm font-semibold text-lilac">With {e.coachName}</p>}
         </div>
         <span className="shrink-0 text-right text-sm font-semibold">{e.fee > 0 ? rupees(e.fee) : 'Free'}</span>
       </div>
@@ -132,7 +133,7 @@ function EventCard({ event: e, busy, error, onRegister, onCancel }: {
       </p>
       <div className="mt-4">
         <div className="flex justify-between text-xs text-mist/60">
-          <span>{left === 0 ? 'Full' : `${left} of ${e.capacity} spots left`}</span>
+          <span>{e.capacity === 1 ? (left === 0 ? 'Private lesson, booked' : 'Private lesson, available') : left === 0 ? 'Full' : `${left} of ${e.capacity} spots left`}</span>
           <span>{e.taken} signed up</span>
         </div>
         <div className="mt-1 h-1.5 rounded-full bg-white/5">

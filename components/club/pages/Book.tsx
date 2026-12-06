@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ApiError, api, post, type Availability, type Booking, type Chips, type Slot } from '@/lib/club/api'
+import { ApiError, api, post, type Availability, type Booking, type Chips, type Slot, type MyPacks } from '@/lib/club/api'
 import { BookingOptions } from '@/components/club/BookingOptions'
 import { BallLoader, Celebrate } from '@/components/club/motion'
 import { PageHeader } from '@/components/club/ui'
@@ -51,7 +51,14 @@ export function Book() {
   const paise = useDinkValue() ?? 100
   const capRupees = Math.floor((price * (day.data?.maxChipShare ?? 0)) / 100)
   const maxChips = Math.min(chips.data?.balance ?? 0, dinksFor(capRupees, paise))
-  const use = dinkUse(Math.min(chipsToUse, maxChips), capRupees, paise)
+  // A prepaid pack: one game per hour started, from one pack. No Dinks with it.
+  const myPacks = useQuery({ queryKey: ['packs'], queryFn: () => api<MyPacks>('/me/packs') })
+  const [usePack, setUsePack] = useState(false)
+  const gamesNeeded = Math.ceil(((day.data?.slotMinutes ?? 60) * length) / 60)
+  const packGames = Math.max(0, ...(myPacks.data?.packs.filter((p) => p.usable).map((p) => p.gamesLeft) ?? [0]))
+  const packCovers = startIndex !== null && packGames >= gamesNeeded
+  const payingWithPack = usePack && packCovers
+  const use = payingWithPack ? { dinks: 0, rupees: 0 } : dinkUse(Math.min(chipsToUse, maxChips), capRupees, paise)
   const usingChips = use.dinks
 
   // Tell Dinky about the booking: opening this screen gets him excited, and if a
@@ -69,6 +76,7 @@ export function Book() {
         start: slots[startIndex!].start,
         slots: length,
         chips: usingChips,
+        pack: payingWithPack,
       }),
     onSuccess: (b) => {
       // The API confirmed it: a real booking, so Dinky celebrates.
@@ -77,6 +85,7 @@ export function Book() {
       queries.invalidateQueries({ queryKey: ['chips'] })
       queries.invalidateQueries({ queryKey: ['bookings'] })
       queries.invalidateQueries({ queryKey: ['availability'] })
+      queries.invalidateQueries({ queryKey: ['packs'] })
     },
     onError: () => queries.invalidateQueries({ queryKey: ['availability', date] }),
   })
@@ -107,6 +116,7 @@ export function Book() {
         <div className="mx-auto mt-6 max-w-xs rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left text-sm">
           <Row label="Price" value={rupees(done.amount)} />
           {done.chipsUsed > 0 && <Row label={`${done.chipsUsed} Dinks`} value={`−${rupees(done.chipsValue)}`} />}
+          {done.payMode === 'PACK' && <Row label="From your pack" value={`−${rupees(done.amount)}`} />}
           <Row label="Pay at the club" value={rupees(done.toPay)} strong />
         </div>
         <p className="mt-5 text-sm text-lime">You'll earn {done.chipsToEarn} Dinks once you've played.</p>
@@ -225,7 +235,19 @@ export function Book() {
             </p>
           </div>
 
-          {maxChips > 0 && (
+          {packCovers && (
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-lime/30 bg-lime/[0.06] p-4">
+              <span>
+                <span className="block text-sm font-semibold text-cream">Use my pack</span>
+                <span className="block text-xs text-mist/60">
+                  Takes {gamesNeeded} {gamesNeeded === 1 ? 'game' : 'games'}, {packGames} left. Nothing to pay.
+                </span>
+              </span>
+              <input type="checkbox" checked={usePack} onChange={(e) => setUsePack(e.target.checked)} className="size-5 accent-[#d8f65a]" />
+            </label>
+          )}
+
+          {maxChips > 0 && !payingWithPack && (
             <div>
               <div className="flex items-baseline justify-between">
                 <h2 className="text-sm font-semibold text-mist/70">Use Dinks</h2>
@@ -250,7 +272,8 @@ export function Book() {
           <div className="border-t border-white/10 pt-4 text-sm">
             <Row label={`${dayOf(date)}, ${clock(slots[startIndex].start)} to ${clock(slots[startIndex + length - 1].end)}`} value={rupees(price)} />
             {usingChips > 0 && <Row label={`${usingChips} Dinks`} value={`−${rupees(use.rupees)}`} />}
-            <Row label="Pay at the club" value={rupees(price - use.rupees)} strong />
+            {payingWithPack && <Row label={`${gamesNeeded} ${gamesNeeded === 1 ? 'game' : 'games'} from your pack`} value={`−${rupees(price)}`} />}
+            <Row label="Pay at the club" value={rupees(payingWithPack ? 0 : price - use.rupees)} strong />
           </div>
 
           {book.error && (

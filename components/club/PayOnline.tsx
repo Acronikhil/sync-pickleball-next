@@ -2,12 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { ApiError, api, post, type Booking, type CafeOrder, type ClubEvent } from '@/lib/club/api'
+import { ApiError, api, post, type Booking, type CafeOrder, type ClubEvent, type PackType } from '@/lib/club/api'
 import { rupees } from '@/lib/club/time'
 
 interface Payment {
   id: string
-  kind: 'BOOKING' | 'CAFE_ORDER' | 'EVENT_ENTRY'
+  kind: 'BOOKING' | 'CAFE_ORDER' | 'EVENT_ENTRY' | 'PACK'
   refId: string
   amount: number
   gateway: 'fake' | 'cashfree' | 'razorpay' | string
@@ -156,5 +156,13 @@ export function PayEntryOnline({ event }: { event: ClubEvent }) {
   return (
     <PayButton path={`/me/events/${event.id}/pay`} amount={event.fee} what={event.title} refresh={[['events']]}
       label={`Pay the ${rupees(event.fee)} entry online`} />
+  )
+}
+
+/** A game pack, bought online. It turns on as soon as the payment is confirmed. */
+export function PayPackOnline({ type }: { type: PackType }) {
+  return (
+    <PayButton path={`/me/packs/buy/${type.id}`} amount={type.price} what={type.name} refresh={[['packs']]}
+      label={`Buy for ${rupees(type.price)}`} />
   )
 }

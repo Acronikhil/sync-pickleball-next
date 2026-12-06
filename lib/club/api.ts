@@ -153,13 +153,14 @@ export interface TrafficReport {
 
 // ---- Events -------------------------------------------------------------------
 
-export type EventKind = 'TOURNAMENT' | 'MIXER' | 'CLINIC' | 'SOCIAL'
+export type EventKind = 'TOURNAMENT' | 'MIXER' | 'CLINIC' | 'SOCIAL' | 'LESSON'
 
 export const EVENT_KINDS: Record<EventKind, string> = {
   TOURNAMENT: 'Tournament',
   MIXER: 'Mixer',
   CLINIC: 'Clinic',
   SOCIAL: 'Social',
+  LESSON: 'Coaching',
 }
 
 export interface ClubEvent {
@@ -182,6 +183,8 @@ export interface ClubEvent {
   myPlace: number | null
   myPaid: boolean
   podium: { place: number; name: string }[]
+  coachId: string | null
+  coachName: string | null
 }
 
 export interface EventBoard {
@@ -201,6 +204,7 @@ export interface DeskEvent {
   paidOnline: number
   fee: number
   status: 'OPEN' | 'CANCELLED' | 'DONE'
+  coachName: string | null
 }
 
 export interface EventEntry {
@@ -322,6 +326,57 @@ export interface AuditPage {
   people: { id: string; name: string | null; email: string | null; role: Role }[]
 }
 
+// ---- Coaching and packs ------------------------------------------------------------
+
+export interface Coach {
+  id: string
+  name: string
+  bio: string | null
+  specialty: string | null
+  active: boolean
+  sortOrder: number
+}
+
+export interface PackType {
+  id: string
+  name: string
+  games: number
+  price: number
+  validDays: number
+  active: boolean
+}
+
+export interface Pack {
+  id: string
+  userId: string
+  name: string
+  gamesTotal: number
+  gamesLeft: number
+  price: number
+  validDays: number
+  status: 'PENDING' | 'ACTIVE' | 'CANCELLED'
+  paidVia: string | null
+  paidAt: string | null
+  expiresAt: string | null
+  usable: boolean
+}
+
+export interface MyPacks {
+  packs: Pack[]
+  gamesLeft: number
+}
+
+export interface PackSale {
+  id: string
+  player: string | null
+  phone: string | null
+  name: string
+  price: number
+  paidVia: string
+  paidAt: string
+  soldBy: string | null
+}
+
 export interface Level {
   tier: Tier
   games: number
@@ -408,7 +463,7 @@ export interface Booking {
   /** Rupees the Dinks covered. */
   chipsValue: number
   toPay: number
-  payMode: 'AT_CLUB' | 'ONLINE' | 'PARTNER'
+  payMode: 'AT_CLUB' | 'ONLINE' | 'PARTNER' | 'PACK'
   chipsToEarn: number
   canCancel: boolean
   note: string | null

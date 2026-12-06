@@ -100,7 +100,9 @@ export function MyBookings() {
                   ? `Pay ${rupees(b.toPay)} at the club`
                   : b.payMode === 'ONLINE'
                     ? 'Paid online'
-                    : `Paid on ${SOURCE[b.source]}`}
+                    : b.payMode === 'PACK'
+                      ? 'Paid with your pack'
+                      : `Paid on ${SOURCE[b.source]}`}
                 {b.chipsUsed > 0 && ` (${b.chipsUsed} Dinks used)`}
               </span>
               <span className="text-lime">+{b.chipsToEarn} Dinks</span>

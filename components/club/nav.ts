@@ -42,6 +42,8 @@ export const ICONS = {
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z',
+  ticket: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM14 5v12',
+  whistle: 'M3 12a5 5 0 0 0 9.6 2H21V9h-8.4A5 5 0 0 0 3 12zM14 9V6h3M8 12h.01',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
 } as const
 
@@ -55,6 +57,7 @@ export const NAV: NavGroup[] = [
       { href: '/club/book', label: 'Book a court', icon: 'book' },
       { href: '/club/games', label: 'My games', icon: 'list' },
       { href: '/club/cafe', label: 'Café', icon: 'cafe' },
+      { href: '/club/packs', label: 'Game packs', icon: 'ticket' },
     ],
   },
   {
@@ -63,6 +66,7 @@ export const NAV: NavGroup[] = [
     player: true,
     items: [
       { href: '/club/events', label: 'Events', icon: 'flag' },
+      { href: '/club/coaching', label: 'Coaching', icon: 'whistle' },
       { href: '/club/leaderboard', label: 'Leaderboard', icon: 'trophy' },
     ],
   },
@@ -79,6 +83,7 @@ export const NAV: NavGroup[] = [
       { href: '/club/desk', label: 'Courts today', icon: 'desk' },
       { href: '/club/desk/kitchen', label: 'Kitchen', icon: 'kitchen' },
       { href: '/club/desk/events', label: 'Event desk', icon: 'flag' },
+      { href: '/club/desk/packs', label: 'Packs', icon: 'ticket' },
     ],
   },
   {
@@ -88,6 +93,7 @@ export const NAV: NavGroup[] = [
       { href: '/club/admin', label: 'Overview', icon: 'chart' },
       { href: '/club/admin/expenses', label: 'Expenses', icon: 'wallet' },
       { href: '/club/admin/challenges', label: 'Challenges', icon: 'target' },
+      { href: '/club/admin/packs', label: 'Packs and coaching', icon: 'ticket' },
       { href: '/club/admin/campaigns', label: 'Email members', icon: 'mail' },
       { href: '/club/admin/players', label: 'Players', icon: 'people' },
       { href: '/club/admin/traffic', label: 'Website traffic', icon: 'globe' },

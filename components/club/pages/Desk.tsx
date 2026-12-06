@@ -116,8 +116,11 @@ export function Desk() {
                       </>
                     )}
                   </p>
-                  {(b.payMode === 'AT_CLUB' && b.toPay > 0) || b.chipsUsed > 0 ? (
+                  {(b.payMode === 'AT_CLUB' && b.toPay > 0) || b.chipsUsed > 0 || b.payMode === 'PACK' ? (
                     <p className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                      {b.payMode === 'PACK' && (
+                        <span className="rounded-full bg-lilac/15 px-2 py-0.5 text-lilac">From a pack, nothing to collect</span>
+                      )}
                       {b.payMode === 'AT_CLUB' && b.toPay > 0 && (
                         <span className="rounded-full bg-amber-200/10 px-2 py-0.5 text-amber-200">Collect {rupees(b.toPay)}</span>
                       )}
