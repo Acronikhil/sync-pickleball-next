@@ -1,0 +1,22 @@
+{
+  "name": "Sync Club",
+  "short_name": "Sync Club",
+  "description": "Book courts, order from the café and keep track of your Dinks at Sync Pickleball.",
+  "id": "/club/",
+  "start_url": "/club/?source=app",
+  "scope": "/club/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0820",
+  "theme_color": "#0d0820",
+  "icons": [
+    { "src": "/club-icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/club-icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/club-icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Book a court", "url": "/club/book/", "icons": [{ "src": "/club-icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Order from the café", "url": "/club/cafe/", "icons": [{ "src": "/club-icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My games", "url": "/club/games/", "icons": [{ "src": "/club-icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

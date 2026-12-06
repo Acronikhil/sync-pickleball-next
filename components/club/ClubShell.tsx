@@ -11,6 +11,7 @@ import { CountUp } from '@/components/club/motion'
 import { DinkyDirector } from '@/components/dinky/DinkyDirector'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { DinksWatcher } from '@/components/dinky/DinksWatcher'
+import { refreshPush, registerServiceWorker } from '@/lib/club/app'
 
 function Glyph({ name, className = 'size-5' }: { name: keyof typeof ICONS; className?: string }) {
   return (
@@ -180,6 +181,8 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   // Arrived: from now on Home is Home, even for an admin (who first lands on the dashboard).
   useEffect(() => {
     sessionStorage.setItem('club-arrived', '1')
+    // The club as an app: installable, offline page, notifications.
+    void registerServiceWorker().then(() => refreshPush())
   }, [])
 
   return (
@@ -280,7 +283,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
       </aside>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/8 bg-night/85 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/8 bg-night/85 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl lg:hidden">
         <Link href={home} className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/logo.png" alt="" className="size-8 rounded-full" />

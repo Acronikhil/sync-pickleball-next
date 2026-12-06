@@ -57,6 +57,12 @@ jobs:
           # stay pointed at the subdomain until it replaces www — see README.
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://cms.syncpickleball.com' }}
           NEXT_PUBLIC_ALLOW_INDEXING: ${{ vars.ALLOW_INDEXING }}
+          # Push notifications for the club (Firebase's public web settings). Empty: no notifications offered.
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_VAPID_KEY: ${{ vars.FIREBASE_VAPID_KEY }}
         run: npm run build
 
       # Which commit this build is, so the editor can tell when a publish is live.

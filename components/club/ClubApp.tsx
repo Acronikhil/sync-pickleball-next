@@ -11,6 +11,8 @@ import { Login } from '@/components/club/pages/Login'
 import { Welcome } from '@/components/club/pages/Welcome'
 import type { Role } from '@/components/club/nav'
 import { ProfileNeeded } from '@/components/club/ProfileNeeded'
+import { AppCard } from '@/components/club/AppCard'
+import { registerServiceWorker } from '@/lib/club/app'
 
 const laterKey = (id: string) => `sync_profile_later:${id}`
 
@@ -52,7 +54,11 @@ function Gate({ children }: { children: ReactNode }) {
 /** Everything under /club: data cache, sign-in, and the shell. */
 export function ClubApp({ children }: { children: ReactNode }) {
   const [queries] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }))
-  useEffect(() => captureInviteLink(), [])
+  useEffect(() => {
+    captureInviteLink()
+    // The club as an app (installable, offline page), signed in or not.
+    void registerServiceWorker()
+  }, [])
   return (
     <QueryClientProvider client={queries}>
       <AuthProvider>
@@ -89,5 +95,12 @@ export function EditProfile() {
   const router = useRouter()
   if (!me) return null
   const back = () => (window.history.length > 1 ? router.back() : router.push('/club'))
-  return <Welcome me={me} onDone={back} />
+  return (
+    <>
+      <Welcome me={me} onDone={back} />
+      <div className="mx-auto max-w-md px-5 pb-16">
+        <AppCard always />
+      </div>
+    </>
+  )
 }

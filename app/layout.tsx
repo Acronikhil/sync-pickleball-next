@@ -41,6 +41,8 @@ const SHARE_IMAGE = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.site.url),
+  // A plain file (not app/manifest.ts), so the club's pages can name their own app instead.
+  manifest: "/manifest.webmanifest",
   title: "Sync Pickleball | Premium Pickleball Club & Café in Indore",
   description:
     "Join Sync Pickleball, Indore’s first premium pickleball club and café. Play on pro-grade courts, enjoy great food & drinks, and be part of our vibrant pickleball community. Book your slot today!",

@@ -11,6 +11,7 @@ import { ReferralCard } from '@/components/club/ReferralCard'
 import { BirthdayCard } from '@/components/club/BirthdayCard'
 import { LevelCard } from '@/components/club/LevelCard'
 import { ChallengesCard } from '@/components/club/ChallengesCard'
+import { AppCard } from '@/components/club/AppCard'
 import { PageHeader } from '@/components/club/ui'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { CountUp } from '@/components/club/motion'
@@ -147,6 +148,7 @@ export function Home({ me }: { me: Me }) {
       </div>
 
       <div className="club-stagger mt-5 grid gap-5 lg:grid-cols-2">
+        <AppCard />
         <ChallengesCard />
         <LevelCard />
         <ReferralCard />
