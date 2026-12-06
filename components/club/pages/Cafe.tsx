@@ -39,6 +39,8 @@ export function Cafe() {
   const queries = useQueryClient()
   const params = useSearchParams()
   const tableFromQr = Number(params.get('table')) || null
+  // A court's QR code: deliver to that court, for the player who has a game on it.
+  const courtFromQr = params.get('court')
   const menu = useQuery({ queryKey: ['menu'], queryFn: () => api<Menu>('/public/menu') })
   const orders = useQuery({ queryKey: ['cafe-orders'], queryFn: () => api<CafeOrder[]>('/me/cafe/orders') })
   const [cart, setCart] = useState<Cart>({})
@@ -116,6 +118,7 @@ export function Cafe() {
               <span className="block">
                 {m.openNow ? `Open till ${clock(m.closes)}` : `Opens ${clock(m.opens)} to ${clock(m.closes)}`}
                 {tableFromQr && ` · Table ${tableFromQr}`}
+                {!tableFromQr && courtFromQr && ' · Ordering from the court'}
               </span>
             )}
           </p>
@@ -292,6 +295,7 @@ export function Cafe() {
           total={total}
           menu={m}
           tableFromQr={tableFromQr}
+          courtFromQr={courtFromQr}
           onChange={change}
           onClose={() => setCheckout(false)}
           onPlaced={(order) => {
@@ -307,11 +311,12 @@ export function Cafe() {
   )
 }
 
-function Checkout({ lines, total, menu, tableFromQr, onChange, onClose, onPlaced }: {
+function Checkout({ lines, total, menu, tableFromQr, courtFromQr, onChange, onClose, onPlaced }: {
   lines: { item: MenuItem; qty: number }[]
   total: number
   menu: Menu
   tableFromQr: number | null
+  courtFromQr: string | null
   onChange: (id: string, by: number) => void
   onClose: () => void
   onPlaced: (order: CafeOrder) => void
@@ -330,6 +335,16 @@ function Checkout({ lines, total, menu, tableFromQr, onChange, onClose, onPlaced
   const [useChips, setUseChips] = useState(0)
   const [note, setNote] = useState('')
   const game = games.find((g) => g.id === gameId) ?? games[0]
+  // Scanned a court's code and has a game on that court: bring it there (once, until they pick otherwise).
+  const qrGame = courtFromQr ? games.find((g) => g.courtId === courtFromQr) : undefined
+  const [qrApplied, setQrApplied] = useState(false)
+  useEffect(() => {
+    if (qrGame && !qrApplied) {
+      setWhere('COURT')
+      setGameId(qrGame.id)
+      setQrApplied(true)
+    }
+  }, [qrGame, qrApplied])
   const paise = useDinkValue() ?? 100
   const maxChips = Math.min(chips.data?.balance ?? 0, dinksFor(total, paise))
   const use = dinkUse(Math.min(useChips, maxChips), total, paise)
@@ -415,7 +430,10 @@ function Checkout({ lines, total, menu, tableFromQr, onChange, onClose, onPlaced
         <button onClick={() => setWhere('TABLE')} className={option(where === 'TABLE')}>🪑 A table</button>
         <button onClick={() => setWhere('PICKUP')} className={option(where === 'PICKUP')}>🛍️ Pick up</button>
       </div>
-      {games.length === 0 && <p className="mt-1.5 text-xs text-mist/45">Court delivery is for games you&apos;ve booked today.</p>}
+      {courtFromQr && !qrGame && bookings.data && (
+        <p className="mt-1.5 text-xs text-amber-200">This court&apos;s code brings orders to whoever has a game on it right now. You can pick yours up at the counter.</p>
+      )}
+      {games.length === 0 && !courtFromQr && <p className="mt-1.5 text-xs text-mist/45">Court delivery is for games you&apos;ve booked today.</p>}
 
       {where === 'TABLE' && (
         <div className="club-rise mt-4">

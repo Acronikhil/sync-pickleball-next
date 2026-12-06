@@ -41,6 +41,7 @@ export const ICONS = {
   mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
 } as const
 
@@ -93,6 +94,7 @@ export const NAV: NavGroup[] = [
       { href: '/club/admin/cafe-insights', label: 'Café insights', icon: 'cup' },
       { href: '/club/admin/courts', label: 'Courts and prices', icon: 'court' },
       { href: '/club/admin/menu', label: 'Café menu', icon: 'menu' },
+      { href: '/club/admin/qr', label: 'Table QR codes', icon: 'qr' },
       { href: '/club/admin/activity', label: 'Activity', icon: 'clock' },
       { href: '/admin', label: 'Website editor', icon: 'edit', external: true },
     ],
