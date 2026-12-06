@@ -7,12 +7,16 @@ export interface NavItem {
   icon: keyof typeof ICONS
   /** A small tag next to the label, e.g. "Soon". */
   badge?: string
+  /** A page outside the club app (the website editor): a plain link, not client-side navigation. */
+  external?: boolean
 }
 
 export interface NavGroup {
   title: string
   roles: Role[]
   items: NavItem[]
+  /** What members use. Admins land on the dashboard and can open these when they want. */
+  player?: boolean
 }
 
 export const ICONS = {
@@ -35,6 +39,8 @@ export const ICONS = {
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
   mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
 } as const
 
@@ -42,6 +48,7 @@ export const NAV: NavGroup[] = [
   {
     title: 'Play',
     roles: ['PLAYER', 'STAFF', 'ADMIN'],
+    player: true,
     items: [
       { href: '/club', label: 'Home', icon: 'home' },
       { href: '/club/book', label: 'Book a court', icon: 'book' },
@@ -52,6 +59,7 @@ export const NAV: NavGroup[] = [
   {
     title: 'Compete',
     roles: ['PLAYER', 'STAFF', 'ADMIN'],
+    player: true,
     items: [
       { href: '/club/events', label: 'Events', icon: 'flag' },
       { href: '/club/leaderboard', label: 'Leaderboard', icon: 'trophy' },
@@ -60,6 +68,7 @@ export const NAV: NavGroup[] = [
   {
     title: 'Shop',
     roles: ['PLAYER', 'STAFF', 'ADMIN'],
+    player: true,
     items: [{ href: '/club/store', label: 'Store', icon: 'bag', badge: 'Soon' }],
   },
   {
@@ -84,6 +93,8 @@ export const NAV: NavGroup[] = [
       { href: '/club/admin/cafe-insights', label: 'Café insights', icon: 'cup' },
       { href: '/club/admin/courts', label: 'Courts and prices', icon: 'court' },
       { href: '/club/admin/menu', label: 'Café menu', icon: 'menu' },
+      { href: '/club/admin/activity', label: 'Activity', icon: 'clock' },
+      { href: '/admin', label: 'Website editor', icon: 'edit', external: true },
     ],
   },
 ]
@@ -92,3 +103,20 @@ export const NAV: NavGroup[] = [
 export const isCurrent = (pathname: string, href: string) => pathname.replace(/\/$/, '') === href
 
 export const groupsFor = (role: Role) => NAV.filter((g) => g.roles.includes(role))
+
+/** Where each role starts: admins on the dashboard, everyone else on the club home. */
+export const homeFor = (role: Role) => (role === 'ADMIN' ? '/club/admin' : '/club')
+
+/** The admin's own groups first (dashboard, then the desk); member pages after, folded away. */
+export function adminGroups() {
+  const mine = NAV.filter((g) => g.roles.includes('ADMIN') && !g.player).reverse()
+  return { mine, member: NAV.filter((g) => g.player) }
+}
+
+/** Phone tabs for an admin: the pages they use most. */
+export const ADMIN_TABS: NavItem[] = [
+  { href: '/club/admin', label: 'Overview', icon: 'chart' },
+  { href: '/club/desk', label: 'Today', icon: 'desk' },
+  { href: '/club/desk/kitchen', label: 'Kitchen', icon: 'kitchen' },
+  { href: '/club/admin/players', label: 'Players', icon: 'people' },
+]

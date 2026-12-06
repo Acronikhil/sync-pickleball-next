@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 import { api, type Booking, type ChipRow, type Chips, type Me } from '@/lib/club/api'
@@ -48,7 +50,15 @@ function greeting() {
 
 export function HomePage() {
   const { me } = useAuth()
-  return me ? <Home me={me} /> : null
+  const router = useRouter()
+  // Admins start on the dashboard when they open the club. The member home is
+  // still there for them (Member pages, Home) once they've arrived.
+  const toDashboard = me?.role === 'ADMIN' && typeof window !== 'undefined' && !sessionStorage.getItem('club-arrived')
+  useEffect(() => {
+    if (toDashboard) router.replace('/club/admin')
+  }, [toDashboard, router])
+  if (!me || toDashboard) return null
+  return <Home me={me} />
 }
 
 /** A player's home: Dinks, the next game, inviting friends and Dink history. */

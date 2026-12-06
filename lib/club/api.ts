@@ -301,6 +301,27 @@ export interface Audience {
   emailOn: boolean
 }
 
+// ---- Audit trail -------------------------------------------------------------------
+
+type Role = 'PLAYER' | 'STAFF' | 'ADMIN'
+
+export interface AuditEntry {
+  id: string
+  actorId: string | null
+  actorName: string | null
+  actorEmail: string | null
+  actorRole: Role | null
+  action: string
+  target: string | null
+  details: Record<string, unknown> | null
+  createdAt: string
+}
+
+export interface AuditPage {
+  entries: AuditEntry[]
+  people: { id: string; name: string | null; email: string | null; role: Role }[]
+}
+
 export interface Level {
   tier: Tier
   games: number

@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, type Chips, type Me } from '@/lib/club/api'
 import { useAuth } from '@/lib/club/auth'
-import { ICONS, NAV, groupsFor, isCurrent, type NavItem } from '@/components/club/nav'
+import { ADMIN_TABS, ICONS, NAV, adminGroups, groupsFor, homeFor, isCurrent, type NavGroup, type NavItem } from '@/components/club/nav'
 import { CountUp } from '@/components/club/motion'
 import { DinkyDirector } from '@/components/dinky/DinkyDirector'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
@@ -22,8 +22,10 @@ function Glyph({ name, className = 'size-5' }: { name: keyof typeof ICONS; class
 
 function SideLink({ item, pathname, slim }: { item: NavItem; pathname: string; slim: boolean }) {
   const on = isCurrent(pathname, item.href)
+  // The website editor lives outside the club app, so it's a plain link.
+  const Tag = item.external ? 'a' : Link
   return (
-    <Link
+    <Tag
       href={item.href}
       aria-current={on ? 'page' : undefined}
       title={slim ? item.label : undefined}
@@ -39,7 +41,36 @@ function SideLink({ item, pathname, slim }: { item: NavItem; pathname: string; s
         </span>
       )}
       {item.badge && slim && <span className="absolute right-2 top-2 size-1.5 rounded-full bg-lime" aria-hidden />}
-    </Link>
+    </Tag>
+  )
+}
+
+/** Remembers on this device whether an admin has the member pages open in the sidebar. */
+function useMemberPages() {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    setOpen(localStorage.getItem('club-member-pages') === 'open')
+  }, [])
+  const toggle = () =>
+    setOpen((was) => {
+      localStorage.setItem('club-member-pages', was ? 'closed' : 'open')
+      return !was
+    })
+  return [open, toggle] as const
+}
+
+function SideGroup({ g, pathname, slim }: { g: NavGroup; pathname: string; slim: boolean }) {
+  return (
+    <div>
+      {slim ? (
+        <div className="mx-2 border-t border-white/10" aria-hidden />
+      ) : (
+        <p className="px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>
+      )}
+      <div className="mt-2 space-y-1">
+        {g.items.map((item) => <SideLink key={item.href} item={item} pathname={pathname} slim={slim} />)}
+      </div>
+    </div>
   )
 }
 
@@ -78,14 +109,26 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   const { signOut } = useAuth()
   const [more, setMore] = useState(false)
   const [slim, toggleSlim] = useSlimSidebar()
+  const admin = me.role === 'ADMIN'
   const groups = groupsFor(me.role)
-  const play = NAV[0].items
-  const section = groups.slice(1).find((g) => g.items.some((i) => isCurrent(pathname, i.href)))
+  const { mine, member } = adminGroups()
+  const [memberOpen, toggleMember] = useMemberPages()
+  const onMemberPage = member.some((g) => g.items.some((i) => isCurrent(pathname, i.href)))
+  const showMember = memberOpen || onMemberPage
+  const tabs = admin ? ADMIN_TABS : NAV[0].items
+  const home = homeFor(me.role)
+  // A quick switcher on phones for the section you're in (players have Play in the bottom tabs).
+  const section = groups.find((g) => (admin || g.title !== 'Play') && g.items.some((i) => isCurrent(pathname, i.href)))
+  const sheetGroups = admin ? [...mine, ...member] : groups.slice(1)
   // Home, the Store and the café (where he's the waiter) have their own Dinky,
   // so the shell's steps aside there.
   const dinkyInPage = ['/club', '/club/store', '/club/cafe'].some((p) => isCurrent(pathname, p))
 
   useEffect(() => setMore(false), [pathname])
+  // Arrived: from now on Home is Home, even for an admin (who first lands on the dashboard).
+  useEffect(() => {
+    sessionStorage.setItem('club-arrived', '1')
+  }, [])
 
   return (
     <div className="site-root grain min-h-svh">
@@ -107,7 +150,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
             <path d="M15 6l-6 6 6 6" />
           </svg>
         </button>
-        <Link href="/club" className={`flex items-center gap-3 ${slim ? 'justify-center' : 'px-2'}`} title={slim ? 'Sync Club' : undefined}>
+        <Link href={home} className={`flex items-center gap-3 ${slim ? 'justify-center' : 'px-2'}`} title={slim ? 'Sync Club' : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/logo.png" alt="" className="size-10 shrink-0 rounded-full" />
           <span className={`font-display text-lg font-bold tracking-tight ${slim ? 'sr-only' : ''}`}>
@@ -115,18 +158,35 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
           </span>
         </Link>
         <nav aria-label="Club" className="club-scroll mt-8 flex-1 space-y-6 overflow-y-auto overflow-x-hidden">
-          {groups.map((g) => (
-            <div key={g.title}>
-              {slim ? (
-                <div className="mx-2 border-t border-white/10" aria-hidden />
-              ) : (
-                <p className="px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>
-              )}
-              <div className="mt-2 space-y-1">
-                {g.items.map((item) => <SideLink key={item.href} item={item} pathname={pathname} slim={slim} />)}
+          {admin ? (
+            <>
+              {mine.map((g) => <SideGroup key={g.title} g={g} pathname={pathname} slim={slim} />)}
+              <div>
+                <button
+                  type="button"
+                  onClick={toggleMember}
+                  aria-expanded={showMember}
+                  title={slim ? (showMember ? 'Hide member pages' : 'Member pages') : undefined}
+                  className={`flex w-full items-center gap-3 rounded-xl py-2.5 text-[0.93rem] font-semibold text-mist/60 hover:bg-white/[0.06] hover:text-cream ${slim ? 'justify-center px-0' : 'px-3'}`}
+                >
+                  <Glyph name="people" />
+                  <span className={slim ? 'sr-only' : ''}>Member pages</span>
+                  {!slim && (
+                    <svg viewBox="0 0 24 24" className={`ml-auto size-4 transition-transform ${showMember ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  )}
+                </button>
+                {showMember && (
+                  <div className="mt-3 space-y-6">
+                    {member.map((g) => <SideGroup key={g.title} g={g} pathname={pathname} slim={slim} />)}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            </>
+          ) : (
+            groups.map((g) => <SideGroup key={g.title} g={g} pathname={pathname} slim={slim} />)
+          )}
         </nav>
         {!dinkyInPage && !slim && (
           <div className="pointer-events-none mx-auto mt-2 w-20" aria-hidden="true">
@@ -169,7 +229,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
 
       {/* Phone top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/8 bg-night/85 px-4 py-3 backdrop-blur-xl lg:hidden">
-        <Link href="/club" className="flex items-center gap-2.5">
+        <Link href={home} className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/logo.png" alt="" className="size-8 rounded-full" />
           <span className="font-display font-bold">Sync <span className="text-lime">Club</span></span>
@@ -203,7 +263,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
       {/* Phone bottom tabs */}
       <nav aria-label="Club" className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden">
         <div className="mx-auto flex max-w-xl">
-          {play.map((item) => {
+          {tabs.map((item) => {
             const on = isCurrent(pathname, item.href)
             return (
               <Link key={item.href} href={item.href} aria-current={on ? 'page' : undefined}
@@ -229,16 +289,19 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
               <p className="font-display text-lg font-bold">{me.name ?? 'Player'}</p>
               <Link href="/club/profile" className="text-sm text-lilac">Your details</Link>
             </div>
-            {groups.slice(1).map((g) => (
+            {sheetGroups.map((g) => (
               <div key={g.title} className="mt-4">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  {g.items.map((i) => (
-                    <Link key={i.href} href={i.href} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-3 text-sm font-semibold">
-                      <Glyph name={i.icon} className="size-4 text-lilac" /> {i.label}
-                      {i.badge && <span className="ml-auto rounded-full bg-lime/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-lime">{i.badge}</span>}
-                    </Link>
-                  ))}
+                  {g.items.map((i) => {
+                    const Tag = i.external ? 'a' : Link
+                    return (
+                      <Tag key={i.href} href={i.href} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-3 text-sm font-semibold">
+                        <Glyph name={i.icon} className="size-4 text-lilac" /> {i.label}
+                        {i.badge && <span className="ml-auto rounded-full bg-lime/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-lime">{i.badge}</span>}
+                      </Tag>
+                    )
+                  })}
                 </div>
               </div>
             ))}
