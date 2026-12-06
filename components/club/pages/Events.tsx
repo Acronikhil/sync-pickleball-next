@@ -7,6 +7,7 @@ import { Page, PageHeader } from '@/components/club/ui'
 import { BallLoader } from '@/components/club/motion'
 import { DinkyFigure } from '@/components/dinky/DinkyFigure'
 import { dayOf, rupees, timeOf } from '@/lib/club/time'
+import { PayEntryOnline } from '@/components/club/PayOnline'
 
 const PLACE = ['1st', '2nd', '3rd']
 const MEDAL = ['🥇', '🥈', '🥉']
@@ -142,9 +143,14 @@ function EventCard({ event: e, busy, error, onRegister, onCancel }: {
         {mine ? (
           <>
             <span className="text-sm font-semibold text-lime">You&apos;re in ✓</span>
-            <button onClick={onCancel} disabled={busy} className="text-sm text-mist/55 underline underline-offset-4 disabled:opacity-50">
-              Drop out
-            </button>
+            {e.fee > 0 && (
+              <span className="text-sm text-mist/65">{e.myPaid ? 'Entry paid online' : 'Pay the entry at the desk'}</span>
+            )}
+            {!e.myPaid && (
+              <button onClick={onCancel} disabled={busy} className="text-sm text-mist/55 underline underline-offset-4 disabled:opacity-50">
+                Drop out
+              </button>
+            )}
           </>
         ) : (
           <button
@@ -156,6 +162,7 @@ function EventCard({ event: e, busy, error, onRegister, onCancel }: {
           </button>
         )}
       </div>
+      <PayEntryOnline event={e} />
       {error && <p className="mt-2 text-sm text-coral" role="alert">{error}</p>}
     </li>
   )

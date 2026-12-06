@@ -148,7 +148,7 @@ function Ticket({ o, busy, act }: { o: CafeOrder; busy: boolean; act: (action: s
       </ul>
       {o.note && <p className="mt-2 rounded-lg bg-amber-200/10 px-2 py-1 text-xs text-amber-200">{o.note}</p>}
       <p className="mt-2 text-xs text-mist/55">
-        {o.paid ? `Paid${o.paidMethod === 'CHIPS' ? ' with Dinks' : ''}` : `Collect ${rupees(o.toPay)}`}
+        {o.paid ? `Paid${o.paidMethod === 'CHIPS' ? ' with Dinks' : o.paidMethod === 'ONLINE' ? ' online' : ''}` : `Collect ${rupees(o.toPay)}`}
         {o.chipsUsed > 0 && !o.paid && ` (${o.chipsUsed} Dinks used)`}
       </p>
 
@@ -171,7 +171,10 @@ function Ticket({ o, busy, act }: { o: CafeOrder; busy: boolean; act: (action: s
           <button
             disabled={busy}
             onClick={() => {
-              const reason = prompt('Why is this order cancelled? The player will see this.', 'Sorry, we ran out of an item.')
+              const ask = o.paidMethod === 'ONLINE'
+                ? `This order was paid online, so give ${rupees(o.toPay)} back to the player. Why is it cancelled? They will see this.`
+                : 'Why is this order cancelled? The player will see this.'
+              const reason = prompt(ask, 'Sorry, we ran out of an item.')
               if (reason !== null) act('cancel', { reason })
             }}
             className="px-2 text-xs text-mist/45 underline"

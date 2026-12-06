@@ -180,6 +180,7 @@ export interface ClubEvent {
   /** The player's own sign-up, if any. */
   myStatus: 'REGISTERED' | 'CHECKED_IN' | 'CANCELLED' | null
   myPlace: number | null
+  myPaid: boolean
   podium: { place: number; name: string }[]
 }
 
@@ -197,6 +198,7 @@ export interface DeskEvent {
   capacity: number
   taken: number
   checkedIn: number
+  paidOnline: number
   fee: number
   status: 'OPEN' | 'CANCELLED' | 'DONE'
 }
@@ -208,6 +210,7 @@ export interface EventEntry {
   phone: string | null
   status: 'REGISTERED' | 'CHECKED_IN'
   place: number | null
+  paidOnline: boolean
   createdAt: string
 }
 

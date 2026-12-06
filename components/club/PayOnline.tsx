@@ -2,12 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { ApiError, api, post, type Booking } from '@/lib/club/api'
+import { ApiError, api, post, type Booking, type CafeOrder, type ClubEvent } from '@/lib/club/api'
 import { rupees } from '@/lib/club/time'
 
 interface Payment {
   id: string
-  bookingId: string
+  kind: 'BOOKING' | 'CAFE_ORDER' | 'EVENT_ENTRY'
+  refId: string
   amount: number
   gateway: 'fake' | 'cashfree' | 'razorpay' | string
   status: string
@@ -27,7 +28,7 @@ function loadScript(src: string) {
 }
 
 /** Opens Cashfree or Razorpay's own payment window. */
-async function openGateway(p: Payment, onDone: () => void) {
+async function openGateway(p: Payment, what: string, onDone: () => void) {
   if (p.gateway === 'cashfree') {
     await loadScript('https://sdk.cashfree.com/js/v3/cashfree.js')
     const sandbox = String(p.checkout.environment ?? '').toLowerCase() === 'sandbox'
@@ -44,7 +45,7 @@ async function openGateway(p: Payment, onDone: () => void) {
       amount: p.amount * 100,
       currency: 'INR',
       name: 'Sync Pickleball',
-      description: 'Court booking',
+      description: what,
       theme: { color: '#5537a8' },
       handler: onDone,
       modal: { ondismiss: onDone },
@@ -54,28 +55,35 @@ async function openGateway(p: Payment, onDone: () => void) {
 }
 
 /**
- * "Pay online" for a booking still to be paid at the club. On the demo (the
- * test gateway) it asks for a pretend payment; with a real gateway it opens
- * Cashfree's or Razorpay's own window. The booking turns "Paid online" when
- * the payment is confirmed on our side, never just because the window closed.
+ * "Pay online" for something still to be paid at the club: a booking, a café
+ * order or an event entry fee. On the demo (the test gateway) it asks for a
+ * pretend payment; with a real gateway it opens Cashfree's or Razorpay's own
+ * window. The thing turns "Paid online" when the payment is confirmed on our
+ * side, never just because the window closed.
  */
-export function PayOnline({ booking }: { booking: Booking }) {
+function PayButton({ path, amount, what, refresh, label }: {
+  path: string
+  amount: number
+  what: string
+  refresh: string[][]
+  label?: string
+}) {
   const queries = useQueryClient()
   const options = useQuery({ queryKey: ['payment-options'], queryFn: () => api<{ online: boolean }>('/me/payments/options'), staleTime: 300_000 })
   const [test, setTest] = useState<Payment | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const refresh = () => queries.invalidateQueries({ queryKey: ['bookings'] })
+  const refreshAll = () => refresh.forEach((queryKey) => queries.invalidateQueries({ queryKey }))
   const start = useMutation({
-    mutationFn: () => post<Payment>(`/me/bookings/${booking.id}/pay`),
+    mutationFn: () => post<Payment>(path),
     onSuccess: async (p) => {
-      if (p.status === 'PAID') return refresh()
+      if (p.status === 'PAID') return refreshAll()
       if (p.gateway === 'fake') return setTest(p)
       try {
-        await openGateway(p, async () => {
+        await openGateway(p, what, async () => {
           // Ask our side whether it went through (the gateway also tells us directly).
           await api<Payment>(`/me/payments/${p.id}`).catch(() => null)
-          refresh()
+          refreshAll()
         })
       } catch {
         setError("The payment window didn't open. Please try again, or pay at the club.")
@@ -87,14 +95,12 @@ export function PayOnline({ booking }: { booking: Booking }) {
     mutationFn: (id: string) => post<Payment>(`/me/payments/${id}/test-pay`),
     onSuccess: () => {
       setTest(null)
-      refresh()
+      refreshAll()
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : 'The test payment failed. Please try again.'),
   })
 
-  if (!options.data?.online || booking.source !== 'SITE' || booking.payMode !== 'AT_CLUB' || booking.toPay <= 0 || booking.status !== 'CONFIRMED') {
-    return null
-  }
+  if (!options.data?.online || amount <= 0) return null
 
   return (
     <div className="mt-3">
@@ -124,10 +130,31 @@ export function PayOnline({ booking }: { booking: Booking }) {
           disabled={start.isPending}
           className="club-press rounded-full border border-lime/50 px-4 py-2 text-sm font-semibold text-lime hover:bg-lime/10 disabled:opacity-50"
         >
-          {start.isPending ? 'Opening…' : `Pay ${rupees(booking.toPay)} online`}
+          {start.isPending ? 'Opening…' : label ?? `Pay ${rupees(amount)} online`}
         </button>
       )}
       {error && <p className="mt-2 text-sm text-coral" role="alert">{error}</p>}
     </div>
+  )
+}
+
+/** A court booking made on the site, still to be paid at the club. */
+export function PayOnline({ booking }: { booking: Booking }) {
+  if (booking.source !== 'SITE' || booking.payMode !== 'AT_CLUB' || booking.status !== 'CONFIRMED') return null
+  return <PayButton path={`/me/bookings/${booking.id}/pay`} amount={booking.toPay} what="Court booking" refresh={[['bookings']]} />
+}
+
+/** A café order not paid yet (and not cancelled). */
+export function PayOrderOnline({ order }: { order: CafeOrder }) {
+  if (order.paid || order.status === 'CANCELLED') return null
+  return <PayButton path={`/me/cafe/orders/${order.id}/pay`} amount={order.toPay} what="Café order" refresh={[['cafe-orders']]} />
+}
+
+/** The entry fee for an event the player has signed up for, before it starts. */
+export function PayEntryOnline({ event }: { event: ClubEvent }) {
+  if (event.myStatus !== 'REGISTERED' || event.myPaid || event.status !== 'OPEN' || new Date(event.startsAt) <= new Date()) return null
+  return (
+    <PayButton path={`/me/events/${event.id}/pay`} amount={event.fee} what={event.title} refresh={[['events']]}
+      label={`Pay the ${rupees(event.fee)} entry online`} />
   )
 }
