@@ -275,6 +275,32 @@ export interface AdminChallenge {
   dinksPaid: number
 }
 
+// ---- Email campaigns -------------------------------------------------------------
+
+export type Segment = 'ALL' | 'ACTIVE' | 'LAPSED' | 'NEVER_PLAYED' | 'TIER' | 'BIRTHDAY_MONTH'
+
+export interface Campaign {
+  id: string
+  subject: string
+  body: string
+  segment: Segment
+  days: number | null
+  tier: Tier | null
+  status: 'DRAFT' | 'SENT'
+  createdAt: string
+  updatedAt: string
+  sentAt: string | null
+  sentCount: number | null
+}
+
+/** Who a campaign would go to right now. withoutConsent: in the group, but said no to club news. */
+export interface Audience {
+  count: number
+  sample: string[]
+  withoutConsent: number
+  emailOn: boolean
+}
+
 export interface Level {
   tier: Tier
   games: number

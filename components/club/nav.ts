@@ -34,6 +34,7 @@ export const ICONS = {
   wallet: 'M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 7l11-3v3M16 13.5h.01',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
+  mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
 } as const
 
@@ -77,6 +78,7 @@ export const NAV: NavGroup[] = [
       { href: '/club/admin', label: 'Overview', icon: 'chart' },
       { href: '/club/admin/expenses', label: 'Expenses', icon: 'wallet' },
       { href: '/club/admin/challenges', label: 'Challenges', icon: 'target' },
+      { href: '/club/admin/campaigns', label: 'Email members', icon: 'mail' },
       { href: '/club/admin/players', label: 'Players', icon: 'people' },
       { href: '/club/admin/traffic', label: 'Website traffic', icon: 'globe' },
       { href: '/club/admin/cafe-insights', label: 'Café insights', icon: 'cup' },

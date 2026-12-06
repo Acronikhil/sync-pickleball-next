@@ -2,7 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { AuthProvider, useAuth } from '@/lib/club/auth'
 import { captureInviteLink } from '@/lib/club/referral'
 import { ClubShell } from '@/components/club/ClubShell'
@@ -22,6 +22,8 @@ const laterKey = (id: string) => `sync_profile_later:${id}`
 function Gate({ children }: { children: ReactNode }) {
   const { me } = useAuth()
   const [, setSkipped] = useState(0)
+  // Leaving club emails works from the link alone, signed in or not.
+  if (usePathname()?.startsWith('/club/unsubscribe')) return <div className="site-root grain min-h-svh">{children}</div>
   if (me === undefined) {
     return (
       <div className="site-root grid min-h-svh place-items-center">
