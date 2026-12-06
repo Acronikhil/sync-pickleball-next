@@ -38,7 +38,7 @@ export function AdminCafeInsights() {
       {c && b && (
         <>
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile label="Café revenue" value={money(c.revenue)} sub={`${money(c.paidInMoney)} paid · ${c.chipsUsed.toLocaleString('en-IN')} in Dinks`} />
+            <StatTile label="Café revenue" value={money(c.revenue)} sub={`${money(c.paidInMoney)} paid · ${money(c.chipsUsed)} covered by Dinks`} />
             <StatTile label="Orders served" value={String(c.orders)} sub={c.cancelled ? `${c.cancelled} cancelled` : 'None cancelled'} />
             <StatTile label="Average order" value={money(c.averageOrder)} />
             <StatTile label="Players who also ate or drank" value={crossSell === null ? 'None yet' : `${crossSell}%`}

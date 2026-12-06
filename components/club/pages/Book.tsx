@@ -9,6 +9,7 @@ import { BallLoader, Celebrate } from '@/components/club/motion'
 import { PageHeader } from '@/components/club/ui'
 import { booking } from '@/lib/dinky/booking'
 import { addDays, clock, dayOf, rupees, timeOf, todayIso } from '@/lib/club/time'
+import { dinkUse, dinkWorth, dinksFor, useDinkValue } from '@/lib/club/dinks'
 
 const DAYS_AHEAD = 14
 
@@ -46,8 +47,12 @@ export function Book() {
   }, [startIndex, slots, day.data])
   const courtsFree = startIndex === null ? [] : freeFor(slots, startIndex, length)
   const price = startIndex === null ? 0 : slots.slice(startIndex, startIndex + length).reduce((sum, s) => sum + s.price, 0)
-  const maxChips = Math.min(chips.data?.balance ?? 0, Math.floor((price * (day.data?.maxChipShare ?? 0)) / 100))
-  const usingChips = Math.min(chipsToUse, maxChips)
+  // Dinks can cover up to maxChipShare of the price, at what a Dink is worth today.
+  const paise = useDinkValue() ?? 100
+  const capRupees = Math.floor((price * (day.data?.maxChipShare ?? 0)) / 100)
+  const maxChips = Math.min(chips.data?.balance ?? 0, dinksFor(capRupees, paise))
+  const use = dinkUse(Math.min(chipsToUse, maxChips), capRupees, paise)
+  const usingChips = use.dinks
 
   // Tell Dinky about the booking: opening this screen gets him excited, and if a
   // started booking is left here without being confirmed, that's an abandonment.
@@ -101,7 +106,7 @@ export function Book() {
         </p>
         <div className="mx-auto mt-6 max-w-xs rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left text-sm">
           <Row label="Price" value={rupees(done.amount)} />
-          {done.chipsUsed > 0 && <Row label="Paid with Dinks" value={`−${rupees(done.chipsUsed)}`} />}
+          {done.chipsUsed > 0 && <Row label={`${done.chipsUsed} Dinks`} value={`−${rupees(done.chipsValue)}`} />}
           <Row label="Pay at the club" value={rupees(done.toPay)} strong />
         </div>
         <p className="mt-5 text-sm text-lime">You'll earn {done.chipsToEarn} Dinks once you've played.</p>
@@ -224,7 +229,7 @@ export function Book() {
             <div>
               <div className="flex items-baseline justify-between">
                 <h2 className="text-sm font-semibold text-mist/70">Use Dinks</h2>
-                <span className="font-display font-bold text-lime">{usingChips}</span>
+                <span className="font-display font-bold text-lime tabular-nums">{usingChips} <span className="text-sm font-semibold text-mist/60">= {rupees(use.rupees)}</span></span>
               </div>
               <input
                 type="range"
@@ -237,15 +242,15 @@ export function Book() {
                 aria-label="Dinks to use"
               />
               <p className="mt-1 text-xs text-mist/50">
-                You have {chips.data?.balance} Dinks. Up to {maxChips} can go towards this game.
+                You have {chips.data?.balance} Dinks, each worth {dinkWorth(paise)}. Up to {maxChips} can go towards this game.
               </p>
             </div>
           )}
 
           <div className="border-t border-white/10 pt-4 text-sm">
             <Row label={`${dayOf(date)}, ${clock(slots[startIndex].start)} to ${clock(slots[startIndex + length - 1].end)}`} value={rupees(price)} />
-            {usingChips > 0 && <Row label="Dinks" value={`−${rupees(usingChips)}`} />}
-            <Row label="Pay at the club" value={rupees(price - usingChips)} strong />
+            {usingChips > 0 && <Row label={`${usingChips} Dinks`} value={`−${rupees(use.rupees)}`} />}
+            <Row label="Pay at the club" value={rupees(price - use.rupees)} strong />
           </div>
 
           {book.error && (

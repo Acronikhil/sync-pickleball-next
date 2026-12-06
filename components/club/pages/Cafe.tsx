@@ -13,6 +13,7 @@ import { BallLoader, Celebrate } from '@/components/club/motion'
 import { DinkyWaiter, type WaiterNote } from '@/components/dinky/DinkyWaiter'
 import { useLiveEvents } from '@/lib/club/live'
 import { clock, rupees, timeOf } from '@/lib/club/time'
+import { dinkUse, dinkWorth, dinksFor, useDinkValue } from '@/lib/club/dinks'
 
 type Cart = Record<string, number>
 type Where = 'COURT' | 'TABLE' | 'PICKUP'
@@ -329,8 +330,10 @@ function Checkout({ lines, total, menu, tableFromQr, onChange, onClose, onPlaced
   const [useChips, setUseChips] = useState(0)
   const [note, setNote] = useState('')
   const game = games.find((g) => g.id === gameId) ?? games[0]
-  const maxChips = Math.min(chips.data?.balance ?? 0, total)
-  const chipsUsed = Math.min(useChips, maxChips)
+  const paise = useDinkValue() ?? 100
+  const maxChips = Math.min(chips.data?.balance ?? 0, dinksFor(total, paise))
+  const use = dinkUse(Math.min(useChips, maxChips), total, paise)
+  const chipsUsed = use.dinks
 
   const place = useMutation({
     mutationFn: () =>
@@ -358,10 +361,10 @@ function Checkout({ lines, total, menu, tableFromQr, onChange, onClose, onPlaced
     <>
       <div className="space-y-1 text-sm">
         <div className="flex justify-between text-mist/70"><span>Total</span><span className="tabular-nums">{rupees(total)}</span></div>
-        {chipsUsed > 0 && <div className="flex justify-between text-mist/70"><span>Dinks</span><span className="tabular-nums">−{rupees(chipsUsed)}</span></div>}
+        {chipsUsed > 0 && <div className="flex justify-between text-mist/70"><span>{chipsUsed} Dinks</span><span className="tabular-nums">−{rupees(use.rupees)}</span></div>}
         <div className="flex justify-between font-display text-base font-bold">
-          <span>{total - chipsUsed === 0 ? 'Fully paid with Dinks' : 'Pay at the café'}</span>
-          <span className="tabular-nums">{rupees(total - chipsUsed)}</span>
+          <span>{total - use.rupees === 0 ? 'Fully paid with Dinks' : 'Pay at the café'}</span>
+          <span className="tabular-nums">{rupees(total - use.rupees)}</span>
         </div>
       </div>
       {!menu.openNow && !afterGame && <p className="mt-2 text-sm text-coral">The café is closed right now, so orders can&apos;t go through.</p>}
@@ -467,11 +470,11 @@ function Checkout({ lines, total, menu, tableFromQr, onChange, onClose, onPlaced
         <div className="mt-6 rounded-2xl border border-white/10 p-4">
           <div className="flex items-baseline justify-between text-sm">
             <span className="font-semibold text-mist/70">Pay with Dinks</span>
-            <span className="font-display font-bold text-lime tabular-nums">{chipsUsed}</span>
+            <span className="font-display font-bold text-lime tabular-nums">{chipsUsed} <span className="text-sm font-semibold text-mist/60">= {rupees(use.rupees)}</span></span>
           </div>
-          <input type="range" min={0} max={maxChips} value={chipsUsed} onChange={(e) => setUseChips(Number(e.target.value))} className="mt-2 w-full accent-[#d8f65a]" aria-label="Dinks to use" />
+          <input type="range" min={0} max={maxChips} value={Math.min(useChips, maxChips)} onChange={(e) => setUseChips(Number(e.target.value))} className="mt-2 w-full accent-[#d8f65a]" aria-label="Dinks to use" />
           <div className="flex justify-between text-xs text-mist/45">
-            <span>You have {chips.data?.balance} Dinks</span>
+            <span>You have {chips.data?.balance} Dinks, each worth {dinkWorth(paise)}</span>
             <button type="button" onClick={() => setUseChips(maxChips)} className="font-semibold text-lime">Use {maxChips}</button>
           </div>
         </div>

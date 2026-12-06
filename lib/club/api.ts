@@ -384,6 +384,8 @@ export interface Booking {
   status: BookingStatus
   amount: number
   chipsUsed: number
+  /** Rupees the Dinks covered. */
+  chipsValue: number
   toPay: number
   payMode: 'AT_CLUB' | 'ONLINE' | 'PARTNER'
   chipsToEarn: number
@@ -480,6 +482,8 @@ export interface CafeOrder {
   items: { name: string; price: number; qty: number; note: string | null }[]
   subtotal: number
   chipsUsed: number
+  /** Rupees the Dinks covered. */
+  chipsValue: number
   toPay: number
   paid: boolean
   paidMethod: string | null

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ApiError, api, patch, post, put, type CourtRow, type PartnerLinks, type PriceRow } from '@/lib/club/api'
 import { rupees } from '@/lib/club/time'
+import { dinkWorth, rupeesFor } from '@/lib/club/dinks'
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -14,6 +15,7 @@ export function AdminVenue() {
       <h1 className="font-display text-2xl font-extrabold">Courts and prices</h1>
       <Courts />
       <Prices />
+      <DinkValueSetting />
       <Partners />
     </main>
   )
@@ -198,6 +200,71 @@ function Partners() {
         <div className="mt-4 flex items-center gap-3">
           <button onClick={() => save.mutate()} disabled={save.isPending} className="club-press rounded-xl bg-lime px-5 py-2.5 font-semibold text-night disabled:opacity-40">
             {save.isPending ? 'Saving…' : 'Save links'}
+          </button>
+          <button onClick={() => setDraft(null)} className="text-sm text-mist/60">Undo</button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/**
+ * What one Dink is worth when spent. Earning doesn't change (a game still
+ * earns the same number of Dinks), and the new value applies straight away
+ * to every Dink players hold. Past bookings and orders keep the discount
+ * they got.
+ */
+function DinkValueSetting() {
+  const queries = useQueryClient()
+  const saved = useQuery({ queryKey: ['dink-value'], queryFn: () => api<{ paisePerDink: number }>('/public/dinks') })
+  const [draft, setDraft] = useState<string | null>(null)
+  const current = saved.data?.paisePerDink
+  const text = draft ?? (current === undefined ? '' : (current / 100).toFixed(2))
+  const paise = Math.round(Number(text) * 100)
+  const valid = /^\d{1,3}(\.\d{1,2})?$/.test(text.trim()) && paise >= 1 && paise <= 10_000
+  const save = useMutation({
+    mutationFn: () => put<{ paisePerDink: number }>('/admin/dinks', { paisePerDink: paise }),
+    onSuccess: (data) => {
+      setDraft(null)
+      queries.setQueryData(['dink-value'], data)
+    },
+  })
+  if (current === undefined) return null
+
+  return (
+    <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+      <h2 className="font-display text-lg font-bold">What a Dink is worth</h2>
+      <p className="mt-1 text-sm text-mist/60">
+        How much one Dink takes off a booking or a café bill. Players earn the same number of Dinks whatever you set here.
+        A change applies straight away to every Dink players already have.
+      </p>
+      <div className="mt-4 flex flex-wrap items-end gap-4">
+        <label className="block text-sm">
+          <span className="text-mist/70">1 Dink =</span>
+          <div className="club-field mt-1.5 flex w-40 items-center gap-2 py-0 focus-within:border-lime">
+            <span className="text-mist/60">₹</span>
+            <input
+              className="w-full min-w-0 appearance-none border-0 bg-transparent p-0 py-3 text-cream caret-lime outline-none"
+              inputMode="decimal"
+              value={text}
+              onChange={(e) => setDraft(e.target.value.replace(/[^\d.]/g, '').slice(0, 6))}
+              aria-label="Rupees per Dink"
+            />
+          </div>
+        </label>
+        <p className="pb-3 text-sm text-mist/65">
+          {valid ? <>100 Dinks = {rupees(rupeesFor(100, paise))} · 1,000 Dinks = {rupees(rupeesFor(1000, paise))}</> : 'Enter an amount from ₹0.01 to ₹100.'}
+        </p>
+      </div>
+      {save.error && <p role="alert" className="mt-3 text-sm text-coral">{save.error instanceof ApiError ? save.error.message : 'Could not save.'}</p>}
+      {draft !== null && paise !== current && (
+        <div className="mt-4 flex items-center gap-3">
+          <button
+            onClick={() => window.confirm(`Make 1 Dink worth ${dinkWorth(paise)} instead of ${dinkWorth(current)}? Every player's Dinks change value straight away.`) && save.mutate()}
+            disabled={!valid || save.isPending}
+            className="club-press rounded-xl bg-lime px-5 py-2.5 font-semibold text-night disabled:opacity-40"
+          >
+            {save.isPending ? 'Saving…' : 'Save value'}
           </button>
           <button onClick={() => setDraft(null)} className="text-sm text-mist/60">Undo</button>
         </div>

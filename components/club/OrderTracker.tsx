@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError, post, type CafeOrder } from '@/lib/club/api'
 import { rupees, timeOf } from '@/lib/club/time'
 import { PayOrderOnline } from '@/components/club/PayOnline'
+import { UseDinksOnOrder } from '@/components/club/UseDinksOnOrder'
 
 const STEPS = ['PLACED', 'PREPARING', 'READY', 'SERVED'] as const
 const STEP_LABEL = { PLACED: 'Sent', PREPARING: 'Making it', READY: 'Ready', SERVED: 'Served' }
@@ -54,7 +55,7 @@ export function OrderTracker({ order: o }: { order: CafeOrder }) {
       <div className="mt-3 flex items-center justify-between text-sm">
         <span className="text-mist/65">
           {o.paid ? (o.paidMethod === 'ONLINE' ? 'Paid online' : 'Paid') : `Pay ${rupees(o.toPay)} at the café`}
-          {o.chipsUsed > 0 && ` · ${o.chipsUsed} Dinks used`}
+          {o.chipsUsed > 0 && ` · ${o.chipsUsed} Dinks took ${rupees(o.chipsValue)} off`}
         </span>
         {o.status === 'PLACED' && o.paidMethod !== 'ONLINE' && (
           <button
@@ -66,6 +67,7 @@ export function OrderTracker({ order: o }: { order: CafeOrder }) {
           </button>
         )}
       </div>
+      <UseDinksOnOrder order={o} />
       <PayOrderOnline order={o} />
       {cancel.error && (
         <p role="alert" className="mt-2 text-sm text-coral">
