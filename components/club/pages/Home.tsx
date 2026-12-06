@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/club/auth'
 import { ReferralCard } from '@/components/club/ReferralCard'
 import { BirthdayCard } from '@/components/club/BirthdayCard'
 import { LevelCard } from '@/components/club/LevelCard'
+import { ChallengesCard } from '@/components/club/ChallengesCard'
 import { PageHeader } from '@/components/club/ui'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { CountUp } from '@/components/club/motion'
@@ -19,6 +20,7 @@ const REASONS: Record<string, string> = {
   REFERRAL: 'Friend bonus',
   BIRTHDAY: 'Birthday treat',
   STREAK: 'Weeks-in-a-row reward',
+  CHALLENGE: 'Challenge done',
   EVENT: 'Event',
   CAFE: 'Café order',
   REDEEM: 'Spent',
@@ -135,6 +137,7 @@ export function Home({ me }: { me: Me }) {
       </div>
 
       <div className="club-stagger mt-5 grid gap-5 lg:grid-cols-2">
+        <ChallengesCard />
         <LevelCard />
         <ReferralCard />
 

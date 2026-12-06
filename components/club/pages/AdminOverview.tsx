@@ -11,7 +11,7 @@ import { lastDays } from '@/lib/club/range'
 import { BusinessPanel } from '@/components/club/BusinessPanel'
 
 const CHIP_REASONS: Record<string, string> = {
-  WELCOME: 'Welcome bonus', BOOKING: 'Games played', REFERRAL: 'Referrals', BIRTHDAY: 'Birthdays', STREAK: 'Weekly streaks',
+  WELCOME: 'Welcome bonus', BOOKING: 'Games played', REFERRAL: 'Referrals', BIRTHDAY: 'Birthdays', STREAK: 'Weekly streaks', CHALLENGE: 'Challenges',
   EVENT: 'Events', CAFE: 'Café orders', ADJUST: 'Added by the club',
 }
 

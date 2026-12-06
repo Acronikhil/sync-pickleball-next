@@ -232,6 +232,49 @@ export interface LeaderboardEntry {
 }
 
 /** The player's tier (from games in the last 90 days) and weekly streak. */
+// ---- Challenges -----------------------------------------------------------------
+
+export type ChallengeKind = 'GAMES' | 'CAFE_ORDERS' | 'EVENTS'
+
+/** What counts towards a challenge, as a count: "3 games", "1 café order". */
+export const CHALLENGE_UNITS: Record<ChallengeKind, [string, string]> = {
+  GAMES: ['game', 'games'],
+  CAFE_ORDERS: ['café order', 'café orders'],
+  EVENTS: ['event', 'events'],
+}
+
+export const countOf = (kind: ChallengeKind, n: number) => `${n} ${CHALLENGE_UNITS[kind][n === 1 ? 0 : 1]}`
+
+export interface Challenge {
+  id: string
+  title: string
+  description: string | null
+  kind: ChallengeKind
+  target: number
+  reward: number
+  startsOn: string
+  endsOn: string
+  state: 'UPCOMING' | 'ON' | 'ENDED'
+  progress: number
+  done: boolean
+}
+
+export interface AdminChallenge {
+  id: string
+  title: string
+  description: string | null
+  kind: ChallengeKind
+  target: number
+  reward: number
+  startsOn: string
+  endsOn: string
+  status: 'ACTIVE' | 'CANCELLED'
+  state: 'UPCOMING' | 'ON' | 'ENDED'
+  finished: number
+  started: number
+  dinksPaid: number
+}
+
 export interface Level {
   tier: Tier
   games: number
