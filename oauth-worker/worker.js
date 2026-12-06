@@ -262,10 +262,20 @@ export default {
       );
     }
 
+    // The change history: who published, from the verified sign-in. Anything
+    // the browser wrote that looks like this line is dropped first, so the
+    // name on a change can't be made up.
+    const signed =
+      String(message)
+        .split("\n")
+        .filter((line) => !/^\s*published-by:/i.test(line))
+        .join("\n")
+        .trimEnd() + `\n\nPublished-by: ${identity.email}`;
+
     try {
       const result = await publish(env, {
         files,
-        message,
+        message: signed,
         baseSha,
         force: Boolean(force),
       });

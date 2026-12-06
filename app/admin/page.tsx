@@ -16,7 +16,9 @@ import {
   type SiteContent,
 } from "@/lib/content";
 import { siteContent as bundledContent } from "@/lib/site-content";
-import { actionsUrl, encodeBase64, getContentSha, loadContentFile } from "@/lib/github";
+import { encodeBase64, getContentSha, loadContentFile } from "@/lib/github";
+import { describeChanges } from "@/lib/content-diff";
+import { PublishProgress, SiteHistory } from "@/components/admin/PublishProgress";
 import {
   clearToken,
   decodeIdentity,
@@ -180,6 +182,9 @@ export default function AdminPage() {
   const [uploads, setUploads] = useState<QueuedUpload[]>([]);
   const [status, setStatus] = useState<Status>({ tone: "idle", message: "" });
   const [publishing, setPublishing] = useState(false);
+  /** The publish being followed to the live site, if any. */
+  const [following, setFollowing] = useState<string | null>(null);
+  const [historyKey, setHistoryKey] = useState(0);
   const [mobileView, setMobileView] = useState<"editor" | "preview">("editor");
   const [area, setArea] = useState<AreaId>("header");
   const [device, setDevice] = useState<PreviewDevice>("desktop");
@@ -416,11 +421,10 @@ export default function AdminPage() {
         base64: upload.base64,
       })),
     ];
-    const imageNote =
-      usedUploads.length > 0
-        ? ` (+${usedUploads.length} image${usedUploads.length === 1 ? "" : "s"})`
-        : "";
-    const message = `Update site content via admin${imageNote}`;
+    // What changed, in plain words, for the change history. The publish
+    // worker adds who published it, from the verified sign-in.
+    const change = describeChanges(JSON.parse(baseline) as SiteContent, content, usedUploads.length);
+    const message = `Site update: ${change.summary}${change.details.length > 1 ? "\n\n" + change.details.map((d) => `- ${d}`).join("\n") : ""}`;
 
     try {
       let result;
@@ -459,8 +463,10 @@ export default function AdminPage() {
       window.localStorage.removeItem(DRAFT_KEY);
       setStatus({
         tone: "ok",
-        message: `Published as ${result.sha.slice(0, 7)}. The site rebuilds in about a minute.`,
+        message: "Published. Follow it going live below.",
       });
+      setFollowing(result.sha);
+      setHistoryKey((k) => k + 1);
     } catch (cause) {
       if (cause instanceof PublishError && cause.code === "unauthenticated") {
         setStatus({
@@ -637,6 +643,7 @@ export default function AdminPage() {
             </div>
           )}
         </header>
+        {following && <PublishProgress sha={following} onClose={() => setFollowing(null)} />}
 
         {hasUploads && (
           <div className="a-banner">
@@ -887,13 +894,11 @@ export default function AdminPage() {
                 </div>
                 <div className="a-card a-card-plain">
                   <div className="a-card-body">
+                    <p className="a-label">Change history</p>
                     <p className="a-hint">
-                      Publishing saves to the <code>{siteConfig.repo.branch}</code> branch on
-                      GitHub, which rebuilds the live site in about a minute.
+                      Every publish, newest first: what changed, who published it and when. Tap one to see the details.
                     </p>
-                    <a className="a-btn a-btn-quiet a-btn-sm" href={actionsUrl()} target="_blank" rel="noopener noreferrer">
-                      Watch the site update ↗
-                    </a>
+                    <SiteHistory refreshKey={historyKey} />
                   </div>
                 </div>
               </>
