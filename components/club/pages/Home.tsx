@@ -12,6 +12,7 @@ import { BirthdayCard } from '@/components/club/BirthdayCard'
 import { LevelCard } from '@/components/club/LevelCard'
 import { ChallengesCard } from '@/components/club/ChallengesCard'
 import { AppCard } from '@/components/club/AppCard'
+import { HappyHourCard } from '@/components/club/HappyHourCard'
 import { PageHeader } from '@/components/club/ui'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { CountUp } from '@/components/club/motion'
@@ -24,6 +25,7 @@ const REASONS: Record<string, string> = {
   BIRTHDAY: 'Birthday treat',
   STREAK: 'Weeks-in-a-row reward',
   CHALLENGE: 'Challenge done',
+  WINBACK: 'We miss you gift',
   EVENT: 'Event',
   CAFE: 'Café order',
   REDEEM: 'Spent',
@@ -150,6 +152,7 @@ export function Home({ me }: { me: Me }) {
       </div>
 
       <div className="club-stagger mt-5 grid gap-5 lg:grid-cols-2">
+        <HappyHourCard />
         <AppCard />
         <ChallengesCard />
         <LevelCard />

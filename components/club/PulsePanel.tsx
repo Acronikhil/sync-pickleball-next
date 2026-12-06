@@ -102,7 +102,7 @@ export function PulsePanel() {
             <Tile label="Played this month" tone="lime" sub={`${pct(p.members.active, p.members.total)}% of members`}>
               <CountUp value={p.members.active} />
             </Tile>
-            <Tile label="Not back in 30 days" tone={p.members.lapsed > 0 ? 'amber' : 'cream'} sub="Email them an offer" href="/club/admin/campaigns">
+            <Tile label="Not back in 30 days" tone={p.members.lapsed > 0 ? 'amber' : 'cream'} sub="Win them back with Dinks" href="/club/admin/offers">
               <CountUp value={p.members.lapsed} />
             </Tile>
             <Tile label="Never played" sub="Signed up, no game yet" href="/club/admin/campaigns">

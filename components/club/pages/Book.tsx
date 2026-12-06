@@ -187,7 +187,19 @@ export function Book() {
               }`}
             >
               <span className="block font-semibold">{clock(s.start)}</span>
-              <span className={`block text-xs ${full ? '' : 'text-mist/55'}`}>{full ? 'Full' : rupees(s.price)}</span>
+              <span className={`block text-xs ${full ? '' : 'text-mist/55'}`}>
+                {full ? 'Full' : (
+                  <>
+                    {s.fullPrice && <span className="mr-1 text-mist/35 line-through">{rupees(s.fullPrice)}</span>}
+                    {rupees(s.price)}
+                  </>
+                )}
+              </span>
+              {s.offer && !full && (
+                <span className="mt-1 block truncate rounded-full bg-lime/15 px-1.5 py-0.5 text-[10px] font-bold text-lime" title={`Happy hour: ${s.offer}`}>
+                  {s.offer.includes(' and ') ? s.offer.replace(' and ', ' · ').replace(' Dinks', '') : s.offer}
+                </span>
+              )}
             </button>
           )
         })}
@@ -271,6 +283,11 @@ export function Book() {
 
           <div className="border-t border-white/10 pt-4 text-sm">
             <Row label={`${dayOf(date)}, ${clock(slots[startIndex].start)} to ${clock(slots[startIndex + length - 1].end)}`} value={rupees(price)} />
+            {slots.slice(startIndex, startIndex + length).some((s) => s.offer) && (
+              <p className="mb-1 text-xs font-semibold text-lime">
+                Happy hour: {slots.slice(startIndex, startIndex + length).find((s) => s.offer)?.offer}
+              </p>
+            )}
             {usingChips > 0 && <Row label={`${usingChips} Dinks`} value={`−${rupees(use.rupees)}`} />}
             {payingWithPack && <Row label={`${gamesNeeded} ${gamesNeeded === 1 ? 'game' : 'games'} from your pack`} value={`−${rupees(price)}`} />}
             <Row label="Pay at the club" value={rupees(payingWithPack ? 0 : price - use.rupees)} strong />

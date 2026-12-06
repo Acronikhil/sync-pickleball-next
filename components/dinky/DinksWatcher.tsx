@@ -13,6 +13,7 @@ const WHY: Record<string, string> = {
   BIRTHDAY: 'Happy birthday!',
   STREAK: 'For playing every week!',
   CHALLENGE: 'Challenge done!',
+  WINBACK: 'We missed you!',
   EVENT: 'For playing the event',
   CAFE: 'From your café order',
   ADJUST: 'A little extra from us',

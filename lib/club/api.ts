@@ -475,6 +475,28 @@ export interface Slot {
   price: number
   label: string | null
   freeCourts: string[]
+  /** In a happy hour: the price before the discount (null if no discount), and what it gives. */
+  fullPrice: number | null
+  offer: string | null
+}
+
+export interface HappyHour {
+  id: string
+  name: string
+  days: number
+  start: string
+  end: string
+  discountPercent: number
+  dinksMultiplier: number
+  startsOn: string | null
+  endsOn: string | null
+  active: boolean
+  offer: string
+}
+
+export interface WinBackView {
+  settings: { enabled: boolean; afterDays: number; dinks: number; everyDays: number }
+  results: { sent: number; cameBack: number; dinksGiven: number; waiting: number }
 }
 
 export interface Availability {
