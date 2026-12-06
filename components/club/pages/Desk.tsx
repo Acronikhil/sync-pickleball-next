@@ -100,30 +100,46 @@ export function Desk() {
           {games.map((b) => {
             const started = new Date(b.startsAt).getTime() <= now
             return (
-              <li key={b.id} className="flex flex-wrap items-center gap-3 p-4">
-                <div className="w-24 shrink-0">
-                  <p className="font-display font-bold">{timeOf(b.startsAt)}</p>
+              <li key={b.id} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3 p-4 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:items-center">
+                <div>
+                  <p className="font-display font-bold leading-tight">{timeOf(b.startsAt)}</p>
                   <p className="text-xs text-mist/50">to {timeOf(b.endsAt)}</p>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{b.playerName ?? 'Guest'}</p>
-                  <p className="text-xs text-mist/55">
-                    {b.courtName ?? b.source} · {b.playerPhone}
-                    {b.payMode === 'AT_CLUB' && ` · collect ${rupees(b.toPay)}`}
-                    {b.chipsUsed > 0 && ` (${b.chipsUsed} Dinks used)`}
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{b.playerName ?? 'Guest'}</p>
+                  <p className="truncate text-xs text-mist/55">
+                    {b.courtName ?? b.source}
+                    {b.playerPhone && (
+                      <>
+                        {' · '}
+                        <a href={`tel:${b.playerPhone}`} className="tabular-nums hover:text-cream">{b.playerPhone}</a>
+                      </>
+                    )}
                   </p>
+                  {(b.payMode === 'AT_CLUB' && b.toPay > 0) || b.chipsUsed > 0 ? (
+                    <p className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                      {b.payMode === 'AT_CLUB' && b.toPay > 0 && (
+                        <span className="rounded-full bg-amber-200/10 px-2 py-0.5 text-amber-200">Collect {rupees(b.toPay)}</span>
+                      )}
+                      {b.chipsUsed > 0 && (
+                        <span className="rounded-full bg-lime/10 px-2 py-0.5 text-lime">{b.chipsUsed} Dinks used</span>
+                      )}
+                    </p>
+                  ) : null}
                 </div>
                 {b.status === 'CONFIRMED' && started ? (
-                  <div className="flex gap-2">
-                    <button disabled={act.isPending} onClick={() => act.mutate({ id: b.id, action: 'played' })} className="rounded-lg bg-lime px-3 py-1.5 text-sm font-semibold text-night">
+                  <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex">
+                    <button disabled={act.isPending} onClick={() => act.mutate({ id: b.id, action: 'played' })} className="club-press rounded-xl bg-lime px-4 py-2.5 text-sm font-semibold text-night disabled:opacity-50">
                       Played
                     </button>
-                    <button disabled={act.isPending} onClick={() => act.mutate({ id: b.id, action: 'no-show' })} className="rounded-lg border border-white/15 px-3 py-1.5 text-sm">
+                    <button disabled={act.isPending} onClick={() => act.mutate({ id: b.id, action: 'no-show' })} className="club-press rounded-xl border border-white/15 px-4 py-2.5 text-sm disabled:opacity-50">
                       Missed
                     </button>
                   </div>
                 ) : (
-                  <StatusBadge status={b.status} />
+                  <div className="col-start-2 sm:col-start-auto">
+                    <StatusBadge status={b.status} />
+                  </div>
                 )}
               </li>
             )

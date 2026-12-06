@@ -77,7 +77,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/club/desk', label: 'Courts today', icon: 'desk' },
       { href: '/club/desk/kitchen', label: 'Kitchen', icon: 'kitchen' },
-      { href: '/club/desk/events', label: 'Events', icon: 'flag' },
+      { href: '/club/desk/events', label: 'Event desk', icon: 'flag' },
     ],
   },
   {

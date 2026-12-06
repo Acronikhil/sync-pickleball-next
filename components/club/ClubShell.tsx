@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, type Chips, type Me } from '@/lib/club/api'
 import { useAuth } from '@/lib/club/auth'
@@ -42,6 +42,58 @@ function SideLink({ item, pathname, slim }: { item: NavItem; pathname: string; s
       )}
       {item.badge && slim && <span className="absolute right-2 top-2 size-1.5 rounded-full bg-lime" aria-hidden />}
     </Tag>
+  )
+}
+
+/** A page in the phone's More sheet. The one you're on is lit. */
+function SheetLink({ item: i, pathname }: { item: NavItem; pathname: string }) {
+  const Tag = i.external ? 'a' : Link
+  const on = isCurrent(pathname, i.href)
+  return (
+    <Tag href={i.href} aria-current={on ? 'page' : undefined}
+      className={`flex min-w-0 items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold ${on ? 'bg-lime text-night' : 'bg-white/5 text-cream active:bg-white/10'}`}>
+      <Glyph name={i.icon} className={`size-4 shrink-0 ${on ? '' : 'text-lilac'}`} />
+      <span className="truncate">{i.label}</span>
+      {i.badge && <span className="ml-auto rounded-full bg-lime/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-lime">{i.badge}</span>}
+    </Tag>
+  )
+}
+
+/**
+ * The pages of the section you're in, as tabs across the top on phones. The
+ * one you're on scrolls into view, and the edges fade when there's more to
+ * swipe to.
+ */
+function SectionTabs({ section, pathname }: { section: NavGroup; pathname: string }) {
+  const ref = useRef<HTMLElement>(null)
+  const [edges, setEdges] = useState({ left: false, right: false })
+  const measure = () => {
+    const el = ref.current
+    if (!el) return
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+  }
+  useEffect(() => {
+    const el = ref.current
+    const on = el?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (el && on) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2)
+    measure()
+  }, [pathname])
+  const mask = `linear-gradient(to right, ${edges.left ? 'transparent' : '#000'} 0, #000 28px, #000 calc(100% - 28px), ${edges.right ? 'transparent' : '#000'} 100%)`
+  return (
+    <nav ref={ref} aria-label={section.title} onScroll={measure}
+      className="club-scroll-x flex gap-2 overflow-x-auto scroll-smooth px-4 pt-4 lg:hidden"
+      style={{ maskImage: mask, WebkitMaskImage: mask }}>
+      {section.items.map((i) => {
+        const Tag = i.external ? 'a' : Link
+        const on = isCurrent(pathname, i.href)
+        return (
+          <Tag key={i.href} href={i.href} aria-current={on ? 'page' : undefined}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${on ? 'bg-cream text-night' : 'bg-white/5 text-mist/70 active:bg-white/10'}`}>
+            {i.label}
+          </Tag>
+        )
+      })}
+    </nav>
   )
 }
 
@@ -246,16 +298,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
 
       <div className={`transition-[padding] duration-200 ${slim ? 'lg:pl-[76px]' : 'lg:pl-64'}`}>
         {/* Staff and admin sections get a quick switcher on phones */}
-        {section && (
-          <nav aria-label={section.title} className="club-scroll-x flex gap-2 overflow-x-auto px-4 pt-4 lg:hidden">
-            {section.items.map((i) => (
-              <Link key={i.href} href={i.href}
-                className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold ${isCurrent(pathname, i.href) ? 'bg-cream text-night' : 'bg-white/5 text-mist/70'}`}>
-                {i.label}
-              </Link>
-            ))}
-          </nav>
-        )}
+        {section && <SectionTabs section={section} pathname={pathname} />}
         {/* Each page rises in as you move around */}
         <div key={pathname} className="club-page pb-28 lg:pb-12">{children}</div>
       </div>
@@ -274,7 +317,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
             )
           })}
           <button onClick={() => setMore(true)} aria-expanded={more}
-            className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${section ? 'text-lime' : 'text-mist/50'}`}>
+            className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${section && !tabs.some((t) => isCurrent(pathname, t.href)) ? 'text-lime' : 'text-mist/50'}`}>
             <Glyph name="more" className="size-6" />
             More
           </button>
@@ -282,29 +325,47 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
       </nav>
 
       {more && (
-        <div className="fixed inset-0 z-40 flex items-end bg-night/70 backdrop-blur-sm lg:hidden" onClick={() => setMore(false)}>
+        <div className="club-fade-in fixed inset-0 z-40 flex items-end bg-night/70 backdrop-blur-sm lg:hidden" onClick={() => setMore(false)}>
           <div role="dialog" aria-modal="true" aria-label="More" onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-3xl border-t border-white/10 bg-ink p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-            <div className="flex items-center justify-between">
-              <p className="font-display text-lg font-bold">{me.name ?? 'Player'}</p>
-              <Link href="/club/profile" className="text-sm text-lilac">Your details</Link>
+            className="club-sheet-up club-scroll flex max-h-[85svh] w-full flex-col overflow-y-auto overscroll-contain rounded-t-3xl border-t border-white/10 bg-ink px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+            <div className="sticky top-0 z-10 -mx-5 bg-ink px-5 pb-2 pt-3">
+              <div className="mx-auto h-1 w-10 rounded-full bg-white/20" aria-hidden />
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-lg font-bold">{me.name ?? 'Player'}</p>
+                  <Link href="/club/profile" className="text-sm text-lilac">Your details</Link>
+                </div>
+                <button type="button" onClick={() => setMore(false)} aria-label="Close"
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-white/5 text-mist/70 hover:text-cream">
+                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              </div>
             </div>
-            {sheetGroups.map((g) => (
+            {(admin ? mine : sheetGroups).map((g) => (
               <div key={g.title} className="mt-4">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  {g.items.map((i) => {
-                    const Tag = i.external ? 'a' : Link
-                    return (
-                      <Tag key={i.href} href={i.href} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-3 text-sm font-semibold">
-                        <Glyph name={i.icon} className="size-4 text-lilac" /> {i.label}
-                        {i.badge && <span className="ml-auto rounded-full bg-lime/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-lime">{i.badge}</span>}
-                      </Tag>
-                    )
-                  })}
+                  {g.items.map((i) => <SheetLink key={i.href} item={i} pathname={pathname} />)}
                 </div>
               </div>
             ))}
+            {admin && (
+              <div className="mt-4">
+                <button type="button" onClick={toggleMember} aria-expanded={showMember}
+                  className="flex w-full items-center justify-between rounded-xl border border-white/10 px-3 py-3 text-sm font-semibold text-mist/75">
+                  <span className="flex items-center gap-2"><Glyph name="people" className="size-4 text-lilac" /> Member pages</span>
+                  <svg viewBox="0 0 24 24" className={`size-4 transition-transform ${showMember ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+                </button>
+                {showMember && member.map((g) => (
+                  <div key={g.title} className="mt-3">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      {g.items.map((i) => <SheetLink key={i.href} item={i} pathname={pathname} />)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="mt-5 grid grid-cols-2 gap-2">
               <Link href="/" className="flex items-center justify-center gap-2 rounded-xl border border-white/10 py-3 text-sm">
                 <Glyph name="globe" className="size-4" /> Website
