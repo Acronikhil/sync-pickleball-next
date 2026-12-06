@@ -288,6 +288,13 @@
       "end": "2027-01-04"
     },
     {
+      "id": "schedule-anniv27",
+      "name": "anniversary",
+      "message": "Sync turns one! Thank you for a year of rallies, laughs and coffee 💜",
+      "start": "2027-02-12",
+      "end": "2027-02-16"
+    },
+    {
       "id": "schedule-holi27",
       "name": "holi",
       "message": "",
