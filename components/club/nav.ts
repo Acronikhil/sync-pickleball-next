@@ -106,7 +106,7 @@ export const NAV: NavGroup[] = [
       { href: '/club/admin/menu', label: 'Café menu', icon: 'menu' },
       { href: '/club/admin/qr', label: 'Table QR codes', icon: 'qr' },
       { href: '/club/admin/activity', label: 'Activity', icon: 'clock' },
-      { href: '/admin', label: 'Website editor', icon: 'edit', external: true },
+      { href: process.env.NEXT_PUBLIC_EDITOR_URL || '/admin', label: 'Website editor', icon: 'edit', external: true },
     ],
   },
 ]
@@ -118,6 +118,8 @@ export const isCurrent = (pathname: string, href: string) => pathname.replace(/\
 export const groupsFor = (role: Role, areas: string[] = []) => {
   const groups = NAV.filter((g) => g.roles.includes(role))
     .map((g) => (role === 'STAFF' ? { ...g, items: g.items.filter((i) => !i.area || areas.includes(i.area)) } : g))
+    // Café staff work only in the kitchen: their group is the café, not the front desk.
+    .map((g) => (role === 'STAFF' && !g.player && areas.length === 1 && areas[0] === 'KITCHEN' ? { ...g, title: 'Café' } : g))
     .filter((g) => g.items.length > 0)
   // Staff see their own screens first, then the member pages.
   return role === 'STAFF' ? [...groups.filter((g) => !g.player), ...groups.filter((g) => g.player)] : groups

@@ -406,6 +406,16 @@ export interface PackSale {
   soldBy: string | null
 }
 
+// ---- Dashboard pulse ---------------------------------------------------------------
+
+export interface Pulse {
+  today: { bookedHours: number; openHours: number; games: number; played: number; moneyIn: number; cafeOrders: number; cafeOpen: number; newMembers: number; eventsToday: number }
+  week: { bookedHours: number; openHours: number; events: number; eventTaken: number; eventSpots: number; lessons: number; lessonTaken: number; lessonSpots: number }
+  members: { total: number; active: number; lapsed: number; neverPlayed: number }
+  owed: { dinks: number; dinksRupees: number; expiring30: number; packsActive: number; packGames: number; packSales30: number; packRevenue30: number }
+  regulars: { name: string | null; games: number; tier: Tier }[]
+}
+
 export interface Level {
   tier: Tier
   games: number

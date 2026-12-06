@@ -9,6 +9,7 @@ import { CAFE, CHANNEL_COLORS, CHANNEL_NAMES, COURTS, SERIES, SURFACE, axis, gri
 import { bucket } from '@/lib/club/buckets'
 import { lastDays } from '@/lib/club/range'
 import { BusinessPanel } from '@/components/club/BusinessPanel'
+import { PulsePanel } from '@/components/club/PulsePanel'
 
 const CHIP_REASONS: Record<string, string> = {
   WELCOME: 'Welcome bonus', BOOKING: 'Games played', REFERRAL: 'Referrals', BIRTHDAY: 'Birthdays', STREAK: 'Weekly streaks', CHALLENGE: 'Challenges',
@@ -26,12 +27,15 @@ export function AdminOverview() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pt-6 lg:px-10 lg:pt-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-extrabold">Overview</h1>
-        <RangePicker days={days} onChange={setDays} />
+      <h1 className="font-display text-2xl font-extrabold">Overview</h1>
+      <div className="mt-6">
+        <PulsePanel />
       </div>
       {q.isLoading && <p className="mt-6 text-mist/50">Adding things up…</p>}
-      <h2 className="mt-6 font-display text-lg font-bold">Money</h2>
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-8">
+        <h2 className="font-display text-lg font-bold">Money</h2>
+        <RangePicker days={days} onChange={setDays} />
+      </div>
       <BusinessPanel query={range.query} />
       {o && b && (
         <>

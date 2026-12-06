@@ -28,6 +28,7 @@ function SideLink({ item, pathname, slim }: { item: NavItem; pathname: string; s
   return (
     <Tag
       href={item.href}
+      {...(item.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       aria-current={on ? 'page' : undefined}
       title={slim ? item.label : undefined}
       className={`relative flex items-center gap-3 rounded-xl py-2.5 text-[0.93rem] font-semibold transition-colors ${slim ? 'justify-center px-0' : 'px-3'} ${
@@ -52,6 +53,7 @@ function SheetLink({ item: i, pathname }: { item: NavItem; pathname: string }) {
   const on = isCurrent(pathname, i.href)
   return (
     <Tag href={i.href} aria-current={on ? 'page' : undefined}
+      {...(i.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className={`flex min-w-0 items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold ${on ? 'bg-lime text-night' : 'bg-white/5 text-cream active:bg-white/10'}`}>
       <Glyph name={i.icon} className={`size-4 shrink-0 ${on ? '' : 'text-lilac'}`} />
       <span className="truncate">{i.label}</span>
@@ -68,6 +70,9 @@ function SheetLink({ item: i, pathname }: { item: NavItem; pathname: string }) {
 function SectionTabs({ section, pathname }: { section: NavGroup; pathname: string }) {
   const ref = useRef<HTMLElement>(null)
   const [edges, setEdges] = useState({ left: false, right: false })
+  // The lime highlight behind the current tab, moved (not redrawn) when the page changes.
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
+  const [pressed, setPressed] = useState<string | null>(null)
   const measure = () => {
     const el = ref.current
     if (!el) return
@@ -76,20 +81,37 @@ function SectionTabs({ section, pathname }: { section: NavGroup; pathname: strin
   useEffect(() => {
     const el = ref.current
     const on = el?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (el && on) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2)
+    setPressed(null)
+    if (el && on) {
+      setPill({ x: on.offsetLeft, w: on.offsetWidth })
+      el.scrollTo({ left: Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2), behavior: 'smooth' })
+    }
     measure()
   }, [pathname])
   const mask = `linear-gradient(to right, ${edges.left ? 'transparent' : '#000'} 0, #000 28px, #000 calc(100% - 28px), ${edges.right ? 'transparent' : '#000'} 100%)`
   return (
     <nav ref={ref} aria-label={section.title} onScroll={measure}
-      className="club-scroll-x flex gap-2 overflow-x-auto scroll-smooth px-4 pt-4 lg:hidden"
+      className="club-scroll-x relative flex gap-2 overflow-x-auto px-4 pb-1 pt-4 lg:hidden"
       style={{ maskImage: mask, WebkitMaskImage: mask }}>
+      {pill && (
+        <span aria-hidden className="club-tab-pill pointer-events-none absolute bottom-1 top-4 rounded-full bg-lime"
+          style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />
+      )}
       {section.items.map((i) => {
         const Tag = i.external ? 'a' : Link
         const on = isCurrent(pathname, i.href)
+        const going = pressed === i.href && !on
         return (
           <Tag key={i.href} href={i.href} aria-current={on ? 'page' : undefined}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${on ? 'bg-cream text-night' : 'bg-white/5 text-mist/70 active:bg-white/10'}`}>
+            onClick={(e: React.MouseEvent<HTMLElement>) => {
+              // Move the highlight straight away, before the next page has loaded.
+              const t = e.currentTarget
+              setPressed(i.href)
+              setPill({ x: t.offsetLeft, w: t.offsetWidth })
+            }}
+            className={`club-tab relative z-[1] shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
+              on || going ? 'text-night' : 'bg-white/[0.06] text-mist/75 hover:text-cream'
+            }`}>
             {i.label}
           </Tag>
         )
@@ -163,17 +185,20 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   const [more, setMore] = useState(false)
   const [slim, toggleSlim] = useSlimSidebar()
   const admin = me.role === 'ADMIN'
+  // Admins and staff see their own screens; the member pages are folded away for them.
+  const team = me.role !== 'PLAYER'
   const groups = groupsFor(me.role, me.areas ?? [])
-  const { mine, member } = adminGroups()
+  const { mine, member } = admin ? adminGroups() : { mine: groups.filter((g) => !g.player), member: groups.filter((g) => g.player) }
   const [memberOpen, toggleMember] = useMemberPages()
   const onMemberPage = member.some((g) => g.items.some((i) => isCurrent(pathname, i.href)))
   const showMember = memberOpen || onMemberPage
-  const tabs = admin ? ADMIN_TABS : NAV[0].items
-  const home = homeFor(me.role)
+  // Phone tabs: the admin's most used pages, a staff member's own screens, or Play for members.
+  const tabs = admin ? ADMIN_TABS : team ? mine.flatMap((g) => g.items).slice(0, 4) : NAV[0].items
+  const home = team && !admin ? tabs[0]?.href ?? '/club' : homeFor(me.role)
   // A quick switcher on phones for the section you're in (players have Play in the bottom tabs).
-  const section = groups.find((g) => (admin || g.title !== 'Play') && g.items.some((i) => isCurrent(pathname, i.href)))
+  const section = groups.find((g) => (team || g.title !== 'Play') && g.items.some((i) => isCurrent(pathname, i.href)))
   // Play is in the bottom tabs, so the sheet has everything else.
-  const sheetGroups = admin ? [...mine, ...member] : groups.filter((g) => g.title !== 'Play')
+  const sheetGroups = team ? [...mine, ...member] : groups.filter((g) => g.title !== 'Play')
   // Home, the Store and the café (where he's the waiter) have their own Dinky,
   // so the shell's steps aside there.
   const dinkyInPage = ['/club', '/club/store', '/club/cafe'].some((p) => isCurrent(pathname, p))
@@ -214,7 +239,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
           </span>
         </Link>
         <nav aria-label="Club" className="club-scroll mt-8 flex-1 space-y-6 overflow-y-auto overflow-x-hidden">
-          {admin ? (
+          {team ? (
             <>
               {mine.map((g) => <SideGroup key={g.title} g={g} pathname={pathname} slim={slim} />)}
               <div>
@@ -302,7 +327,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
 
       <div className={`transition-[padding] duration-200 ${slim ? 'lg:pl-[76px]' : 'lg:pl-64'}`}>
         {/* Staff and admin sections get a quick switcher on phones */}
-        {section && <SectionTabs section={section} pathname={pathname} />}
+        {section && section.items.length > 1 && <SectionTabs section={section} pathname={pathname} />}
         {/* Each page rises in as you move around */}
         <div key={pathname} className="club-page pb-28 lg:pb-12">{children}</div>
       </div>
@@ -314,15 +339,19 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
             const on = isCurrent(pathname, item.href)
             return (
               <Link key={item.href} href={item.href} aria-current={on ? 'page' : undefined}
-                className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${on ? 'text-lime' : 'text-mist/50'}`}>
-                <Glyph name={item.icon} className="size-6" />
+                className={`club-tab flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-semibold ${on ? 'text-lime' : 'text-mist/50'}`}>
+                <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-300 ${on ? 'bg-lime/15' : ''}`}>
+                  <Glyph name={item.icon} className="size-6" />
+                </span>
                 {item.label === 'Book a court' ? 'Book' : item.label}
               </Link>
             )
           })}
           <button onClick={() => setMore(true)} aria-expanded={more}
-            className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${section && !tabs.some((t) => isCurrent(pathname, t.href)) ? 'text-lime' : 'text-mist/50'}`}>
-            <Glyph name="more" className="size-6" />
+            className={`club-tab flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-semibold ${section && !tabs.some((t) => isCurrent(pathname, t.href)) ? 'text-lime' : 'text-mist/50'}`}>
+            <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-300 ${section && !tabs.some((t) => isCurrent(pathname, t.href)) ? 'bg-lime/15' : ''}`}>
+              <Glyph name="more" className="size-6" />
+            </span>
             More
           </button>
         </div>
@@ -345,7 +374,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
                 </button>
               </div>
             </div>
-            {(admin ? mine : sheetGroups).map((g) => (
+            {(team ? mine : sheetGroups).map((g) => (
               <div key={g.title} className="mt-4">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mist/40">{g.title}</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
@@ -353,7 +382,7 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
                 </div>
               </div>
             ))}
-            {admin && (
+            {team && (
               <div className="mt-4">
                 <button type="button" onClick={toggleMember} aria-expanded={showMember}
                   className="flex w-full items-center justify-between rounded-xl border border-white/10 px-3 py-3 text-sm font-semibold text-mist/75">

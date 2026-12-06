@@ -8,9 +8,9 @@ import { useLiveEvents } from '@/lib/club/live'
 import { rupees, timeOf } from '@/lib/club/time'
 
 const NEXT: Partial<Record<OrderStatus, [OrderStatus, string]>> = {
-  PLACED: ['PREPARING', 'Start making'],
-  PREPARING: ['READY', 'Ready'],
-  READY: ['SERVED', 'Served'],
+  PLACED: ['PREPARING', 'Accept and start making'],
+  PREPARING: ['READY', 'Mark ready'],
+  READY: ['SERVED', 'Mark served'],
 }
 
 const COLUMNS: { title: string; match: (o: CafeOrder) => boolean }[] = [

@@ -1037,16 +1037,18 @@ function LoginScreen({
             </>
           ) : (
             <>
-              <p>The editor isn&apos;t connected to Google Sign-In on this copy of the site.</p>
-              <div className="a-setup">
-                <strong>For the site owner</strong>
-                <ol>
-                  <li>Copy <code>.env.local.example</code> to <code>.env.local</code> and fill in the three values.</li>
-                  <li>Restart <code>npm run dev</code>.</li>
-                  <li>Make sure this address is an authorised JavaScript origin in Google Cloud.</li>
-                </ol>
-                <p>The full steps are in the repository&rsquo;s <code>README.md</code>.</p>
-              </div>
+              <p>The website is edited on the live site, so changes go straight to www.syncpickleball.com.</p>
+              <a className="a-btn a-btn-primary" href="https://www.syncpickleball.com/admin">Open the website editor</a>
+              {process.env.NODE_ENV === "development" && (
+                <div className="a-setup">
+                  <strong>For developers</strong>
+                  <ol>
+                    <li>Copy <code>.env.local.example</code> to <code>.env.local</code> and fill in the three values.</li>
+                    <li>Restart <code>npm run dev</code>.</li>
+                    <li>Make sure this address is an authorised JavaScript origin in Google Cloud.</li>
+                  </ol>
+                </div>
+              )}
             </>
           )}
         </div>
