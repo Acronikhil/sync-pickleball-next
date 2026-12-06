@@ -12,6 +12,7 @@ import { SiteNav, type NavLink } from "./SiteNav";
 import { SiteFooter } from "./SiteFooter";
 import { FestivalBanner } from "./FestivalBanner";
 import { activeTheme } from "@/lib/themes";
+import { bookOnOurSite } from "@/lib/book-link";
 
 /**
  * Nav links point at the page's own sections, so they keep working as the
@@ -39,7 +40,9 @@ function navLinks(sections: BodySection[], showInfo: boolean): NavLink[] {
  * admin's live preview, which is the point: what the admin sees while editing
  * is produced by the same code that builds production.
  */
-export function SiteRenderer({ content }: { content: SiteContent }) {
+export function SiteRenderer({ content: typed }: { content: SiteContent }) {
+  // Book Now goes to our own booking page (District and Hudle are offered there too).
+  const content = bookOnOurSite(typed);
   const { hero, sections } = content;
   const { spec: theme, message } = activeTheme(content);
   const showInfo = hasClubInfo(content.info);

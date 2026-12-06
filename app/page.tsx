@@ -9,6 +9,7 @@ import { FestiveParticles } from "@/components/FestiveParticles";
 import { siteContent } from "@/lib/site-content";
 import { mascotName } from "@/lib/content";
 import { activeTheme } from "@/lib/themes";
+import { toOurBooking } from "@/lib/book-link";
 
 /**
  * The public site. Fully pre-rendered at build time from content/site.json, so
@@ -20,7 +21,8 @@ import { activeTheme } from "@/lib/themes";
  * rather than in SiteRenderer, where they'd escape the admin's preview pane.
  */
 export default function HomePage() {
-  const book = siteContent.hero.buttons.find((b) => b.emphasis === "primary");
+  const primary = siteContent.hero.buttons.find((b) => b.emphasis === "primary");
+  const book = primary && toOurBooking(primary);
   // The header photo is the largest thing on screen; fetch it first.
   if (siteContent.hero.background?.src) {
     preload(siteContent.hero.background.src, { as: "image", fetchPriority: "high" });
