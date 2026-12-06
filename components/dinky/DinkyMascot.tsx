@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { dinky, type DinkyState } from "@/lib/dinky/controller";
@@ -48,7 +48,7 @@ export function DinkyMascot({
 }: {
   outfit?: ThemeSpec["outfit"];
   className?: string;
-  /** CafÃ© waiter: dressed for it, and what he's doing with the order pad. */
+  /** Café waiter: dressed for it, and what he's doing with the order pad. */
   waiter?: "arrive" | "listen" | "write";
   /** Show the "+N Dinks" tag under him (when there's no room above, like a top bar). */
   tagBelow?: boolean;

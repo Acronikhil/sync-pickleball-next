@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Sync 2.0 design system.
  *
  * Tailwind is pulled in without its preflight reset on purpose: /admin shares
@@ -133,7 +133,7 @@ body {
 }
 
 @layer components {
-  /* Film grain over the whole page â€” subtle, but it stops the big dark
+  /* Film grain over the whole page — subtle, but it stops the big dark
      gradients from banding and gives the photos a shared texture. */
   .grain::after {
     content: "";
@@ -146,7 +146,7 @@ body {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Hollow display numerals ("01", "02"â€¦). */
+  /* Hollow display numerals ("01", "02"…). */
   .text-outline {
     color: transparent;
     -webkit-text-stroke: 1.5px rgb(183 162 242 / 0.55);
@@ -338,7 +338,7 @@ body {
  * Scroll-motion starting states. The inline script in the layout adds `.js`
  * to <html> only when JavaScript runs and the visitor hasn't asked for reduced
  * motion, and only the public page sets [data-motion-root] (the admin preview
- * doesn't) â€” so without JS, with reduced motion, or in the editor, everything
+ * doesn't) — so without JS, with reduced motion, or in the editor, everything
  * is simply visible. <Motion /> animates these to their final state.
  */
 .js [data-motion-root] [data-reveal],
@@ -569,11 +569,11 @@ body {
 /* ---- WELCOME BACK: a hop and a happy wiggle */
 .dinky[data-dinky="welcome_back"] .dinky-rig { animation: dinky-hello 1.6s ease-in-out both; }
 
-/* ---- CafÃ© waiter */
+/* ---- Café waiter */
 .dinky[data-waiter="arrive"] .dinky-rig { animation: dinky-waddle 0.32s ease-in-out infinite alternate; }
 .dinky[data-waiter="listen"][data-dinky="idle"] .dinky-rig { animation: dinky-listen 3.2s ease-in-out infinite; }
 .dinky[data-waiter="write"][data-dinky="idle"] .dinky-rig { animation: dinky-nod 0.9s ease-in-out both; }
-/* He walks in from the left when the cafÃ© opens. */
+/* He walks in from the left when the café opens. */
 .dinky-waiter-walk { animation: dinky-walk-in 1.25s cubic-bezier(0.25, 0.7, 0.35, 1) both; }
 
 /* Coins for GIFT and the "+N Dinks" tag. Sizes follow Dinky's, so it works big or small. */
