@@ -409,7 +409,7 @@ export interface PackSale {
 // ---- Dashboard pulse ---------------------------------------------------------------
 
 export interface Pulse {
-  today: { bookedHours: number; openHours: number; games: number; played: number; moneyIn: number; cafeOrders: number; cafeOpen: number; newMembers: number; eventsToday: number }
+  today: { bookedHours: number; openHours: number; games: number; played: number; moneyIn: number; cafeOrders: number; cafeOpen: number; newMembers: number; eventsToday: number; newEnquiries: number }
   week: { bookedHours: number; openHours: number; events: number; eventTaken: number; eventSpots: number; lessons: number; lessonTaken: number; lessonSpots: number }
   members: { total: number; active: number; lapsed: number; neverPlayed: number }
   owed: { dinks: number; dinksRupees: number; expiring30: number; packsActive: number; packGames: number; packSales30: number; packRevenue30: number }
@@ -468,6 +468,44 @@ export interface OpenGame {
   players: { id: string; name: string; host: boolean }[]
   mine: boolean
   hosting: boolean
+}
+
+// ---- Group bookings ---------------------------------------------------------------
+
+export type GroupKind = 'CORPORATE' | 'PARTY' | 'OTHER'
+
+export interface GroupPackage {
+  id: string
+  name: string
+  kind: GroupKind
+  description: string | null
+  includes: string[]
+  priceFrom: number | null
+  priceUnit: 'PERSON' | 'GROUP'
+  minPeople: number
+  maxPeople: number
+  active: boolean
+  sortOrder: number
+}
+
+export type EnquiryStatus = 'NEW' | 'CONTACTED' | 'QUOTED' | 'BOOKED' | 'LOST'
+
+export interface GroupEnquiry {
+  id: string
+  packageName: string | null
+  kind: GroupKind
+  name: string
+  company: string | null
+  phone: string
+  email: string | null
+  people: number
+  date: string | null
+  time: 'MORNING' | 'AFTERNOON' | 'EVENING' | 'FLEXIBLE'
+  notes: string | null
+  status: EnquiryStatus
+  adminNote: string | null
+  createdAt: string
+  updatedAt: string
 }
 
 export interface Level {

@@ -25,7 +25,9 @@ function Gate({ children }: { children: ReactNode }) {
   const { me } = useAuth()
   const [, setSkipped] = useState(0)
   // Leaving club emails works from the link alone, signed in or not.
-  if (usePathname()?.startsWith('/club/unsubscribe')) return <div className="site-root grain min-h-svh">{children}</div>
+  // Pages open to everyone, signed in or not: leaving club emails, and team and party enquiries.
+  const path = usePathname() ?? ''
+  if (path.startsWith('/club/unsubscribe') || path.startsWith('/club/groups')) return <div className="site-root grain min-h-svh">{children}</div>
   if (me === undefined) {
     return (
       <div className="site-root grid min-h-svh place-items-center">

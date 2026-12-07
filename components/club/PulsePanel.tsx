@@ -74,9 +74,15 @@ export function PulsePanel() {
           <Tile label="Café right now" tone={t.cafeOpen > 0 ? 'amber' : 'cream'} sub={`${t.cafeOrders} orders today`} href="/club/desk/kitchen">
             <CountUp value={t.cafeOpen} /> <span className="text-sm font-semibold text-mist/60">open</span>
           </Tile>
-          <Tile label="New members" sub={t.eventsToday ? `${t.eventsToday} event${t.eventsToday === 1 ? '' : 's'} today` : 'No events today'}>
-            <CountUp value={t.newMembers} />
-          </Tile>
+          {t.newEnquiries > 0 ? (
+            <Tile label="Group enquiries" tone="amber" sub="New, waiting for a call" href="/club/admin/groups">
+              <CountUp value={t.newEnquiries} />
+            </Tile>
+          ) : (
+            <Tile label="New members" sub={t.eventsToday ? `${t.eventsToday} event${t.eventsToday === 1 ? '' : 's'} today` : 'No events today'}>
+              <CountUp value={t.newMembers} />
+            </Tile>
+          )}
         </div>
       </section>
 
