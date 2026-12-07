@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { ApiError, EVENT_KINDS, api, post, type ClubEvent, type EventBoard } from '@/lib/club/api'
+import { ApiError, EVENT_KINDS, api, post, type ClubEvent, type EventBoard, type WaitEntry } from '@/lib/club/api'
 import { Page, PageHeader } from '@/components/club/ui'
 import { BallLoader } from '@/components/club/motion'
 import { DinkyFigure } from '@/components/dinky/DinkyFigure'
@@ -100,6 +100,40 @@ export function Events() {
   )
 }
 
+/** A full event: join its waitlist, or see you're on it. Someone dropping out tells everyone waiting. */
+function EventWait({ eventId }: { eventId: string }) {
+  const queries = useQueryClient()
+  const list = useQuery({ queryKey: ['waitlist'], queryFn: () => api<WaitEntry[]>('/me/waitlist') })
+  const entry = list.data?.find((w) => w.eventId === eventId)
+  const [error, setError] = useState<string | null>(null)
+  const join = useMutation({
+    mutationFn: () => post<WaitEntry>('/me/waitlist', { eventId }),
+    onSuccess: () => queries.invalidateQueries({ queryKey: ['waitlist'] }),
+    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not join the waitlist.'),
+  })
+  const leave = useMutation({
+    mutationFn: (id: string) => post(`/me/waitlist/${id}/leave`),
+    onSuccess: () => queries.invalidateQueries({ queryKey: ['waitlist'] }),
+  })
+  if (entry) {
+    return (
+      <span className="flex items-center gap-3 text-sm">
+        <span className="font-semibold text-lilac">{entry.status === 'NOTIFIED' ? 'A spot opened up!' : 'On the waitlist ✓'}</span>
+        <button type="button" onClick={() => leave.mutate(entry.id)} className="text-mist/50 underline underline-offset-4">Leave</button>
+      </span>
+    )
+  }
+  return (
+    <span className="flex flex-col gap-1">
+      <button type="button" onClick={() => join.mutate()} disabled={join.isPending}
+        className="club-press rounded-full border border-lilac/50 px-5 py-2 text-sm font-bold text-lilac hover:bg-lilac/10 disabled:opacity-50">
+        {join.isPending ? 'Adding you…' : 'Full. Join the waitlist'}
+      </button>
+      {error && <span className="text-xs text-coral">{error}</span>}
+    </span>
+  )
+}
+
 export function EventCard({ event: e, busy, error, onRegister, onCancel }: {
   event: ClubEvent
   busy: boolean
@@ -153,13 +187,15 @@ export function EventCard({ event: e, busy, error, onRegister, onCancel }: {
               </button>
             )}
           </>
+        ) : left === 0 ? (
+          <EventWait eventId={e.id} />
         ) : (
           <button
             onClick={onRegister}
-            disabled={busy || left === 0}
+            disabled={busy}
             className="club-press rounded-full bg-lime px-5 py-2 text-sm font-bold text-night disabled:bg-white/10 disabled:text-mist/50"
           >
-            {busy ? 'Signing you up…' : left === 0 ? 'Full' : 'Sign me up'}
+            {busy ? 'Signing you up…' : 'Sign me up'}
           </button>
         )}
       </div>

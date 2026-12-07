@@ -13,6 +13,8 @@ import { LevelCard } from '@/components/club/LevelCard'
 import { ChallengesCard } from '@/components/club/ChallengesCard'
 import { AppCard } from '@/components/club/AppCard'
 import { HappyHourCard } from '@/components/club/HappyHourCard'
+import { FeedbackCard } from '@/components/club/FeedbackCard'
+import { WaitlistCard } from '@/components/club/WaitlistCard'
 import { PageHeader } from '@/components/club/ui'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { CountUp } from '@/components/club/motion'
@@ -152,6 +154,8 @@ export function Home({ me }: { me: Me }) {
       </div>
 
       <div className="club-stagger mt-5 grid gap-5 lg:grid-cols-2">
+        <WaitlistCard />
+        <FeedbackCard />
         <HappyHourCard />
         <AppCard />
         <ChallengesCard />

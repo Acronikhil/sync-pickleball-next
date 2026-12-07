@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ApiError, api, post, type Availability, type Booking, type Chips, type Slot, type MyPacks } from '@/lib/club/api'
+import { ApiError, api, post, type Availability, type Booking, type Chips, type Slot, type MyPacks, type WaitEntry } from '@/lib/club/api'
 import { BookingOptions } from '@/components/club/BookingOptions'
 import { BallLoader, Celebrate } from '@/components/club/motion'
 import { PageHeader } from '@/components/club/ui'
@@ -96,6 +96,24 @@ export function Book() {
     book.reset()
   }
 
+  // The waitlist: a full time can be waited for, and we say so on the slot.
+  const waitlist = useQuery({ queryKey: ['waitlist'], queryFn: () => api<WaitEntry[]>('/me/waitlist') })
+  const [waitNote, setWaitNote] = useState<string | null>(null)
+  const slotInstant = (start: string) => new Date(`${date}T${start.slice(0, 5)}:00+05:30`).getTime()
+  const isWaiting = (start: string) => (waitlist.data ?? []).some((w) => !w.eventId && new Date(w.startsAt).getTime() === slotInstant(start))
+  const isPast = (start: string) => slotInstant(start) <= Date.now()
+  const join = useMutation({
+    mutationFn: (start: string) => post<WaitEntry>('/me/waitlist', { date, start }),
+    onSuccess: (w) => {
+      setWaitNote(`You're on the waitlist for ${w.what}. We'll tell you the moment a court frees up.`)
+      queries.invalidateQueries({ queryKey: ['waitlist'] })
+    },
+    onError: (e) => {
+      setWaitNote(e instanceof ApiError ? e.message : 'Could not join the waitlist. Please try again.')
+      queries.invalidateQueries({ queryKey: ['availability', date] })
+    },
+  })
+
   function pickSlot(i: number) {
     // Picking a time is real booking intent (just looking at the page isn't).
     booking.started()
@@ -166,29 +184,46 @@ export function Book() {
 
       {/* Times */}
       <h2 className="mt-6 text-sm font-semibold text-mist/70">Start time</h2>
+      {waitNote && (
+        <p className="club-rise mt-2 rounded-xl bg-lilac/10 px-3 py-2 text-sm text-lilac" role="status">
+          {waitNote} <button type="button" onClick={() => setWaitNote(null)} className="ml-1 text-xs text-mist/50 underline">OK</button>
+        </p>
+      )}
       {day.isLoading && <BallLoader label="Finding free courts" />}
       {day.data && slots.length === 0 && <p className="mt-3 text-mist/60">The club is closed on this day.</p>}
       <div key={date} className="club-stagger mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
         {slots.map((s, i) => {
           const full = s.freeCourts.length === 0
           const active = i === startIndex
+          // A full time later on can be waited for; one that's gone can't.
+          const canWait = full && !isPast(s.start)
+          const waiting = canWait && isWaiting(s.start)
           return (
             <button
               key={s.start}
-              disabled={full}
-              onClick={() => pickSlot(i)}
+              disabled={full && !canWait}
+              onClick={() => {
+                if (!full) return pickSlot(i)
+                if (waiting) return setWaitNote(`You're already on the waitlist for ${clock(s.start)}.`)
+                if (window.confirm(`${clock(s.start)} is full. Join the waitlist? We'll tell you the moment a court frees up.`)) join.mutate(s.start)
+              }}
               aria-pressed={active}
+              title={canWait ? (waiting ? 'You are on the waitlist' : 'Full. Tap to join the waitlist') : undefined}
               className={`club-press rounded-xl border px-2 py-2.5 text-center transition ${
                 active
                   ? 'club-chosen border-lime bg-lime/15 text-lime'
-                  : full
-                    ? 'cursor-not-allowed border-white/5 text-mist/25 line-through'
-                    : 'border-white/10 bg-white/[0.03] hover:-translate-y-0.5 hover:border-white/30'
+                  : waiting
+                    ? 'border-lilac/40 bg-lilac/10 text-lilac'
+                    : canWait
+                      ? 'border-dashed border-white/15 text-mist/45 hover:border-lilac/50 hover:text-lilac'
+                      : full
+                        ? 'cursor-not-allowed border-white/5 text-mist/25 line-through'
+                        : 'border-white/10 bg-white/[0.03] hover:-translate-y-0.5 hover:border-white/30'
               }`}
             >
               <span className="block font-semibold">{clock(s.start)}</span>
               <span className={`block text-xs ${full ? '' : 'text-mist/55'}`}>
-                {full ? 'Full' : (
+                {waiting ? 'On waitlist' : canWait ? 'Full · wait' : full ? 'Full' : (
                   <>
                     {s.fullPrice && <span className="mr-1 text-mist/35 line-through">{rupees(s.fullPrice)}</span>}
                     {rupees(s.price)}

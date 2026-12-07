@@ -48,6 +48,7 @@ export const ICONS = {
   whistle: 'M3 12a5 5 0 0 0 9.6 2H21V9h-8.4A5 5 0 0 0 3 12zM14 9V6h3M8 12h.01',
   badge: 'M8 4h8v3H8zM6 7h12a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 11.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8.5 18c.6-1.2 2-2 3.5-2s2.9.8 3.5 2',
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
 } as const
 
@@ -101,6 +102,7 @@ export const NAV: NavGroup[] = [
       { href: '/club/admin/packs', label: 'Packs and coaching', icon: 'ticket' },
       { href: '/club/admin/campaigns', label: 'Email members', icon: 'mail' },
       { href: '/club/admin/players', label: 'Players', icon: 'people' },
+      { href: '/club/admin/feedback', label: 'Feedback', icon: 'star' },
       { href: '/club/admin/team', label: 'Team', icon: 'badge' },
       { href: '/club/admin/traffic', label: 'Website traffic', icon: 'globe' },
       { href: '/club/admin/cafe-insights', label: 'Café insights', icon: 'cup' },

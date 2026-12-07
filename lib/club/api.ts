@@ -416,6 +416,33 @@ export interface Pulse {
   regulars: { name: string | null; games: number; tier: Tier }[]
 }
 
+// ---- Feedback and waitlist -----------------------------------------------------------
+
+export interface FeedbackPending {
+  id: string
+  startsAt: string
+  court: string | null
+}
+
+export interface FeedbackSummary {
+  asked: number
+  answered: number
+  average: number
+  stars: number[]
+  toGoogle: number
+  recent: { id: string; name: string | null; phone: string | null; rating: number; comment: string | null; wantsCall: boolean; reviewed: boolean; playedAt: string; answeredAt: string }[]
+}
+
+export interface WaitEntry {
+  id: string
+  eventId: string | null
+  startsAt: string
+  endsAt: string | null
+  what: string
+  status: 'WAITING' | 'NOTIFIED'
+  notifiedAt: string | null
+}
+
 export interface Level {
   tier: Tier
   games: number
