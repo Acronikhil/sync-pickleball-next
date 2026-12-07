@@ -15,6 +15,7 @@ import { AppCard } from '@/components/club/AppCard'
 import { HappyHourCard } from '@/components/club/HappyHourCard'
 import { FeedbackCard } from '@/components/club/FeedbackCard'
 import { WaitlistCard } from '@/components/club/WaitlistCard'
+import { OpenGamesNudge } from '@/components/club/OpenGamesNudge'
 import { PageHeader } from '@/components/club/ui'
 import { DinkyMascot } from '@/components/dinky/DinkyMascot'
 import { CountUp } from '@/components/club/motion'
@@ -157,6 +158,7 @@ export function Home({ me }: { me: Me }) {
         <WaitlistCard />
         <FeedbackCard />
         <HappyHourCard />
+        <OpenGamesNudge />
         <AppCard />
         <ChallengesCard />
         <LevelCard />

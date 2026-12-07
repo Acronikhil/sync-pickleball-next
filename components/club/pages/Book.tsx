@@ -138,6 +138,9 @@ export function Book() {
           <Row label="Pay at the club" value={rupees(done.toPay)} strong />
         </div>
         <p className="mt-5 text-sm text-lime">You'll earn {done.chipsToEarn} Dinks once you've played.</p>
+        <Link href={`/club/open-games?booking=${done.id}`} className="mx-auto mt-4 block max-w-xs rounded-2xl border border-lilac/30 bg-lilac/10 px-4 py-3 text-sm font-semibold text-lilac">
+          Need players? Post it as an open game →
+        </Link>
         <div className="mt-8 flex flex-col gap-3">
           <Link href="/club/games" className="club-press rounded-xl bg-lime py-3.5 font-semibold text-night">See my games</Link>
           <Link href="/club/cafe" className="club-press rounded-xl border border-white/15 py-3 font-semibold">Pre-order from the café ☕</Link>

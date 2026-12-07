@@ -193,12 +193,14 @@ export function ClubShell({ me, children }: { me: Me; children: ReactNode }) {
   const onMemberPage = member.some((g) => g.items.some((i) => isCurrent(pathname, i.href)))
   const showMember = memberOpen || onMemberPage
   // Phone tabs: the admin's most used pages, a staff member's own screens, or Play for members.
-  const tabs = admin ? ADMIN_TABS : team ? mine.flatMap((g) => g.items).slice(0, 4) : NAV[0].items
+  const tabs = admin ? ADMIN_TABS : team ? mine.flatMap((g) => g.items).slice(0, 4) : NAV[0].items.slice(0, 4)
   const home = team && !admin ? tabs[0]?.href ?? '/club' : homeFor(me.role)
   // A quick switcher on phones for the section you're in (players have Play in the bottom tabs).
   const section = groups.find((g) => (team || g.title !== 'Play') && g.items.some((i) => isCurrent(pathname, i.href)))
   // Play is in the bottom tabs, so the sheet has everything else.
-  const sheetGroups = team ? [...mine, ...member] : groups.filter((g) => g.title !== 'Play')
+  // Members: whatever of Play didn't fit in the tabs, then the rest.
+  const sheetGroups = team ? [...mine, ...member]
+    : [{ ...NAV[0], items: NAV[0].items.slice(4) }, ...groups.filter((g) => g.title !== 'Play')].filter((g) => g.items.length > 0)
   // Home, the Store and the café (where he's the waiter) have their own Dinky,
   // so the shell's steps aside there.
   const dinkyInPage = ['/club', '/club/store', '/club/cafe'].some((p) => isCurrent(pathname, p))

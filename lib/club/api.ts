@@ -443,6 +443,33 @@ export interface WaitEntry {
   notifiedAt: string | null
 }
 
+// ---- Open games ---------------------------------------------------------------------
+
+export type GameLevel = 'ANY' | 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
+
+export const LEVEL_NAMES: Record<GameLevel, string> = {
+  ANY: 'Any level',
+  BEGINNER: 'Beginner',
+  INTERMEDIATE: 'Intermediate',
+  ADVANCED: 'Advanced',
+}
+
+export interface OpenGame {
+  id: string
+  startsAt: string
+  endsAt: string
+  level: GameLevel
+  spots: number
+  note: string | null
+  status: 'OPEN' | 'FULL' | 'CANCELLED' | 'NO_COURT'
+  booked: boolean
+  court: string | null
+  pricePerHead: number
+  players: { id: string; name: string; host: boolean }[]
+  mine: boolean
+  hosting: boolean
+}
+
 export interface Level {
   tier: Tier
   games: number
