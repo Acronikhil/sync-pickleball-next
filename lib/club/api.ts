@@ -443,6 +443,86 @@ export interface WaitEntry {
   notifiedAt: string | null
 }
 
+// ---- Leagues and ladders ------------------------------------------------------------
+
+export type LeagueFormat = 'LADDER' | 'LEAGUE'
+export type LeaguePlay = 'SINGLES' | 'DOUBLES'
+export type LeagueStatus = 'OPEN' | 'RUNNING' | 'DONE' | 'CANCELLED'
+
+export interface League {
+  id: string
+  name: string
+  format: LeagueFormat
+  play: LeaguePlay
+  description: string | null
+  level: GameLevel
+  entryFee: number
+  maxSides: number
+  startsOn: string
+  weeks: number | null
+  endsOn: string | null
+  challengeRange: number
+  playDays: number
+  matchChips: number
+  winChips: number
+  firstChips: number
+  secondChips: number
+  thirdChips: number
+  status: LeagueStatus
+  sides: number
+  mySide: string | null
+  myPlace: number | null
+  disputed: number
+}
+
+export interface LeagueRow {
+  sideId: string
+  place: number
+  name: string
+  played: number
+  won: number
+  lost: number
+  gamesFor: number
+  gamesAgainst: number
+  pointsFor: number
+  pointsAgainst: number
+  me: boolean
+  canChallenge: boolean
+  busy: boolean
+}
+
+export interface LeagueMatch {
+  id: string
+  round: number | null
+  dueOn: string
+  status: 'SCHEDULED' | 'REPORTED' | 'DISPUTED' | 'CONFIRMED' | 'VOID'
+  sideA: string
+  nameA: string
+  sideB: string
+  nameB: string
+  games: string | null
+  winner: string | null
+  reportedAt: string | null
+  mine: boolean
+  action: 'PLAY' | 'CONFIRM' | 'WAIT' | null
+}
+
+export interface LeagueSide {
+  id: string
+  name: string
+  phones: string[]
+  position: number | null
+  paid: boolean
+  status: 'ACTIVE' | 'LEFT'
+}
+
+export interface LeagueDetail {
+  league: League
+  table: LeagueRow[]
+  matches: LeagueMatch[]
+  sides: LeagueSide[]
+}
+
 // ---- Open games ---------------------------------------------------------------------
 
 export type GameLevel = 'ANY' | 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
