@@ -36,14 +36,32 @@ export function parseChange(sha: string, at: string, message: string): SiteChang
   };
 }
 
-/** The latest publishes, newest first. */
+/**
+ * Whether a commit came from the website editor. Publishes from the editor
+ * start with "Site update:" and the publish worker signs them with a
+ * "Published-by:" line, which a commit pushed by hand doesn't have. Older
+ * publishes, from before the signing, start with "Update site content via
+ * admin". Anything else touching the content file was pushed straight to
+ * GitHub and is left out of the history.
+ */
+export function isEditorPublish(message: string): boolean {
+  const first = message.split("\n")[0]?.trim() ?? "";
+  if (/^update site content via admin/i.test(first)) return true;
+  return /^site update:/i.test(first) && /^published-by:/im.test(message);
+}
+
+/** The latest publishes from the editor, newest first. */
 export async function siteHistory(perPage = 30): Promise<SiteChange[]> {
   const { owner, name } = siteConfig.repo;
-  const url = `${API}/repos/${owner}/${name}/commits?path=${encodeURIComponent(siteConfig.contentPath)}&sha=${siteConfig.repo.branch ?? "main"}&per_page=${perPage}`;
+  // Ask for more than needed, since commits pushed from GitHub are dropped.
+  const url = `${API}/repos/${owner}/${name}/commits?path=${encodeURIComponent(siteConfig.contentPath)}&sha=${siteConfig.repo.branch ?? "main"}&per_page=100`;
   const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
   if (!res.ok) throw new Error(res.status === 403 ? "GitHub is busy. Try again in a few minutes." : "Couldn't load the history.");
   const commits = (await res.json()) as { sha: string; commit: { message: string; committer: { date: string } } }[];
-  return commits.map((c) => parseChange(c.sha, c.commit.committer.date, c.commit.message));
+  return commits
+    .filter((c) => isEditorPublish(c.commit.message))
+    .slice(0, perPage)
+    .map((c) => parseChange(c.sha, c.commit.committer.date, c.commit.message));
 }
 
 /** Where a publish is on its way to the live site. */
