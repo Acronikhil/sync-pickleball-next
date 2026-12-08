@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
-export const TOUR_DONE_KEY = "sync-admin-tour-done";
+// Bumped when the tour gains steps, so everyone sees the new ones once.
+export const TOUR_DONE_KEY = "sync-admin-tour-done-2";
 
 const STEPS = [
   { target: "rail", title: "Pick what to edit", body: "Everything on the site is grouped here. Click an area to open it." },
@@ -10,6 +11,8 @@ const STEPS = [
   { target: "preview", title: "See it like a visitor", body: "The preview updates as you type. Switch between desktop and phone above it." },
   { target: "status", title: "Your work is kept safe", body: "Edits stay in this browser until you publish, so you can close the tab and come back later." },
   { target: "publish", title: "Publish when you are ready", body: "This puts your changes on the live site. They show up in about a minute." },
+  { target: "history", title: "See who changed what", body: "Settings has the change history: every publish made in this editor, who published it and when. Changes made straight on GitHub aren't listed there." },
+  { target: "theme", title: "Light or dark", body: "Pick the look that's easier on your eyes. The editor follows your device until you choose, then remembers it." },
   { target: "help", title: "Help is always here", body: "Open the guide for step by step help, or replay this tour any time." },
 ];
 

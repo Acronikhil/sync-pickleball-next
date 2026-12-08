@@ -70,6 +70,24 @@ const TOPICS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
+    title: "Change history",
+    body: (
+      <>
+        <p>The <strong>Settings</strong> area lists every publish made in this editor, newest first: what changed, who published it and when. Tap one to see each change.</p>
+        <p>Only publishes from the editor are listed. Updates the developer makes straight on GitHub don&apos;t show up there.</p>
+      </>
+    ),
+  },
+  {
+    title: "Light and dark",
+    body: (
+      <>
+        <p>The sun and moon button at the top switches the editor between a light and a dark look. Until you pick one it matches your device, and after that it remembers your choice in this browser.</p>
+        <p>This only changes the editor. The live site looks the same either way.</p>
+      </>
+    ),
+  },
+  {
     title: "Troubleshooting",
     body: (
       <>
