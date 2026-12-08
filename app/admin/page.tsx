@@ -35,6 +35,7 @@ import { SectionEditor } from "@/components/admin/SectionEditor";
 import { PreviewFrame, type PreviewDevice } from "@/components/admin/PreviewFrame";
 import { AdminHelp } from "@/components/admin/AdminHelp";
 import { AdminTour, TOUR_DONE_KEY } from "@/components/admin/AdminTour";
+import { ThemeToggle, useAdminTheme } from "@/components/admin/ThemeToggle";
 import { UploadProvider } from "@/components/admin/UploadContext";
 import { GoogleSignInButton } from "@/components/admin/GoogleSignInButton";
 import {
@@ -190,6 +191,7 @@ export default function AdminPage() {
   const [device, setDevice] = useState<PreviewDevice>("desktop");
   const [helpOpen, setHelpOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
+  const { theme, toggle: toggleTheme } = useAdminTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const tokenRef = useRef<string | null>(null);
 
@@ -583,6 +585,8 @@ export default function AdminPage() {
             </button>
           )}
 
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+
           <button
             type="button"
             className="a-btn a-btn-quiet a-btn-icon"
@@ -660,6 +664,7 @@ export default function AdminPage() {
                 type="button"
                 className={`a-rail-item ${area === item.id ? "is-active" : ""}`}
                 aria-current={area === item.id ? "page" : undefined}
+                data-tour={item.id === "settings" ? "history" : undefined}
                 onClick={() => {
                   setArea(item.id);
                   setMobileView("editor");
@@ -896,7 +901,7 @@ export default function AdminPage() {
                   <div className="a-card-body">
                     <p className="a-label">Change history</p>
                     <p className="a-hint">
-                      Every publish, newest first: what changed, who published it and when. Tap one to see the details.
+                      Every publish made in this editor, newest first: what changed, who published it and when. Tap one to see the details. Updates made straight on GitHub aren&apos;t listed.
                     </p>
                     <SiteHistory refreshKey={historyKey} />
                   </div>
