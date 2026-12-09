@@ -12,7 +12,7 @@ import { BusinessPanel } from '@/components/club/BusinessPanel'
 import { PulsePanel } from '@/components/club/PulsePanel'
 
 const CHIP_REASONS: Record<string, string> = {
-  WELCOME: 'Welcome bonus', BOOKING: 'Games played', REFERRAL: 'Referrals', BIRTHDAY: 'Birthdays', STREAK: 'Weekly streaks', CHALLENGE: 'Challenges', WINBACK: 'Win-back gifts',
+  WELCOME: 'Welcome bonus', BOOKING: 'Games played', REFERRAL: 'Referrals', BIRTHDAY: 'Birthdays', STREAK: 'Weekly streaks', CHALLENGE: 'Challenges', WINBACK: 'Win-back gifts', GIFT: 'Gift cards',
   EVENT: 'Events', CAFE: 'Café orders', ADJUST: 'Added by the club',
 }
 

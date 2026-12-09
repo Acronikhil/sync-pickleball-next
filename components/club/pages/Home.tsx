@@ -29,6 +29,7 @@ const REASONS: Record<string, string> = {
   STREAK: 'Weeks-in-a-row reward',
   CHALLENGE: 'Challenge done',
   WINBACK: 'We miss you gift',
+  GIFT: 'Gift card',
   EVENT: 'Event',
   CAFE: 'Café order',
   REDEEM: 'Spent',

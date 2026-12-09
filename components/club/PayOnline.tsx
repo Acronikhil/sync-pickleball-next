@@ -2,12 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { ApiError, api, post, type Booking, type CafeOrder, type ClubEvent, type PackType } from '@/lib/club/api'
+import { ApiError, api, post, type Booking, type CafeOrder, type ClubEvent, type GiftCard, type PackType } from '@/lib/club/api'
 import { rupees } from '@/lib/club/time'
 
 interface Payment {
   id: string
-  kind: 'BOOKING' | 'CAFE_ORDER' | 'EVENT_ENTRY' | 'PACK'
+  kind: 'BOOKING' | 'CAFE_ORDER' | 'EVENT_ENTRY' | 'PACK' | 'GIFT'
   refId: string
   amount: number
   gateway: 'fake' | 'cashfree' | 'razorpay' | string
@@ -164,5 +164,14 @@ export function PayPackOnline({ type }: { type: PackType }) {
   return (
     <PayButton path={`/me/packs/buy/${type.id}`} amount={type.price} what={type.name} refresh={[['packs']]}
       label={`Buy for ${rupees(type.price)}`} />
+  )
+}
+
+/** A gift card waiting for its payment. It gets its code as soon as the payment is confirmed. */
+export function PayGiftOnline({ gift }: { gift: GiftCard }) {
+  if (gift.status !== 'PENDING') return null
+  return (
+    <PayButton path={`/me/gifts/${gift.id}/pay`} amount={gift.price} what="Sync gift card" refresh={[['gifts']]}
+      label={`Pay ${rupees(gift.price)}`} />
   )
 }

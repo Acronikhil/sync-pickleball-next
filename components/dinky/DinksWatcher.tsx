@@ -14,6 +14,7 @@ const WHY: Record<string, string> = {
   STREAK: 'For playing every week!',
   CHALLENGE: 'Challenge done!',
   WINBACK: 'We missed you!',
+  GIFT: 'A gift from a friend!',
   EVENT: 'For playing the event',
   CAFE: 'From your café order',
   ADJUST: 'A little extra from us',

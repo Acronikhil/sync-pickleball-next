@@ -24,10 +24,9 @@ const laterKey = (id: string) => `sync_profile_later:${id}`
 function Gate({ children }: { children: ReactNode }) {
   const { me } = useAuth()
   const [, setSkipped] = useState(0)
-  // Leaving club emails works from the link alone, signed in or not.
-  // Pages open to everyone, signed in or not: leaving club emails, and team and party enquiries.
+  // Pages open to everyone, signed in or not: leaving club emails, team and party enquiries, and opening a gift.
   const path = usePathname() ?? ''
-  if (path.startsWith('/club/unsubscribe') || path.startsWith('/club/groups')) return <div className="site-root grain min-h-svh">{children}</div>
+  if (path.startsWith('/club/unsubscribe') || path.startsWith('/club/groups') || path.replace(/\/$/, '') === '/club/gift') return <div className="site-root grain min-h-svh">{children}</div>
   if (me === undefined) {
     return (
       <div className="site-root grid min-h-svh place-items-center">

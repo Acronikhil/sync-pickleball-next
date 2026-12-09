@@ -390,6 +390,58 @@ export interface Pack {
   usable: boolean
 }
 
+export type GiftKind = 'DINKS' | 'PACK'
+
+export interface GiftOptions {
+  packs: PackType[]
+  minRupees: number
+  maxRupees: number
+  paisePerDink: number
+}
+
+/** A gift card. The code only appears once it's paid. */
+export interface GiftCard {
+  id: string
+  code: string | null
+  kind: GiftKind
+  price: number
+  dinks: number | null
+  packName: string | null
+  packGames: number | null
+  packDays: number | null
+  fromName: string
+  toName: string | null
+  message: string | null
+  status: 'PENDING' | 'ACTIVE' | 'REDEEMED' | 'CANCELLED'
+  paidVia: string | null
+  paidAt: string | null
+  expiresAt: string | null
+  redeemedByName: string | null
+  redeemedAt: string | null
+}
+
+/** What a gift code holds, for the person who received it. */
+export interface GiftPreview {
+  kind: GiftKind
+  dinks: number | null
+  packName: string | null
+  packGames: number | null
+  packDays: number | null
+  fromName: string
+  toName: string | null
+  message: string | null
+  state: 'READY' | 'REDEEMED' | 'EXPIRED' | 'NONE'
+  expiresAt: string | null
+}
+
+export interface GiftRedeemed {
+  kind: GiftKind
+  dinks: number | null
+  packName: string | null
+  packGames: number | null
+  fromName: string
+}
+
 export interface MyPacks {
   packs: Pack[]
   gamesLeft: number
