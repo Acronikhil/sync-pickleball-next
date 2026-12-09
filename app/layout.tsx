@@ -184,6 +184,9 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
+        {/* Anonymous visit counter for dubeynikhil.in's admin dashboard (no personal data).
+            The website editor under /admin is not counted. */}
+        <script defer src="https://dubeynikhil.in/t.js" data-app="sync" data-skip="/admin*" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
