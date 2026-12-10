@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, api, post, type Availability, type Booking } from '@/lib/club/api'
 import { Select } from '@/components/club/Select'
+import { ClosureNotes } from '@/components/club/ClosureNotes'
 import { clock, dayOf, rupees } from '@/lib/club/time'
 
 /** Book a court for someone at the desk or on the phone. The slot under way can still be booked. */
@@ -43,6 +44,7 @@ export function WalkInForm({ date, onDone }: { date: string; onDone: (b: Booking
   return (
     <form onSubmit={submit} className="mt-4 space-y-3 rounded-2xl border border-lime/30 bg-lime/[0.04] p-4 text-sm">
       <p className="font-display font-bold">Walk-in for {dayOf(date)}</p>
+      <ClosureNotes closures={day.data?.closures} />
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div>
           <span className="text-mist/70">Start</span>

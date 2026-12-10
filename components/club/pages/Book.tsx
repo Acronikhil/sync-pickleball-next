@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ApiError, api, post, type Availability, type Booking, type Chips, type Slot, type MyPacks, type WaitEntry } from '@/lib/club/api'
 import { BookingOptions } from '@/components/club/BookingOptions'
+import { ClosureNotes, clubClosedAt } from '@/components/club/ClosureNotes'
 import { BallLoader, Celebrate } from '@/components/club/motion'
 import { PageHeader } from '@/components/club/ui'
 import { booking } from '@/lib/dinky/booking'
@@ -192,14 +193,17 @@ export function Book() {
           {waitNote} <button type="button" onClick={() => setWaitNote(null)} className="ml-1 text-xs text-mist/50 underline">OK</button>
         </p>
       )}
+      <ClosureNotes closures={day.data?.closures} className="mt-2" />
       {day.isLoading && <BallLoader label="Finding free courts" />}
       {day.data && slots.length === 0 && <p className="mt-3 text-mist/60">The club is closed on this day.</p>}
       <div key={date} className="club-stagger mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
         {slots.map((s, i) => {
           const full = s.freeCourts.length === 0
           const active = i === startIndex
+          // Closed for the whole club: nothing to wait for.
+          const shut = full && !!clubClosedAt(day.data?.closures, date, s.start, day.data?.slotMinutes ?? 60)
           // A full time later on can be waited for; one that's gone can't.
-          const canWait = full && !isPast(s.start)
+          const canWait = full && !shut && !isPast(s.start)
           const waiting = canWait && isWaiting(s.start)
           return (
             <button
@@ -226,7 +230,7 @@ export function Book() {
             >
               <span className="block font-semibold">{clock(s.start)}</span>
               <span className={`block text-xs ${full ? '' : 'text-mist/55'}`}>
-                {waiting ? 'On waitlist' : canWait ? 'Full · wait' : full ? 'Full' : (
+                {waiting ? 'On waitlist' : canWait ? 'Full · wait' : shut ? 'Closed' : full ? 'Full' : (
                   <>
                     {s.fullPrice && <span className="mr-1 text-mist/35 line-through">{rupees(s.fullPrice)}</span>}
                     {rupees(s.price)}

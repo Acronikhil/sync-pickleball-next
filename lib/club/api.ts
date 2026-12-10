@@ -730,6 +730,33 @@ export interface Availability {
   maxChipShare: number
   courts: Court[]
   slots: Slot[]
+  /** Courts shut that day, with the note players see. */
+  closures?: Closure[]
+}
+
+/** A court (or the whole club, when courtId is null) closed for a while. */
+export interface Closure {
+  id: string
+  courtId: string | null
+  courtName: string | null
+  startsAt: string
+  endsAt: string
+  reason: string
+}
+
+/** A booking already in a closure's time, for the admin to call about. */
+export interface ClosureClash {
+  bookingId: string
+  courtName: string
+  startsAt: string
+  endsAt: string
+  playerName: string | null
+  playerPhone: string | null
+}
+
+export interface ClosureRow {
+  closure: Closure
+  clashes: ClosureClash[]
 }
 
 export type BookingStatus = 'CONFIRMED' | 'PLAYED' | 'CANCELLED' | 'NO_SHOW' | 'CLAIMED' | 'REJECTED'

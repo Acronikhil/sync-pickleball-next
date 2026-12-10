@@ -2,8 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { ApiError, api, patch, post, put, type CourtRow, type PartnerLinks, type PriceRow } from '@/lib/club/api'
-import { rupees } from '@/lib/club/time'
+import { ApiError, api, patch, post, put, type ClosureClash, type ClosureRow, type CourtRow, type PartnerLinks, type PriceRow } from '@/lib/club/api'
+import { addDays, dayOf, rupees, timeOf, todayIso } from '@/lib/club/time'
+import { closureWhen, closureWho } from '@/components/club/ClosureNotes'
+import { Select } from '@/components/club/Select'
+import { formatPhone, phoneDigits } from '@/lib/club/phone'
 import { dinkWorth, rupeesFor } from '@/lib/club/dinks'
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -14,6 +17,7 @@ export function AdminVenue() {
     <main className="mx-auto max-w-5xl px-5 pt-6 lg:px-10 lg:pt-10">
       <h1 className="font-display text-2xl font-extrabold">Courts and prices</h1>
       <Courts />
+      <Closures />
       <Prices />
       <DinkValueSetting />
       <Partners />
@@ -38,7 +42,7 @@ function Courts() {
   return (
     <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
       <h2 className="font-display text-lg font-bold">Courts</h2>
-      <p className="mt-1 text-sm text-mist/60">Switch a court off for repairs and players can't book it until you switch it back on.</p>
+      <p className="mt-1 text-sm text-mist/60">Switch a court off and players can't book it until you switch it back on. For a set time, like repairs or a holiday, add a closure below instead.</p>
       <ul className="mt-4 space-y-2">
         {courts.data?.map((c) => (
           <li key={c.id} className="flex items-center gap-3">
@@ -270,5 +274,192 @@ function DinkValueSetting() {
         </div>
       )}
     </section>
+  )
+}
+
+/** Close a court or the whole club for a while, with a note players see on the Book page. */
+function Closures() {
+  const queries = useQueryClient()
+  const list = useQuery({ queryKey: ['admin-closures'], queryFn: () => api<ClosureRow[]>('/admin/closures') })
+  const courts = useQuery({ queryKey: ['admin-courts'], queryFn: () => api<CourtRow[]>('/admin/courts') })
+  const [court, setCourt] = useState('ALL')
+  const [fromDate, setFromDate] = useState(() => addDays(todayIso(), 1))
+  const [toDate, setToDate] = useState('')
+  const [allDay, setAllDay] = useState(true)
+  const [fromTime, setFromTime] = useState('06:00')
+  const [toTime, setToTime] = useState('10:00')
+  const [reason, setReason] = useState('')
+  const [justAdded, setJustAdded] = useState<ClosureRow | null>(null)
+
+  const refresh = () => {
+    queries.invalidateQueries({ queryKey: ['admin-closures'] })
+    queries.invalidateQueries({ queryKey: ['availability'] })
+    queries.invalidateQueries({ queryKey: ['desk-slots'] })
+  }
+  const add = useMutation({
+    mutationFn: () =>
+      post<ClosureRow>('/admin/closures', {
+        courtId: court === 'ALL' ? undefined : court,
+        fromDate,
+        toDate: toDate || undefined,
+        fromTime: allDay ? undefined : fromTime,
+        toTime: allDay ? undefined : toTime,
+        reason,
+      }),
+    onSuccess: (row) => {
+      setJustAdded(row)
+      setReason('')
+      refresh()
+    },
+  })
+  const remove = useMutation({
+    mutationFn: (id: string) => api(`/admin/closures/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      setJustAdded(null)
+      refresh()
+    },
+  })
+
+  const courtOptions = [{ value: 'ALL', label: 'The whole club' }, ...(courts.data ?? []).filter((c) => c.active).map((c) => ({ value: c.id, label: c.name }))]
+  const field = 'club-field mt-1.5 w-full'
+
+  return (
+    <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+      <h2 className="font-display text-lg font-bold">Closures</h2>
+      <p className="mt-1 text-sm text-mist/60">
+        Close a court or the whole club for repairs, a holiday or a private event. Nobody can book it then, and players see your note on the Book page.
+        Games already booked in that time stay booked, so we list them here for you to call.
+      </p>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          add.mutate()
+        }}
+        className="mt-4 grid gap-3 text-sm sm:grid-cols-2"
+      >
+        <div>
+          <span className="text-mist/70">What's closed</span>
+          <Select className="mt-1.5" label="What's closed" value={court} options={courtOptions} onChange={setCourt} />
+        </div>
+        <label className="block">
+          <span className="text-mist/70">Note for players</span>
+          <input className={field} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} placeholder="Resurfacing, Diwali, private event" />
+        </label>
+        <label className="block">
+          <span className="text-mist/70">From</span>
+          <input type="date" className={field} value={fromDate} min={todayIso()} onChange={(e) => setFromDate(e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="text-mist/70">Until (leave empty for one day)</span>
+          <input type="date" className={field} value={toDate} min={fromDate} onChange={(e) => setToDate(e.target.value)} />
+        </label>
+        <label className="flex items-center gap-2 sm:col-span-2">
+          <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} className="size-4 accent-lime" />
+          <span>All day</span>
+        </label>
+        {!allDay && (
+          <>
+            <label className="block">
+              <span className="text-mist/70">From time{toDate ? ` on ${dayOf(fromDate)}` : ''}</span>
+              <input type="time" className={field} value={fromTime} onChange={(e) => setFromTime(e.target.value)} />
+            </label>
+            <label className="block">
+              <span className="text-mist/70">Until time{toDate ? ` on ${dayOf(toDate)}` : ''}</span>
+              <input type="time" className={field} value={toTime} onChange={(e) => setToTime(e.target.value)} />
+            </label>
+          </>
+        )}
+        {add.error && (
+          <p role="alert" className="text-coral sm:col-span-2">
+            {add.error instanceof ApiError ? add.error.message : 'Could not save that. Please try again.'}
+          </p>
+        )}
+        <div className="sm:col-span-2">
+          <button disabled={!reason.trim() || !fromDate || add.isPending} className="rounded-xl bg-lime px-5 py-2.5 font-semibold text-night disabled:opacity-50">
+            {add.isPending ? 'Saving…' : 'Close it'}
+          </button>
+        </div>
+      </form>
+
+      {justAdded && (
+        <div className="club-rise mt-4 rounded-2xl border border-lime/30 bg-lime/[0.05] p-4 text-sm" role="status">
+          <p className="font-semibold">
+            Done. {closureWho(justAdded.closure)} {closureWhen(justAdded.closure)}.
+          </p>
+          {justAdded.clashes.length === 0 ? (
+            <p className="mt-1 text-mist/70">Nobody had booked that time.</p>
+          ) : (
+            <>
+              <p className="mt-1 text-mist/70">
+                {justAdded.clashes.length === 1 ? 'One game was' : `${justAdded.clashes.length} games were`} already booked then. Please let them know:
+              </p>
+              <Clashes clashes={justAdded.clashes} />
+            </>
+          )}
+        </div>
+      )}
+
+      <h3 className="mt-6 text-sm font-semibold text-mist/70">Coming up</h3>
+      {list.data?.length === 0 && <p className="mt-2 text-sm text-mist/50">Nothing closed. Every court is open as usual.</p>}
+      <ul className="mt-2 space-y-2">
+        {list.data?.map(({ closure: k, clashes }) => (
+          <li key={k.id} className="rounded-2xl border border-white/10 bg-night/40 p-3 text-sm">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="font-semibold">{k.reason}</p>
+                <p className="text-mist/60">
+                  {closureWho(k)} {closureWhen(k)}.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={remove.isPending}
+                onClick={() => window.confirm(`Open ${k.courtName ?? 'the club'} again? Players will be able to book that time.`) && remove.mutate(k.id)}
+                className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold hover:border-white/30"
+              >
+                Open it again
+              </button>
+            </div>
+            {clashes.length > 0 && (
+              <details className="mt-2">
+                <summary className="cursor-pointer text-amber-200">
+                  {clashes.length === 1 ? '1 game still booked then' : `${clashes.length} games still booked then`}
+                </summary>
+                <Clashes clashes={clashes} />
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Games booked in a closed time, with a quick way to reach each player. */
+function Clashes({ clashes }: { clashes: ClosureClash[] }) {
+  return (
+    <ul className="mt-2 space-y-1.5">
+      {clashes.map((c) => {
+        const digits = c.playerPhone ? phoneDigits(c.playerPhone) : ''
+        const msg = `Hi${c.playerName ? ` ${c.playerName.split(' ')[0]}` : ''}, this is Sync Pickleball. ${c.courtName} will be closed at ${timeOf(c.startsAt)} on ${dayOf(c.startsAt)}, when you're booked. Can we move your game? Sorry about this.`
+        return (
+          <li key={c.bookingId} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>
+              {dayOf(c.startsAt)}, {timeOf(c.startsAt)} on {c.courtName}: <b>{c.playerName ?? 'Walk-in'}</b>
+              {digits && <span className="text-mist/60"> {formatPhone(digits)}</span>}
+            </span>
+            {digits && (
+              <>
+                <a href={`tel:+91${digits}`} className="text-lime underline">Call</a>
+                <a href={`https://wa.me/91${digits}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" className="text-lime underline">
+                  WhatsApp
+                </a>
+              </>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
