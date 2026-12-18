@@ -308,5 +308,43 @@
       "start": "2027-10-25",
       "end": "2027-11-01"
     }
-  ]
+  ],
+  "party": {
+    "enabled": true,
+    "nudge": true,
+    "nudgeText": "Christmas party at Sync. Save your spot!",
+    "kicker": "Sync Pickleball presents",
+    "title": "The Sync",
+    "titleAccent": "Christmas",
+    "titleScript": "Party",
+    "intro": "Fun games under the lights, music, the café's Christmas specials and a Secret Santa round. Bring your paddle and your best festive outfit.",
+    "highlightsTitle": "What's in the stocking",
+    "highlights": [
+      {
+        "id": "hl-1",
+        "text": "🎄 Christmas mixer games for every level"
+      },
+      {
+        "id": "hl-2",
+        "text": "🎅 Secret Santa and a best-dressed prize"
+      },
+      {
+        "id": "hl-3",
+        "text": "☕ Hot chocolate and festive bites from the café"
+      },
+      {
+        "id": "hl-4",
+        "text": "🎶 Music and lights on the courts"
+      }
+    ],
+    "buttonLabel": "Save my spot",
+    "successTitle": "You're on the list!",
+    "successBody": "We've saved your spots. Show your name at the desk on the night. See you there!",
+    "smallPrint": "Payments are handled securely by Razorpay. UPI, cards and netbanking all work.",
+    "eventId": "",
+    "paymentLink": "https://rzp.io/rzp/QHcnxj8w",
+    "dateText": "",
+    "priceText": "1",
+    "startsAt": ""
+  }
 }
