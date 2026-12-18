@@ -17,7 +17,16 @@ const ORDER = ["saved", "building", "deploying", "live"];
  * by the live site itself, not just the build finishing), fails, or after
  * ten minutes.
  */
-export function PublishProgress({ sha, onClose }: { sha: string; onClose: () => void }) {
+export function PublishProgress({
+  sha,
+  onClose,
+  onStage,
+}: {
+  sha: string;
+  onClose: () => void;
+  /** Told each new stage, so the editor's status pill can match. */
+  onStage?: (stage: BuildProgress["stage"]) => void;
+}) {
   const [p, setP] = useState<BuildProgress>({ stage: "saved", percent: 5, note: "Saved. Waiting for the build to start…" });
   const [seconds, setSeconds] = useState(0);
   const started = useRef(Date.now());
@@ -49,6 +58,8 @@ export function PublishProgress({ sha, onClose }: { sha: string; onClose: () => 
       clearInterval(tick);
     };
   }, [sha]);
+
+  useEffect(() => onStage?.(p.stage), [p.stage, onStage]);
 
   const done = p.stage === "live";
   const failed = p.stage === "failed";
