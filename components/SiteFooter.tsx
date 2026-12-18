@@ -4,6 +4,7 @@ import { Icon } from "./Icon";
 import { FooterPenguin } from "./FooterPenguin";
 import { SnowCap } from "./SnowCap";
 import { THEMES, type ThemeSpec } from "@/lib/themes";
+import { policyLinks } from "@/lib/business";
 
 /**
  * What to print for a contact link. The content only stores the href and an
@@ -117,7 +118,19 @@ export function SiteFooter({
           </ul>
         </div>
 
-        <div className="mt-16 flex flex-col items-center justify-between gap-3 text-sm text-mist/50 md:flex-row">
+        <nav aria-label="Policies" className="mt-16">
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-mist/60 md:justify-start">
+            {policyLinks.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className="transition-colors hover:text-lime">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 text-sm text-mist/50 md:flex-row">
           <p>{footer.copyright}</p>
           <SiteCredit />
         </div>
