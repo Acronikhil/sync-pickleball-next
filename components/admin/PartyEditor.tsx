@@ -28,10 +28,15 @@ export function PartyEditor({ party, onChange }: { party: PartyContent; onChange
     <>
       <Block title="Show it">
         <CheckboxField label="Party page is open for sign-ups" checked={party.enabled} onChange={set("enabled")} />
-        <CheckboxField label="Show a “save your spot” card on the home page" checked={party.nudge} onChange={set("nudge")} />
+        <CheckboxField label="Show a party card on the home page" checked={party.nudge} onChange={set("nudge")} />
         {party.nudge && <TextField label="Home page card text" value={party.nudgeText} onChange={set("nudgeText")} />}
+        <CheckboxField label="Show a link in the top bar" checked={party.navLink} onChange={set("navLink")} />
+        {party.navLink && <TextField label="Top bar link text" value={party.navLabel} onChange={set("navLabel")} />}
+        <CheckboxField label="Show a banner above the top bar" checked={party.banner} onChange={set("banner")} />
+        {party.banner && <TextField label="Banner text" value={party.bannerText} hint="Keep it short so it fits on a phone." onChange={set("bannerText")} />}
         <p className="a-hint">
-          The page lives at <a href="/christmas/" target="_blank" rel="noreferrer">/christmas</a>. Changes here go live
+          The page lives at <a href="/christmas/" target="_blank" rel="noreferrer">/christmas</a>. The link and banner say
+          Upcoming event before the start time, Live now until the end time, and hide after that. Changes here go live
           when you publish.
         </p>
       </Block>

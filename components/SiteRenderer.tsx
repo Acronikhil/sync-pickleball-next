@@ -1,4 +1,4 @@
-import { mascotName, type BodySection, type SiteContent } from "@/lib/content";
+import { mascotName, partyOf, type BodySection, type SiteContent } from "@/lib/content";
 import { Hero } from "./sections/Hero";
 import { Marquee } from "./sections/Marquee";
 import { Feature } from "./sections/Feature";
@@ -10,6 +10,8 @@ import { Cta } from "./sections/Cta";
 import { SiteNav, type NavLink } from "./SiteNav";
 import { SiteFooter } from "./SiteFooter";
 import { FestivalBanner } from "./FestivalBanner";
+import { EventBanner } from "./party/EventBanner";
+import { PartySpotlight } from "./party/PartySpotlight";
 import { activeTheme } from "@/lib/themes";
 
 /**
@@ -42,6 +44,8 @@ export function SiteRenderer({ content }: { content: SiteContent }) {
   const { hero, sections } = content;
   const { spec: theme, message } = activeTheme(content);
   const showInfo = hasClubInfo(content.info);
+  const party = partyOf(content);
+  const bannerRems = (party.enabled && party.banner ? 2.5 : 0) + (message && theme.banner ? 2.6 : 0);
 
   // "Plan your visit" goes just before the closing booking panel, or last
   // if there isn't one.
@@ -88,7 +92,7 @@ export function SiteRenderer({ content }: { content: SiteContent }) {
     <div
       className="site-root grain"
       // Lets the hero subtract the banner so its buttons stay above the fold.
-      style={{ "--banner-h": message && theme.banner ? "2.6rem" : "0px" } as React.CSSProperties}
+      style={{ "--banner-h": `${bannerRems}rem` } as React.CSSProperties}
     >
       <a
         href="#play"
@@ -96,11 +100,18 @@ export function SiteRenderer({ content }: { content: SiteContent }) {
       >
         Skip to content
       </a>
+      {party.enabled && party.banner && <EventBanner party={party} />}
       <FestivalBanner theme={theme} message={message} book={book} />
-      <SiteNav logo={hero.logo} links={navLinks(sections, showInfo)} book={book} />
+      <SiteNav
+        logo={hero.logo}
+        links={navLinks(sections, showInfo)}
+        book={book}
+        party={party.enabled && party.navLink ? party : undefined}
+      />
       <main>
         <Hero data={hero} theme={theme} />
         <Marquee words={marqueeWords} colors={theme.ticker} />
+        {party.enabled && party.nudge && <PartySpotlight party={party} />}
         <ShotPicker shots={shots} theme={theme} />
         {withInfo(sections.map(renderSection))}
       </main>
