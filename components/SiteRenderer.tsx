@@ -11,6 +11,7 @@ import { SiteNav, type NavLink } from "./SiteNav";
 import { SiteFooter } from "./SiteFooter";
 import { FestivalBanner } from "./FestivalBanner";
 import { EventBanner } from "./party/EventBanner";
+import { PartySpotlight } from "./party/PartySpotlight";
 import { activeTheme } from "@/lib/themes";
 
 /**
@@ -110,6 +111,7 @@ export function SiteRenderer({ content }: { content: SiteContent }) {
       <main>
         <Hero data={hero} theme={theme} />
         <Marquee words={marqueeWords} colors={theme.ticker} />
+        {party.enabled && party.nudge && <PartySpotlight party={party} />}
         <ShotPicker shots={shots} theme={theme} />
         {withInfo(sections.map(renderSection))}
       </main>

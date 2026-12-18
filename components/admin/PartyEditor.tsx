@@ -28,7 +28,7 @@ export function PartyEditor({ party, onChange }: { party: PartyContent; onChange
     <>
       <Block title="Show it">
         <CheckboxField label="Party page is open for sign-ups" checked={party.enabled} onChange={set("enabled")} />
-        <CheckboxField label="Show a “save your spot” card on the home page" checked={party.nudge} onChange={set("nudge")} />
+        <CheckboxField label="Show a party card on the home page" checked={party.nudge} onChange={set("nudge")} />
         {party.nudge && <TextField label="Home page card text" value={party.nudgeText} onChange={set("nudgeText")} />}
         <CheckboxField label="Show a link in the top bar" checked={party.navLink} onChange={set("navLink")} />
         {party.navLink && <TextField label="Top bar link text" value={party.navLabel} onChange={set("navLabel")} />}

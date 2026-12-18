@@ -6,6 +6,26 @@
  */
 
 import { siteConfig } from "@/site.config";
+import type { PartyContent } from "@/lib/content";
+
+const ZONE = "Asia/Kolkata";
+
+export const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const india = (local: string) => (local ? `${local.slice(0, 16)}:00+05:30` : "");
+
+export function when(start: string, end: string) {
+  if (!start) return "";
+  if (!end) return `${day(start)} · ${time(start)}`;
+  return day(start) === day(end)
+    ? `${day(start)} · ${time(start)} to ${time(end)}`
+    : `${day(start)}, ${time(start)} to ${day(end)}, ${time(end)}`;
+}
+export const day = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: ZONE });
+export const time = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: ZONE }).replace(":00", "").toLowerCase();
+
+export const priceOf = (party: PartyContent) => Number(party.priceText.replace(/[^\d.]/g, ""));
 
 export interface Party {
   id: string;
