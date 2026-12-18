@@ -197,8 +197,9 @@ export interface PartyContent {
   paymentLink: string;
   dateText: string;
   priceText: string;
-  /** India time, "2026-12-25T19:00", for the countdown. */
+  /** India time, "2026-12-25T19:00". Drives the date line and the countdown. */
   startsAt: string;
+  endsAt: string;
 }
 
 export function defaultParty(): PartyContent {
@@ -228,6 +229,7 @@ export function defaultParty(): PartyContent {
     dateText: "",
     priceText: "",
     startsAt: "",
+    endsAt: "",
   };
 }
 

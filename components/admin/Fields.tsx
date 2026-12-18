@@ -10,12 +10,16 @@ export function TextField({
   onChange,
   hint,
   placeholder,
+  type = "text",
+  min,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   hint?: string;
   placeholder?: string;
+  type?: "text" | "number" | "datetime-local";
+  min?: string;
 }) {
   const id = useId();
   return (
@@ -26,7 +30,9 @@ export function TextField({
       <input
         id={id}
         className="a-input"
-        type="text"
+        type={type}
+        inputMode={type === "number" ? "decimal" : undefined}
+        min={min}
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}

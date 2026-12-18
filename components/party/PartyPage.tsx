@@ -23,7 +23,16 @@ const SNOW = Array.from({ length: 46 }, (_, i) => ({
 }));
 const CONFETTI = ["#d8f65a", "#ff5a5f", "#ffd166", "#b7a2f2", "#f7f4ff"];
 
-const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const india = (local: string) => (local ? `${local.slice(0, 16)}:00+05:30` : "");
+
+function when(start: string, end: string) {
+  if (!start) return "";
+  if (!end) return `${day(start)} · ${time(start)}`;
+  return day(start) === day(end)
+    ? `${day(start)} · ${time(start)} to ${time(end)}`
+    : `${day(start)}, ${time(start)} to ${day(end)}, ${time(end)}`;
+}
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: ZONE });
 const time = (iso: string) =>
@@ -66,7 +75,9 @@ export function PartyPage({ content }: { content: PartyContent }) {
   const [rung, setRung] = useState<number[]>([]);
   const button = useRef<HTMLElement | null>(null);
   const link = content.paymentLink.trim();
-  const countdown = useCountdown(link ? (content.startsAt ? `${content.startsAt}:00+05:30` : undefined) : party?.startsAt);
+  const countdown = useCountdown(link ? india(content.startsAt) || undefined : party?.startsAt);
+  const dateLine = when(india(content.startsAt), india(content.endsAt)) || content.dateText;
+  const price = Number(content.priceText.replace(/[^\d.]/g, ""));
 
   const load = () =>
     club<Party>(`/public/party${content.eventId ? `?event=${encodeURIComponent(content.eventId)}` : ""}`)
@@ -208,7 +219,7 @@ export function PartyPage({ content }: { content: PartyContent }) {
             </h1>
             <p className="mx-auto mt-4 max-w-md whitespace-pre-line text-mist/75 md:mx-0">{content.intro}</p>
             {link
-              ? content.dateText && <p className="mt-5 font-semibold text-cream">{content.dateText}</p>
+              ? dateLine && <p className="mt-5 font-semibold text-cream">{dateLine}</p>
               : party && (
                   <p className="mt-5 font-semibold text-cream">
                     {day(party.startsAt)} · {time(party.startsAt)} to {time(party.endsAt)}
@@ -253,7 +264,12 @@ export function PartyPage({ content }: { content: PartyContent }) {
             </ul>
           </div>
           <div className="xmas-ticket relative rounded-3xl border border-lime/25 p-5">
-            {content.priceText && <p className="font-display text-3xl font-extrabold">{content.priceText}</p>}
+            {content.priceText.trim() && (
+              <div className="text-center">
+                <p className="font-display text-4xl font-extrabold">{price > 0 ? rupees(price) : content.priceText}</p>
+                {price > 0 && <p className="mt-1 text-sm text-mist/60">per person</p>}
+              </div>
+            )}
             <a
               ref={(el) => {
                 button.current = el;
@@ -268,7 +284,7 @@ export function PartyPage({ content }: { content: PartyContent }) {
             >
               {content.buttonLabel} 🎄
             </a>
-            {content.smallPrint && <p className="mt-4 text-xs text-mist/45">{content.smallPrint}</p>}
+            {content.smallPrint && <p className="mt-4 text-center text-xs text-mist/45">{content.smallPrint}</p>}
           </div>
         </section>
       )}
