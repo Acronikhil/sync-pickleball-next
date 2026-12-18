@@ -8,7 +8,7 @@ import {
   createId,
   createSection,
   emptyClubInfo,
-  defaultParty,
+  partyOf,
   DEFAULT_MASCOT_NAME,
   mascotName,
   type AnySection,
@@ -750,7 +750,7 @@ export default function AdminPage() {
                 <div className="a-card">
                   <div className="a-card-body">
                     <PartyEditor
-                      party={content.party ?? defaultParty()}
+                      party={partyOf(content)}
                       onChange={(party) =>
                         mutate((draft) => {
                           draft.party = party;
@@ -759,12 +759,16 @@ export default function AdminPage() {
                     />
                   </div>
                 </div>
-                <h2 className="a-section-title">Payments and guests</h2>
-                <div className="a-card">
-                  <div className="a-card-body">
-                    <PartyPayments eventId={content.party?.eventId ?? ""} />
-                  </div>
-                </div>
+                {!partyOf(content).paymentLink.trim() && (
+                  <>
+                    <h2 className="a-section-title">Payments and guests</h2>
+                    <div className="a-card">
+                      <div className="a-card-body">
+                        <PartyPayments eventId={partyOf(content).eventId} />
+                      </div>
+                    </div>
+                  </>
+                )}
               </>
             )}
 

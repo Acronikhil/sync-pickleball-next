@@ -64,8 +64,9 @@ export function PartyPage({ content }: { content: PartyContent }) {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [rung, setRung] = useState<number[]>([]);
-  const button = useRef<HTMLButtonElement>(null);
-  const countdown = useCountdown(party?.startsAt);
+  const button = useRef<HTMLElement | null>(null);
+  const link = content.paymentLink.trim();
+  const countdown = useCountdown(link ? (content.startsAt ? `${content.startsAt}:00+05:30` : undefined) : party?.startsAt);
 
   const load = () =>
     club<Party>(`/public/party${content.eventId ? `?event=${encodeURIComponent(content.eventId)}` : ""}`)
@@ -76,9 +77,9 @@ export function PartyPage({ content }: { content: PartyContent }) {
       .catch((e) => setLoadError(e instanceof ClubError ? e.message : "We couldn't load the party. Please try again."));
 
   useEffect(() => {
-    if (content.enabled) void load();
+    if (content.enabled && !link) void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [content.enabled, content.eventId]);
+  }, [content.enabled, content.eventId, link]);
 
   const ring = (i: number) => {
     setRung((r) => [...r.filter((n) => n !== i), i]);
@@ -206,11 +207,13 @@ export function PartyPage({ content }: { content: PartyContent }) {
               )}
             </h1>
             <p className="mx-auto mt-4 max-w-md whitespace-pre-line text-mist/75 md:mx-0">{content.intro}</p>
-            {party && (
-              <p className="mt-5 font-semibold text-cream">
-                {day(party.startsAt)} · {time(party.startsAt)} to {time(party.endsAt)}
-              </p>
-            )}
+            {link
+              ? content.dateText && <p className="mt-5 font-semibold text-cream">{content.dateText}</p>
+              : party && (
+                  <p className="mt-5 font-semibold text-cream">
+                    {day(party.startsAt)} · {time(party.startsAt)} to {time(party.endsAt)}
+                  </p>
+                )}
           </div>
 
           <div className="relative mx-auto w-44 sm:w-56">
@@ -239,10 +242,40 @@ export function PartyPage({ content }: { content: PartyContent }) {
       {!content.enabled && (
         <p className="mt-10 text-center text-mist/70">Sign-ups aren&apos;t open yet. Check back soon!</p>
       )}
-      {content.enabled && !party && !loadError && <p className="mt-10 text-center text-mist/60">Finding the party…</p>}
-      {content.enabled && loadError && <p className="mt-10 text-center text-mist/70">{loadError}</p>}
+      {content.enabled && link && (
+        <section className="mt-6 grid items-start gap-4 md:grid-cols-[1fr_1.1fr]">
+          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+            <h2 className="font-display text-lg font-bold">{content.highlightsTitle}</h2>
+            <ul className="mt-3 space-y-2.5 text-sm text-mist/80">
+              {content.highlights.map((h) => (
+                <li key={h.id}>{h.text}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="xmas-ticket relative rounded-3xl border border-lime/25 p-5">
+            {content.priceText && <p className="font-display text-3xl font-extrabold">{content.priceText}</p>}
+            <a
+              ref={(el) => {
+                button.current = el;
+              }}
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              onPointerEnter={lookAtButton}
+              onPointerLeave={() => dinky.hoverEnd()}
+              onClick={() => dinky.request("CELEBRATE")}
+              className="xmas-cta mt-5 block w-full rounded-full bg-lime px-6 py-3.5 text-center font-display text-base font-bold text-night no-underline"
+            >
+              {content.buttonLabel} 🎄
+            </a>
+            {content.smallPrint && <p className="mt-4 text-xs text-mist/45">{content.smallPrint}</p>}
+          </div>
+        </section>
+      )}
+      {content.enabled && !link && !party && !loadError && <p className="mt-10 text-center text-mist/60">Finding the party…</p>}
+      {content.enabled && !link && loadError && <p className="mt-10 text-center text-mist/70">{loadError}</p>}
 
-      {party && (
+      {party && !link && (
         <section className="mt-6 grid items-start gap-4 md:grid-cols-[1fr_1.1fr]">
           <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
             <h2 className="font-display text-lg font-bold">{content.highlightsTitle}</h2>
@@ -357,7 +390,9 @@ export function PartyPage({ content }: { content: PartyContent }) {
                   </div>
                 </div>
                 <button
-                  ref={button}
+                  ref={(el) => {
+                    button.current = el;
+                  }}
                   type="submit"
                   onPointerEnter={lookAtButton}
                   onPointerLeave={() => dinky.hoverEnd()}

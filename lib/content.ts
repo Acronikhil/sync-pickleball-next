@@ -190,6 +190,15 @@ export interface PartyContent {
   smallPrint: string;
   /** Leave empty to use the first open event with "Christmas" in its title. */
   eventId: string;
+  /**
+   * A Razorpay Payment Page link. When set, the button opens it and the page
+   * shows the date and price below instead of asking the club API.
+   */
+  paymentLink: string;
+  dateText: string;
+  priceText: string;
+  /** India time, "2026-12-25T19:00", for the countdown. */
+  startsAt: string;
 }
 
 export function defaultParty(): PartyContent {
@@ -215,7 +224,16 @@ export function defaultParty(): PartyContent {
     successBody: "We've saved your spots. Show your name at the desk on the night. See you there!",
     smallPrint: "Payments are handled securely by Razorpay. UPI, cards and netbanking all work.",
     eventId: "",
+    paymentLink: "",
+    dateText: "",
+    priceText: "",
+    startsAt: "",
   };
+}
+
+/** Saved party content with any newer fields filled in. */
+export function partyOf(content: { party?: Partial<PartyContent> }): PartyContent {
+  return { ...defaultParty(), ...content.party };
 }
 
 export interface SiteContent {

@@ -31,10 +31,32 @@ export function PartyEditor({ party, onChange }: { party: PartyContent; onChange
         <CheckboxField label="Show a “save your spot” card on the home page" checked={party.nudge} onChange={set("nudge")} />
         {party.nudge && <TextField label="Home page card text" value={party.nudgeText} onChange={set("nudgeText")} />}
         <p className="a-hint">
-          The page lives at <a href="/christmas/" target="_blank" rel="noreferrer">/christmas</a>. Date, time, price and
-          spots come from the club event with &ldquo;Christmas&rdquo; in its title (Front desk, Events). Changes here go
-          live when you publish.
+          The page lives at <a href="/christmas/" target="_blank" rel="noreferrer">/christmas</a>. Changes here go live
+          when you publish.
         </p>
+      </Block>
+
+      <Block title="Payment">
+        <TextField
+          label="Razorpay Payment Page link"
+          value={party.paymentLink}
+          placeholder="https://rzp.io/rzp/..."
+          hint="Quickest way to start. Make a Payment Page in the Razorpay app (Payment Pages, Create), ask for name, phone and how many people, and paste its link here. Guests pay on Razorpay and you see them in the Razorpay app. Leave empty to take sign-ups on this page through the club instead."
+          onChange={set("paymentLink")}
+        />
+        {party.paymentLink.trim() && (
+          <>
+            <TextField label="Date and time to show" value={party.dateText} placeholder="Thu, 25 Dec · 7 pm to 11 pm" onChange={set("dateText")} />
+            <TextField label="Price to show" value={party.priceText} placeholder="₹499 per person" onChange={set("priceText")} />
+            <TextField
+              label="Countdown to (India time)"
+              value={party.startsAt}
+              placeholder="2026-12-25T19:00"
+              hint="Year-month-day, T, then the 24 hour time. Leave empty for no countdown."
+              onChange={set("startsAt")}
+            />
+          </>
+        )}
       </Block>
 
       <Block title="Top of the page">
