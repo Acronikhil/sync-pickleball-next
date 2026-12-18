@@ -720,3 +720,114 @@ body {
 @keyframes rally-shadow { 0% { transform: translateX(0) scale(0.6); } 50% { transform: translateX(var(--rally-reach)) scale(0.9); } 100% { transform: translateX(0) scale(0.6); } }
 @media (prefers-reduced-motion: reduce) {
   }
+
+/* ===================================================================
+ * Party page (/christmas, components/party/PartyPage).
+ * =================================================================== */
+.xmas-hero {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(106 79 192 / 0.45), transparent 60%),
+    radial-gradient(60% 50% at 85% 100%, rgb(255 90 95 / 0.18), transparent 70%),
+    linear-gradient(180deg, #1a1040, #0d0820);
+}
+.xmas-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: #fff;
+  opacity: 0.8;
+  filter: blur(0.4px);
+  animation: xmas-fall linear infinite;
+}
+@keyframes xmas-fall {
+  to { transform: translate(var(--drift), 640px); opacity: 0.15; }
+}
+.xmas-lights::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  border-bottom: 2px solid rgb(255 255 255 / 0.18);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.xmas-bulb {
+  position: relative;
+  top: 10px;
+  width: 10px;
+  height: 15px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb);
+  box-shadow: 0 0 14px 2px var(--bulb);
+  animation: xmas-twinkle 1.8s ease-in-out infinite;
+}
+.xmas-bulb:nth-child(odd) { top: 14px; }
+@keyframes xmas-twinkle { 50% { opacity: 0.35; box-shadow: 0 0 4px 0 var(--bulb); } }
+.xmas-bauble {
+  width: 30px;
+  height: calc(var(--line) + 30px);
+  transform-origin: top center;
+  animation: xmas-sway 4s ease-in-out infinite;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.85) 0 3px, transparent 4px) 0 var(--line) / 30px 30px no-repeat,
+    radial-gradient(circle, var(--ball) 0 14px, transparent 15px) 0 var(--line) / 30px 30px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.3)) 14px 0 / 2px var(--line) no-repeat;
+  filter: drop-shadow(0 4px 12px var(--ball));
+}
+.xmas-bauble-rung { animation: xmas-ring 900ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes xmas-sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+@keyframes xmas-ring { 20% { rotate: 24deg; } 45% { rotate: -18deg; } 70% { rotate: 9deg; } 100% { rotate: 0deg; } }
+.xmas-shimmer {
+  background: linear-gradient(100deg, #ff5a5f 20%, #ffd166 40%, #d8f65a 55%, #ff5a5f 80%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: xmas-shine 5s linear infinite;
+}
+@keyframes xmas-shine { to { background-position: -220% 0; } }
+.xmas-glow { background: radial-gradient(closest-side, rgb(216 246 90 / 0.35), transparent); filter: blur(12px); }
+.xmas-tick { animation: xmas-pop 260ms ease-out both; }
+@keyframes xmas-pop { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+.xmas-ticket {
+  background:
+    radial-gradient(circle at 0 50%, var(--color-night) 0 12px, transparent 13px),
+    radial-gradient(circle at 100% 50%, var(--color-night) 0 12px, transparent 13px),
+    linear-gradient(160deg, rgb(216 246 90 / 0.09), rgb(106 79 192 / 0.14));
+}
+.xmas-input {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(13 8 32 / 0.5);
+  padding: 0.75rem 1rem;
+  color: var(--color-cream);
+  font: inherit;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.xmas-input::placeholder { color: rgb(233 227 255 / 0.4); }
+.xmas-input:focus { border-color: var(--color-lime); box-shadow: 0 0 0 3px rgb(216 246 90 / 0.15); }
+.xmas-cta {
+  box-shadow: 0 10px 40px -8px rgb(216 246 90 / 0.6);
+  transition: transform 120ms ease, box-shadow 200ms ease;
+}
+.xmas-cta:not(:disabled):hover { box-shadow: 0 12px 50px -6px rgb(216 246 90 / 0.85); }
+.xmas-cta:active { transform: scale(0.97); }
+.xmas-unwrap { animation: xmas-unwrap 500ms ease-out both; }
+@keyframes xmas-unwrap { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.xmas-confetti {
+  position: absolute;
+  left: 50%;
+  top: 0.5rem;
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  animation: xmas-burst 1100ms ease-out both;
+}
+@keyframes xmas-burst {
+  from { transform: translate(0, 0) rotate(0); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; }
+}
+.party-nudge { animation: xmas-nudge 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 1.2s both; }
+@keyframes xmas-nudge { from { opacity: 0; transform: translateY(24px) scale(0.95); } }

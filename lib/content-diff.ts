@@ -58,6 +58,7 @@ export function describeChanges(before: SiteContent, after: SiteContent, photos:
     ["socials", "social links"],
     ["footer", "footer"],
     ["mascot", "penguin's name"],
+    ["party", "party page"],
     ["cursor", "cursor"],
   ];
   for (const [key, label] of parts) if (!same(before[key], after[key])) details.push(`Changed the ${label}`);

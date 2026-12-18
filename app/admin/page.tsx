@@ -8,6 +8,7 @@ import {
   createId,
   createSection,
   emptyClubInfo,
+  defaultParty,
   DEFAULT_MASCOT_NAME,
   mascotName,
   type AnySection,
@@ -47,6 +48,7 @@ import {
 import { activeTheme, manualTheme, THEME_NAMES, THEMES } from "@/lib/themes";
 import { ThemeScheduleEditor } from "@/components/admin/ThemeScheduleEditor";
 import { InfoEditor } from "@/components/admin/InfoEditor";
+import { PartyEditor, PartyPayments } from "@/components/admin/PartyEditor";
 
 const DRAFT_KEY = "sync-admin-draft";
 
@@ -55,6 +57,7 @@ const AREAS = [
   { id: "header", label: "Header", focus: "#top", hint: "Logo, headline, intro text, background photo and buttons at the top of the page." },
   { id: "sections", label: "Page sections", focus: "#main", hint: "The blocks that make up the page. Open one to edit it, reorder them or add new ones." },
   { id: "info", label: "Club info", focus: "#info", hint: "Opening hours, prices, café menu and reviews. Each one has its own switch." },
+  { id: "party", label: "Party page", focus: "#top", hint: "The Christmas party sign-up page: words, switch, Razorpay keys and the guest list." },
   { id: "festival", label: "Festival theme", focus: "#top", hint: "Dress the whole site up for Christmas, Diwali, Holi, New Year or the club anniversary." },
   { id: "contact", label: "Contact & footer", focus: "#visit", hint: "Phone, Instagram, email and map links, plus the lines at the very bottom." },
   { id: "settings", label: "Settings", focus: "#top", hint: "Extra touches, and where to watch the site update after you publish." },
@@ -742,6 +745,29 @@ export default function AdminPage() {
               </div>
             )}
 
+            {area === "party" && (
+              <>
+                <div className="a-card">
+                  <div className="a-card-body">
+                    <PartyEditor
+                      party={content.party ?? defaultParty()}
+                      onChange={(party) =>
+                        mutate((draft) => {
+                          draft.party = party;
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+                <h2 className="a-section-title">Payments and guests</h2>
+                <div className="a-card">
+                  <div className="a-card-body">
+                    <PartyPayments eventId={content.party?.eventId ?? ""} />
+                  </div>
+                </div>
+              </>
+            )}
+
             {area === "festival" && (
               <>
                 {/* What visitors get today, and why. */}
@@ -984,6 +1010,7 @@ function AreaIcon({ id }: { id: AreaId }) {
     header: <path d="M4 5h16v6H4zM4 15h10M4 19h7" />,
     sections: <path d="M4 4h16v5H4zM4 12h7v8H4zM14 12h6v8h-6z" />,
     info: <path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" />,
+    party: <path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1" />,
     festival: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z" />,
     contact: <path d="M4 6h16v12H4zM4 7l8 6 8-6" />,
     settings: <path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12l2-1-1-3-2 .3-1.5-1.5L16.8 4l-3-1-1 2h-1.6l-1-2-3 1 .3 2.3L6 7.8 4 7.5 3 10.5l2 1v1.6l-2 1 1 3 2.3-.3 1.5 1.5L7.5 20l3 1 1-2h1.6l1 2 3-1-.3-2.3 1.5-1.5 2.2.3 1-3-2-1z" />,

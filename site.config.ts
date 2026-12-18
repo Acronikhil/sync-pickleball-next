@@ -72,6 +72,9 @@ export const siteConfig = {
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean),
 
+  /** The Sync Club API (party sign-ups and payments), always ending in /api. */
+  apiUrl: (process.env.NEXT_PUBLIC_API_URL || "https://api.syncpickleball.com").replace(/\/+$/, "").replace(/(?<!\/api)$/, "/api"),
+
   /** Image uploads are downscaled in the browser before being committed. */
   imageUpload: {
     maxWidth: 1600,

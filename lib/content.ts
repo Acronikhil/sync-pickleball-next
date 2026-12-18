@@ -166,6 +166,58 @@ export function emptyClubInfo(): ClubInfo {
   };
 }
 
+/**
+ * The party sign-up page (/christmas). Dates, price and spots come from the
+ * club event it's linked to, so they're edited at Front desk, Events.
+ */
+export interface PartyContent {
+  enabled: boolean;
+  /** A small "save your spot" card on the home page that links here. */
+  nudge: boolean;
+  nudgeText: string;
+  kicker: string;
+  title: string;
+  /** The coloured word in the title. */
+  titleAccent: string;
+  /** The handwritten line under the title. */
+  titleScript: string;
+  intro: string;
+  highlightsTitle: string;
+  highlights: { id: string; text: string }[];
+  buttonLabel: string;
+  successTitle: string;
+  successBody: string;
+  smallPrint: string;
+  /** Leave empty to use the first open event with "Christmas" in its title. */
+  eventId: string;
+}
+
+export function defaultParty(): PartyContent {
+  return {
+    enabled: false,
+    nudge: true,
+    nudgeText: "Christmas party at Sync. Save your spot!",
+    kicker: "Sync Pickleball presents",
+    title: "The Sync",
+    titleAccent: "Christmas",
+    titleScript: "Party",
+    intro:
+      "Fun games under the lights, music, the café's Christmas specials and a Secret Santa round. Bring your paddle and your best festive outfit.",
+    highlightsTitle: "What's in the stocking",
+    highlights: [
+      { id: "hl-1", text: "🎄 Christmas mixer games for every level" },
+      { id: "hl-2", text: "🎅 Secret Santa and a best-dressed prize" },
+      { id: "hl-3", text: "☕ Hot chocolate and festive bites from the café" },
+      { id: "hl-4", text: "🎶 Music and lights on the courts" },
+    ],
+    buttonLabel: "Save my spot",
+    successTitle: "You're on the list!",
+    successBody: "We've saved your spots. Show your name at the desk on the night. See you there!",
+    smallPrint: "Payments are handled securely by Razorpay. UPI, cards and netbanking all work.",
+    eventId: "",
+  };
+}
+
 export interface SiteContent {
   /** Bumped when the shape changes, so old drafts can be detected. */
   version: number;
@@ -195,6 +247,8 @@ export interface SiteContent {
   info?: ClubInfo;
   /** Festivals booked for date ranges; they override `theme` while live. */
   themeSchedule?: ScheduledTheme[];
+  /** The party sign-up page. Optional: older content has none. */
+  party?: PartyContent;
   /** Superseded by `theme` ("christmas"); still read from older content. */
   snow?: {
     enabled: boolean;
