@@ -8,7 +8,7 @@ import { DinkyDirector } from "@/components/dinky/DinkyDirector";
 import { FestiveParticles } from "@/components/FestiveParticles";
 import { PartyNudge } from "@/components/party/PartyNudge";
 import { siteContent } from "@/lib/site-content";
-import { mascotName } from "@/lib/content";
+import { mascotName, partyOf } from "@/lib/content";
 import { activeTheme } from "@/lib/themes";
 
 /**
@@ -27,6 +27,7 @@ export default function HomePage() {
     preload(siteContent.hero.background.src, { as: "image", fetchPriority: "high" });
   }
   const { spec: theme } = activeTheme(siteContent);
+  const party = partyOf(siteContent);
 
   return (
     <div data-motion-root>
@@ -35,7 +36,7 @@ export default function HomePage() {
       {theme.particles !== "none" && (
         <FestiveParticles kind={theme.particles} icon={theme.toggleIcon} />
       )}
-      {siteContent.party?.enabled && siteContent.party.nudge && <PartyNudge text={siteContent.party.nudgeText} />}
+      {party.enabled && party.nudge && <PartyNudge party={party} />}
       <PenguinBuddy book={book} name={mascotName(siteContent)} theme={theme} />
       <PenguinGaze />
       <DinkyDirector />

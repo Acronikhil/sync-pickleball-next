@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Button, ImageRef } from "@/lib/content";
+import type { Button, ImageRef, PartyContent } from "@/lib/content";
+import { stageLabel, useEventStage } from "./party/useEventStage";
 import { Icon } from "./Icon";
 
 export interface NavLink {
@@ -14,16 +15,25 @@ export interface NavLink {
  * frosted bar once the page scrolls. On small screens the links fold into a
  * full-screen sheet.
  */
+const NO_PARTY = { startsAt: "", endsAt: "" } as PartyContent;
+
 export function SiteNav({
   logo,
   links,
   book,
+  party,
 }: {
   logo: ImageRef;
   links: NavLink[];
   book?: Button;
+  party?: PartyContent;
 }) {
   const [scrolled, setScrolled] = useState(false);
+  const stage = useEventStage(party ?? NO_PARTY);
+  const event = party && stage !== "over" ? { live: stage === "live", label: party.navLabel } : null;
+  const dot = (live: boolean) => (
+    <span className={`size-2 shrink-0 rounded-full ${live ? "animate-pulse bg-[#ff5a5f]" : "bg-lime"}`} aria-hidden="true" />
+  );
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
 
@@ -86,6 +96,18 @@ export function SiteNav({
         </a>
 
         <ul className="hidden items-center gap-1 rounded-full border border-white/8 bg-white/[0.04] p-1 md:flex">
+          {event && (
+            <li>
+              <a
+                href="/christmas/"
+                title={stageLabel(stage)}
+                className="flex min-h-10 items-center gap-2 rounded-full border border-lime/30 px-4 text-[0.92rem] font-semibold tracking-tight text-lime transition-colors duration-200 hover:bg-lime hover:text-night"
+              >
+                {dot(event.live)}
+                {event.label}
+              </a>
+            </li>
+          )}
           {links.map((link) => {
             const current = active === link.href;
             return (
@@ -106,6 +128,16 @@ export function SiteNav({
         </ul>
 
         <div className="flex items-center gap-2">
+          {event && (
+            <a
+              href="/christmas/"
+              aria-label={`${event.label}, ${stageLabel(stage)}`}
+              className="flex h-11 items-center gap-1.5 rounded-full border border-lime/30 bg-white/5 px-3 text-xs font-bold uppercase tracking-wide text-lime md:hidden"
+            >
+              {dot(event.live)}
+              {event.live ? "Live" : "🎄 Event"}
+            </a>
+          )}
           {book && (
             <a
               {...bookProps}
@@ -134,6 +166,21 @@ export function SiteNav({
         }`}
       >
         <ul className="flex flex-col p-3">
+          {event && (
+            <li>
+              <a
+                href="/christmas/"
+                tabIndex={open ? 0 : -1}
+                className="flex items-center justify-between rounded-2xl px-5 py-4 font-display text-2xl font-semibold tracking-tight text-lime hover:bg-white/5"
+              >
+                <span className="flex items-center gap-3">
+                  {dot(event.live)}
+                  {event.label}
+                </span>
+                <span className="whitespace-nowrap font-sans text-xs uppercase tracking-wider text-mist/70">{event.live ? "Live now" : "Upcoming"}</span>
+              </a>
+            </li>
+          )}
           {links.map((link) => (
             <li key={link.href}>
               <a
