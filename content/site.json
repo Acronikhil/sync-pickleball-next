@@ -310,7 +310,7 @@
     }
   ],
   "party": {
-    "enabled": true,
+    "enabled": false,
     "nudge": true,
     "nudgeText": "Christmas party at Sync. Save your spot!",
     "kicker": "Sync Pickleball presents",
@@ -345,6 +345,7 @@
     "paymentLink": "https://rzp.io/rzp/QHcnxj8w",
     "dateText": "Thu, 25 Dec · 7 pm to 11 pm",
     "priceText": "499",
-    "startsAt": "2026-12-25T19:00"
+    "startsAt": "2026-12-25T19:00",
+    "endsAt": ""
   }
 }
