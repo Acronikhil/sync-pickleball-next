@@ -46,15 +46,16 @@ export function PartyEditor({ party, onChange }: { party: PartyContent; onChange
         />
         {party.paymentLink.trim() && (
           <>
-            <TextField label="Date and time to show" value={party.dateText} placeholder="Thu, 25 Dec · 7 pm to 11 pm" onChange={set("dateText")} />
-            <TextField label="Price to show" value={party.priceText} placeholder="₹499 per person" onChange={set("priceText")} />
+            <TextField label="Starts (India time)" type="datetime-local" value={party.startsAt} onChange={set("startsAt")} />
             <TextField
-              label="Countdown to (India time)"
-              value={party.startsAt}
-              placeholder="2026-12-25T19:00"
-              hint="Year-month-day, T, then the 24 hour time. Leave empty for no countdown."
-              onChange={set("startsAt")}
+              label="Ends (India time)"
+              type="datetime-local"
+              value={party.endsAt}
+              min={party.startsAt || undefined}
+              hint="The page shows the date and time from these, and counts down to the start."
+              onChange={set("endsAt")}
             />
+            <TextField label="Price per person (₹)" type="number" value={party.priceText} placeholder="499" onChange={set("priceText")} />
           </>
         )}
       </Block>

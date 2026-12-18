@@ -188,6 +188,7 @@ export default function AdminPage() {
   const [publishing, setPublishing] = useState(false);
   /** The publish being followed to the live site, if any. */
   const [following, setFollowing] = useState<string | null>(null);
+  const [deployStage, setDeployStage] = useState<string | null>(null);
   const [historyKey, setHistoryKey] = useState(0);
   const [mobileView, setMobileView] = useState<"editor" | "preview">("editor");
   const [area, setArea] = useState<AreaId>("header");
@@ -468,8 +469,9 @@ export default function AdminPage() {
       window.localStorage.removeItem(DRAFT_KEY);
       setStatus({
         tone: "ok",
-        message: "Published. Follow it going live below.",
+        message: "Saved. It goes live in a minute or two.",
       });
+      setDeployStage("saved");
       setFollowing(result.sha);
       setHistoryKey((k) => k + 1);
     } catch (cause) {
@@ -549,18 +551,23 @@ export default function AdminPage() {
     area === "sections" && content.sections[0] ? `#${content.sections[0].id}` : current.focus;
   const changed = isDirty || hasUploads;
 
-  // One status line: errors and results win, then publishing, then whether
-  // there's unpublished work.
+  // One status line: publishing, errors, unpublished work, then how the last
+  // publish is going. A publish is only done once the live site has it.
   // `short` is what fits on a phone.
+  const goingLive = deployStage !== null && deployStage !== "live" && deployStage !== "failed";
   const pill = publishing
     ? { tone: "idle", text: "Publishing…", short: "Publishing…" }
     : status.tone === "err"
       ? { tone: "err", text: status.message, short: "Something went wrong" }
-      : status.tone === "ok"
-        ? { tone: "ok", text: status.message, short: "Published" }
-        : changed
-          ? { tone: "dirty", text: "Unpublished changes, saved in this browser", short: "Not published yet" }
-          : { tone: "ok", text: "Everything is published", short: "Published" };
+      : changed
+        ? { tone: "dirty", text: "Unpublished changes, saved in this browser", short: "Not published yet" }
+        : goingLive
+          ? { tone: "idle", text: "Saved. Going live on the site…", short: "Going live…" }
+          : deployStage === "failed"
+            ? { tone: "err", text: "The site didn't update. Try publishing again.", short: "Didn't go live" }
+            : deployStage === "live"
+              ? { tone: "ok", text: "Your changes are live", short: "Live" }
+              : { tone: "ok", text: "Everything is published", short: "Published" };
 
   return (
     <UploadProvider value={uploadApi}>
@@ -650,7 +657,7 @@ export default function AdminPage() {
             </div>
           )}
         </header>
-        {following && <PublishProgress sha={following} onClose={() => setFollowing(null)} />}
+        {following && <PublishProgress sha={following} onClose={() => setFollowing(null)} onStage={setDeployStage} />}
 
         {hasUploads && (
           <div className="a-banner">
@@ -957,7 +964,7 @@ export default function AdminPage() {
                 ))}
               </div>
             </div>
-            <PreviewFrame content={previewContent} device={device} focus={previewFocus} />
+            <PreviewFrame content={previewContent} device={device} focus={previewFocus} page={area === "party" ? "party" : "home"} />
           </section>
         </div>
 
