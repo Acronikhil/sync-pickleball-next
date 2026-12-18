@@ -957,7 +957,7 @@ export default function AdminPage() {
                 ))}
               </div>
             </div>
-            <PreviewFrame content={previewContent} device={device} focus={previewFocus} />
+            <PreviewFrame content={previewContent} device={device} focus={previewFocus} page={area === "party" ? "party" : "home"} />
           </section>
         </div>
 

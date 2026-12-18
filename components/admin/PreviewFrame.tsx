@@ -20,10 +20,13 @@ export function PreviewFrame({
   content,
   device,
   focus,
+  page = "home",
 }: {
   content: SiteContent;
   device: PreviewDevice;
   focus?: string;
+  /** Which page to show: the home page, or the party page while it's being edited. */
+  page?: "home" | "party";
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -43,8 +46,8 @@ export function PreviewFrame({
 
   useEffect(() => {
     if (!ready) return;
-    frameRef.current?.contentWindow?.postMessage({ type: "sync-preview", content }, window.location.origin);
-  }, [ready, content]);
+    frameRef.current?.contentWindow?.postMessage({ type: "sync-preview", content, page }, window.location.origin);
+  }, [ready, content, page]);
 
   useEffect(() => {
     if (!ready || !focus) return;
