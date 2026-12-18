@@ -2,15 +2,12 @@ import { siteContent } from "./site-content";
 
 const contact = (icon: string) => siteContent.socials.find((s) => s.icon === icon)?.href ?? "";
 
-/**
- * Business details shown on the policy and contact pages. Razorpay checks these
- * against the account, so the legal name and address must match the KYC papers.
- * Anything in [square brackets] is still to be filled in.
- */
+/** Razorpay checks these against the account, so keep them matching the GST registration. */
 export const business = {
   brand: "Sync Pickleball Club & Café",
-  legalName: "[Registered business name, as on PAN or GST]",
-  address: "[Full address with PIN code], Indore, Madhya Pradesh, India",
+  legalName: "Sync Pickleball Club and Cafe",
+  address:
+    "Opposite Raunak Pratham Paradise, Mitra Bandhu Nagar, Kanadia Main Rd, Vaibhav Nagar Sector A, Indore, Madhya Pradesh 452016, India",
   phone: contact("phone").replace(/^tel:/, ""),
   email: contact("envelope").replace(/^mailto:/, ""),
   map: contact("location"),

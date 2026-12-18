@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <PolicyPage
       title="Privacy policy"
-      intro={`This explains what ${business.brand} (run by ${business.legalName}) collects about you, why, and what you can ask us to do with it.`}
+      intro={`This explains what ${business.brand} (registered as ${business.legalName}) collects about you, why, and what you can ask us to do with it.`}
     >
       <Section heading="What we collect">
         <ul>

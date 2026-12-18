@@ -33,7 +33,7 @@ export default function ContactPage() {
       </Section>
       <Section heading="Business details">
         <p>
-          {business.brand} is run by {business.legalName}, {business.address}.
+          Registered business name: {business.legalName}
         </p>
       </Section>
     </PolicyPage>

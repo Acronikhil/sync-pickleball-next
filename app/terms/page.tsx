@@ -16,7 +16,7 @@ export default function TermsPage() {
     >
       <Section heading="Who we are">
         <p>
-          {business.brand} is run by {business.legalName}, {business.address}. When these terms say
+          {business.brand} is registered as {business.legalName}, {business.address}. When these terms say
           &quot;Sync&quot;, &quot;we&quot; or &quot;us&quot;, they mean this business.
         </p>
       </Section>
