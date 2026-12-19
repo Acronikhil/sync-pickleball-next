@@ -310,14 +310,18 @@
     }
   ],
   "party": {
-    "enabled": false,
+    "enabled": true,
     "nudge": true,
     "nudgeText": "Christmas party at Sync. Save your spot!",
+    "navLink": true,
+    "navLabel": "Christmas party",
+    "banner": true,
+    "bannerText": "The Sync Christmas Party. Save your spot!",
     "kicker": "Sync Pickleball presents",
     "title": "The Sync",
     "titleAccent": "Christmas",
     "titleScript": "Party",
-    "intro": "Fun games under the lights, music, the café's Christmas specials and a Secret Santa round. Bring your paddle and your best festive outfit.",
+    "intro": "Get ready for unlimited pickleball, festive games, exciting prizes, music, hot chocolate and a cozy bonfire evening! 🎄🏓",
     "highlightsTitle": "What's in the stocking",
     "highlights": [
       {
@@ -345,7 +349,7 @@
     "paymentLink": "https://rzp.io/rzp/6YQIBoM9",
     "dateText": "Thu, 25 Dec · 7 pm to 11 pm",
     "priceText": "499",
-    "startsAt": "2026-12-25T19:00",
-    "endsAt": "2026-12-25T19:00"
+    "startsAt": "2026-12-25T18:00",
+    "endsAt": ""
   }
 }
