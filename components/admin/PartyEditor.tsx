@@ -57,7 +57,7 @@ export function PartyEditor({ party, onChange }: { party: PartyContent; onChange
               type="datetime-local"
               value={party.endsAt}
               min={party.startsAt || undefined}
-              hint="The page shows the date and time from these, and counts down to the start."
+              hint='The page shows the date and time from these, and counts down to the start. Leave the end empty to show the start as "6 pm onwards".'
               onChange={set("endsAt")}
             />
             <TextField label="Price per person (₹)" type="number" value={party.priceText} placeholder="499" onChange={set("priceText")} />
