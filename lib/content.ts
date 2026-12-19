@@ -175,6 +175,12 @@ export interface PartyContent {
   /** A small "save your spot" card on the home page that links here. */
   nudge: boolean;
   nudgeText: string;
+  /** A link in the site's top bar, marked "Upcoming" or "Live now". */
+  navLink: boolean;
+  navLabel: string;
+  /** A strip above the top bar, marked the same way. */
+  banner: boolean;
+  bannerText: string;
   kicker: string;
   title: string;
   /** The coloured word in the title. */
@@ -207,6 +213,10 @@ export function defaultParty(): PartyContent {
     enabled: false,
     nudge: true,
     nudgeText: "Christmas party at Sync. Save your spot!",
+    navLink: true,
+    navLabel: "Christmas party",
+    banner: true,
+    bannerText: "The Sync Christmas Party. Save your spot!",
     kicker: "Sync Pickleball presents",
     title: "The Sync",
     titleAccent: "Christmas",
@@ -231,6 +241,19 @@ export function defaultParty(): PartyContent {
     startsAt: "",
     endsAt: "",
   };
+}
+
+export type EventStage = "upcoming" | "live" | "over";
+
+const indiaTime = (local: string) => Date.parse(`${local.slice(0, 16)}:00+05:30`);
+
+/** Without an end time the party runs to the end of its day. */
+export function eventStage(party: PartyContent, now: number): EventStage {
+  if (!party.startsAt) return "upcoming";
+  const start = indiaTime(party.startsAt);
+  const end = party.endsAt ? indiaTime(party.endsAt) : indiaTime(`${party.startsAt.slice(0, 10)}T23:59`);
+  if (now < start) return "upcoming";
+  return now < end ? "live" : "over";
 }
 
 /** Saved party content with any newer fields filled in. */

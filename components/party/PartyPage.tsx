@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PartyContent } from "@/lib/content";
-import { ClubError, club, payWithRazorpay, send, type Party, type Signup } from "@/lib/party";
+import { ClubError, club, day, india, payWithRazorpay, priceOf, rupees, send, time, when, type Party, type Signup } from "@/lib/party";
 import { DinkyMascot } from "@/components/dinky/DinkyMascot";
 import { dinky } from "@/lib/dinky/controller";
 
-const ZONE = "Asia/Kolkata";
 const BULBS = ["#ff5a5f", "#d8f65a", "#ffd166", "#b7a2f2", "#5ad1ff"];
 const BAUBLES = [
   { x: 52, color: "#ff5a5f", line: 40 },
@@ -22,21 +21,6 @@ const SNOW = Array.from({ length: 46 }, (_, i) => ({
   drift: ((i % 5) - 2) * 14,
 }));
 const CONFETTI = ["#d8f65a", "#ff5a5f", "#ffd166", "#b7a2f2", "#f7f4ff"];
-
-const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const india = (local: string) => (local ? `${local.slice(0, 16)}:00+05:30` : "");
-
-function when(start: string, end: string) {
-  if (!start) return "";
-  if (!end) return `${day(start)} · ${time(start)}`;
-  return day(start) === day(end)
-    ? `${day(start)} · ${time(start)} to ${time(end)}`
-    : `${day(start)}, ${time(start)} to ${day(end)}, ${time(end)}`;
-}
-const day = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: ZONE });
-const time = (iso: string) =>
-  new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: ZONE }).replace(":00", "").toLowerCase();
 
 function useCountdown(target: string | undefined) {
   const [now, setNow] = useState<number | null>(null);
@@ -77,7 +61,7 @@ export function PartyPage({ content }: { content: PartyContent }) {
   const link = content.paymentLink.trim();
   const countdown = useCountdown(link ? india(content.startsAt) || undefined : party?.startsAt);
   const dateLine = when(india(content.startsAt), india(content.endsAt)) || content.dateText;
-  const price = Number(content.priceText.replace(/[^\d.]/g, ""));
+  const price = priceOf(content);
 
   const load = () =>
     club<Party>(`/public/party${content.eventId ? `?event=${encodeURIComponent(content.eventId)}` : ""}`)

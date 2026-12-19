@@ -829,8 +829,6 @@ body {
   from { transform: translate(0, 0) rotate(0); opacity: 1; }
   to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; }
 }
-.party-nudge { animation: xmas-nudge 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 1.2s both; }
-@keyframes xmas-nudge { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
 
 .policy-body ul {
   list-style: disc;
