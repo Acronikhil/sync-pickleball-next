@@ -13,9 +13,10 @@ const ZONE = "Asia/Kolkata";
 export const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const india = (local: string) => (local ? `${local.slice(0, 16)}:00+05:30` : "");
 
+/** An end at or before the start counts as no end: "6 pm onwards". */
 export function when(start: string, end: string) {
   if (!start) return "";
-  if (!end) return `${day(start)} · ${time(start)}`;
+  if (!end || Date.parse(end) <= Date.parse(start)) return `${day(start)} · ${time(start)} onwards`;
   return day(start) === day(end)
     ? `${day(start)} · ${time(start)} to ${time(end)}`
     : `${day(start)}, ${time(start)} to ${day(end)}, ${time(end)}`;

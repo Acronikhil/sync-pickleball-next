@@ -247,11 +247,12 @@ export type EventStage = "upcoming" | "live" | "over";
 
 const indiaTime = (local: string) => Date.parse(`${local.slice(0, 16)}:00+05:30`);
 
-/** Without an end time the party runs to the end of its day. */
+/** Without a usable end time the party runs to the end of its day. */
 export function eventStage(party: PartyContent, now: number): EventStage {
   if (!party.startsAt) return "upcoming";
   const start = indiaTime(party.startsAt);
-  const end = party.endsAt ? indiaTime(party.endsAt) : indiaTime(`${party.startsAt.slice(0, 10)}T23:59`);
+  const set = party.endsAt ? indiaTime(party.endsAt) : 0;
+  const end = set > start ? set : indiaTime(`${party.startsAt.slice(0, 10)}T23:59`);
   if (now < start) return "upcoming";
   return now < end ? "live" : "over";
 }
