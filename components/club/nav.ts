@@ -53,6 +53,7 @@ export const ICONS = {
   ladder: 'M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10',
   party: 'M4 20l4-12 8 8zM8 8l8 8M14 4l1 2M19 5l-2 1M20 10l-2 0M12 3v2',
   gift: 'M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7h18v4H3zM12 7v14M12 7c-1.5-3-5-3.5-5-1s3 1 5 1zM12 7c1.5-3 5-3.5 5-1s-3 1-5 1z',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
 } as const
 
@@ -108,6 +109,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/club/admin', label: 'Overview', icon: 'chart' },
       { href: '/club/admin/expenses', label: 'Expenses', icon: 'wallet' },
+      { href: '/club/admin/exports', label: 'Downloads', icon: 'download' },
       { href: '/club/admin/challenges', label: 'Challenges', icon: 'target' },
       { href: '/club/admin/leagues', label: 'Leagues and ladders', icon: 'ladder' },
       { href: '/club/admin/offers', label: 'Happy hours', icon: 'sun' },

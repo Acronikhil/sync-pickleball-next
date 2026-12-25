@@ -22,6 +22,13 @@ const ACTIONS: Record<string, string> = {
   EXPENSE_DELETE: 'Deleted an expense',
   ROLE_CHANGED: "Changed someone's access",
   DINK_VALUE: 'Changed what a Dink is worth',
+  EXPORT: 'Downloaded a spreadsheet',
+}
+
+/** What each download is called on the Downloads page. */
+const EXPORT_NAMES: Record<string, string> = {
+  players: 'Players', bookings: 'Bookings', cafe: 'Café orders', packs: 'Game packs',
+  gifts: 'Gift cards', dinks: 'Dinks', expenses: 'Expenses',
 }
 
 /** And for changes recorded by path (everything else at the desk and in the admin). */
@@ -62,6 +69,10 @@ function extra(e: AuditEntry): string | null {
     return `₹${(from / 100).toFixed(2)} to ₹${(to / 100).toFixed(2)}`
   }
   if (e.action === 'ROLE_CHANGED') return `${d.from} to ${d.to}`
+  if (e.action === 'EXPORT') {
+    const what = EXPORT_NAMES[e.target ?? ''] ?? e.target
+    return d.from ? `${what}, ${d.from === d.to ? d.from : `${d.from} to ${d.to}`}` : what
+  }
   if (e.action === 'CHIPS_ADJUSTED') return `${Number(d.delta) > 0 ? '+' : ''}${d.delta} Dinks${d.reason ? `: ${d.reason}` : ''}`
   const body = d.body as Record<string, unknown> | string | undefined
   if (body && typeof body === 'object') {
@@ -190,7 +201,7 @@ export function AdminActivity() {
                           )
                         ) : (
                           <>
-                            <p>{r.whoSub && r.whoSub !== r.who ? `${r.whoSub} · ` : ''}{when(r.at)}{r.raw.target && r.raw.action !== 'CHANGE' && r.raw.action !== 'DINK_VALUE' ? ` · ${r.raw.target}` : ''}</p>
+                            <p>{r.whoSub && r.whoSub !== r.who ? `${r.whoSub} · ` : ''}{when(r.at)}{r.raw.target && r.raw.action !== 'CHANGE' && r.raw.action !== 'DINK_VALUE' && r.raw.action !== 'EXPORT' ? ` · ${r.raw.target}` : ''}</p>
                             {r.raw.details && (
                               <pre className="club-scroll-x mt-2 max-h-64 overflow-auto rounded-xl bg-night/70 p-3 text-[11px] leading-relaxed">
                                 {JSON.stringify((r.raw.details as Record<string, unknown>).body ?? r.raw.details, null, 2)}

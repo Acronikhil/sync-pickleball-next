@@ -68,6 +68,33 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
   return (text ? JSON.parse(text) : undefined) as T
 }
 
+/**
+ * Downloads a file the API makes (a spreadsheet) and saves it on the device.
+ * A plain link can't carry the sign-in, so it's fetched here and handed to
+ * the browser as a file.
+ */
+export async function download(path: string, fallbackName: string, retry = true): Promise<void> {
+  const headers = new Headers()
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
+  const res = await fetch(`${BASE}${path}`, { headers, credentials: 'include' })
+  if (res.status === 401 && retry) {
+    if (await refreshSession()) return download(path, fallbackName, false)
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new ApiError(res.status, body.error ?? 'error', body.message ?? 'Could not download. Please try again.')
+  }
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
 export const post = <T,>(path: string, body?: unknown) =>
   api<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
 
